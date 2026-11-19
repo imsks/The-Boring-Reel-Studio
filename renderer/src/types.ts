@@ -1,0 +1,53 @@
+// edit.json schema. Times are seconds on the output timeline. Paths are relative to the video-editing root
+// (served through renderer/public symlinks: assets/ and work/).
+
+export type Word = {w: string; s: number; e: number; hl?: boolean};
+export type CaptionChunk = {s: number; e: number; words: Word[]};
+
+export type CaptionsData = {
+  style?: 'bold-caps' | 'minimal' | 'boxed';
+  y?: number; // vertical centre of the caption block, 0..1 of frame height
+  size?: number; // font px (default by style)
+  active?: 'bump' | 'karaoke' | 'none'; // how the spoken word is emphasised
+  chunks: CaptionChunk[];
+};
+
+export type Zoom = {s: number; e: number; scale: number; mode?: 'cut' | 'smooth' | 'push'};
+
+export type Sfx = {t: number; name: string; gain?: number};
+
+export type Enter = 'pop' | 'slide-up' | 'slide-down' | 'slide-left' | 'slide-right' | 'drop' | 'fade' | 'none';
+export type Exit = 'fade' | 'pop' | 'slide-up' | 'slide-down' | 'none';
+
+export type OverlayBase = {
+  type: string;
+  s: number;
+  e: number;
+  x?: number; // centre, 0..1 of frame width
+  y?: number; // centre, 0..1 of frame height
+  scale?: number;
+  rotate?: number;
+  enter?: Enter;
+  exit?: Exit;
+  z?: number; // >= 100 renders above captions
+  sfx?: string | null; // resolved into the sfx list by tools/build_edit.py
+  [k: string]: unknown;
+};
+
+export type Edit = {
+  meta?: {title?: string; handle?: string; notes?: string};
+  fps: number;
+  width: number;
+  height: number;
+  duration: number;
+  theme?: 'tech' | 'aipm' | 'minimal';
+  source?: {video: string; anchorY?: number};
+  background?: 'dark' | 'grid' | 'none';
+  voice?: string; // voice/voiceover wav used for studio preview (final mix is done by tools/mix_audio.py)
+  zooms?: Zoom[];
+  captions?: CaptionsData;
+  overlays?: OverlayBase[];
+  sfx?: Sfx[];
+  progressBar?: boolean;
+  scrim?: {s: number; e: number; strength?: number}[]; // top gradient for legibility over bright walls
+};

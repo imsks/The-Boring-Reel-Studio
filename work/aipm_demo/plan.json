@@ -1,0 +1,19 @@
+{
+  "meta": {"title": "AI PM demo - faceless + cloned voice"},
+  "theme": "aipm",
+  "background": "grid",
+  "fps": 30,
+  "voice": "work/aipm_demo/voice.wav",
+  "tail": 1.5,
+  "progressBar": true,
+  "captions": {"file": "captions.txt", "style": "bold-caps", "y": 0.82, "size": 62},
+  "music": {"name": "digital_clouds", "gain_db": -12},
+  "overlays": [
+    {"type": "hook", "s": "@0", "e": "@15e+0.25", "kicker": "AI PM interview · Week 09", "lines": ["Design an *AI*", "feature for", "*Swiggy* riders"], "plate": false, "size": 104, "y": 0.36},
+    {"type": "framework", "s": "@16", "e": "@40e+0.25", "letters": "CIRCLES", "active": 0, "title": "Comprehend", "sub": "the situation", "y": 0.2},
+    {"type": "pills", "s": "@26", "e": "@40e+0.25", "kicker": "Users", "kickerIcon": "users", "y": 0.47,
+     "items": [{"text": "Delivery partners", "icon": "bike", "at": "@29"}, {"text": "*20+* orders a day", "icon": "package", "at": "@34"}, {"text": "Always on the move", "icon": "map-pin", "at": "@38"}]},
+    {"type": "hook", "s": "@41", "e": 18.44, "kicker": "Next week · Week 10", "lines": ["Up next:", "*Prioritise*"], "plate": false, "size": 110, "y": 0.33},
+    {"type": "sticker", "s": "@42", "e": 18.44, "name": "bookmark", "label": "Save this", "size": 170, "y": 0.56, "anim": "bounce"}
+  ]
+}

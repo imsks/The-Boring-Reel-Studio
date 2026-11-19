@@ -1,0 +1,26 @@
+[
+ {
+  "i": 0,
+  "text": "AI PM interview का सवाल: Swiggy के delivery partners के लिए एक AI feature design करो।",
+  "s": 0.0,
+  "e": 5.092
+ },
+ {
+  "i": 1,
+  "text": "CIRCLES method से शुरू करो। पहला C, comprehend the situation.",
+  "s": 5.442,
+  "e": 9.378
+ },
+ {
+  "i": 2,
+  "text": "Users कौन हैं? Delivery partners, जो दिन में बीस से ज़्यादा orders deliver करते हैं।",
+  "s": 9.598,
+  "e": 14.146
+ },
+ {
+  "i": 3,
+  "text": "इसे save करो, अगले हफ्ते हम prioritise करेंगे।",
+  "s": 14.496,
+  "e": 16.974
+ }
+]

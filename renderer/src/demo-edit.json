@@ -1,0 +1,311 @@
+{
+ "meta": {
+  "title": "Component gallery (smoke test + Studio default)"
+ },
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 36.6,
+ "theme": "aipm",
+ "background": "grid",
+ "progressBar": true,
+ "captions": {
+  "style": "bold-caps",
+  "y": 0.8,
+  "chunks": [
+   {
+    "s": 0.2,
+    "e": 1.4,
+    "words": [
+     {
+      "w": "component",
+      "s": 0.2,
+      "e": 0.75
+     },
+     {
+      "w": "gallery",
+      "s": 0.75,
+      "e": 1.3,
+      "hl": true
+     }
+    ]
+   },
+   {
+    "s": 1.4,
+    "e": 2.6,
+    "words": [
+     {
+      "w": "every",
+      "s": 1.4,
+      "e": 1.8
+     },
+     {
+      "w": "overlay",
+      "s": 1.8,
+      "e": 2.3,
+      "hl": true
+     },
+     {
+      "w": "type",
+      "s": 2.3,
+      "e": 2.6
+     }
+    ]
+   }
+  ]
+ },
+ "overlays": [
+  {
+   "type": "hook",
+   "s": 0,
+   "e": 2.6,
+   "kicker": "Real projects · 5 steps",
+   "lines": [
+    "How to build",
+    "a real-world",
+    "*project*"
+   ],
+   "y": 0.3
+  },
+  {
+   "type": "chip",
+   "s": 2.6,
+   "e": 5,
+   "label": "Pick an idea",
+   "step": 2,
+   "steps": 5
+  },
+  {
+   "type": "stat",
+   "s": 2.8,
+   "e": 5,
+   "value": "30 LAKH",
+   "label": "engineers / year",
+   "sub": "graduate in India",
+   "emoji": "graduation_cap",
+   "y": 0.42
+  },
+  {
+   "type": "news",
+   "s": 5,
+   "e": 8,
+   "masthead": "The Daily Ledger",
+   "date": "Nov 19, 2026",
+   "section": "Careers",
+   "headline": "Recruiters want proof of work, not just DSA",
+   "highlight": "proof of work",
+   "dek": "Demo clipping - real reels must use real, attributed headlines.",
+   "y": 0.38
+  },
+  {
+   "type": "logos",
+   "s": 8,
+   "e": 10.5,
+   "title": "Deploy on",
+   "items": [
+    {
+     "name": "vercel",
+     "at": 8.2
+    },
+    {
+     "name": "googlecloud",
+     "label": "GCP",
+     "at": 8.6
+    },
+    {
+     "name": "aws",
+     "label": "AWS",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "type": "terminal",
+   "s": 10.5,
+   "e": 13.5,
+   "title": "zsh — my-saas",
+   "lines": [
+    {
+     "text": "npx create-next-app@latest my-saas",
+     "at": 10.7
+    },
+    {
+     "text": "Boilerplate ready",
+     "kind": "ok",
+     "at": 12.2
+    }
+   ]
+  },
+  {
+   "type": "post",
+   "s": 13.5,
+   "e": 16.5,
+   "platform": "linkedin",
+   "name": "You",
+   "headline": "Building in public",
+   "text": "Day 7: shipped v1 🚀 50 users signed up.\n#buildinpublic #webdev",
+   "likes": "1,248",
+   "y": 0.3
+  },
+  {
+   "type": "choice",
+   "s": 16.5,
+   "e": 19,
+   "title": "Want *AI* jobs?",
+   "titleEmoji": "robot",
+   "no": {
+    "name": "javascript",
+    "label": "JavaScript"
+   },
+   "yes": {
+    "name": "python",
+    "label": "Python"
+   },
+   "at": 17.3
+  },
+  {
+   "type": "fork",
+   "s": 19,
+   "e": 22,
+   "question": "Product mein jaan hai?",
+   "yes": {
+    "label": "Keep building",
+    "emoji": "rocket",
+    "at": 19.5
+   },
+   "no": {
+    "label": "Add to resume",
+    "emoji": "memo",
+    "at": 20.2
+   },
+   "y": 0.3
+  },
+  {
+   "type": "resume",
+   "s": 22,
+   "e": 25.5,
+   "project": "Expense Tracker SaaS",
+   "items": [
+    {
+     "text": "Acquired 500+ users in 2 weeks",
+     "mark": "500+ users",
+     "at": 22.4
+    },
+    {
+     "text": "Page load under 1.2s (Lighthouse 98)",
+     "mark": "1.2s",
+     "at": 23.2
+    }
+   ],
+   "stamp": {
+    "text": "END-TO-END",
+    "at": 24.3
+   },
+   "y": 0.32
+  },
+  {
+   "type": "week",
+   "s": 25.5,
+   "e": 27.5,
+   "title": "1 *week* user test",
+   "emoji": "spiral_calendar",
+   "sub": "Collect feedback daily"
+  },
+  {
+   "type": "sticker",
+   "s": 25.6,
+   "e": 27.5,
+   "name": "rocket",
+   "x": 0.82,
+   "y": 0.42,
+   "size": 170,
+   "anim": "bounce"
+  },
+  {
+   "type": "checklist",
+   "s": 27.5,
+   "e": 30,
+   "title": "Ship checklist",
+   "items": [
+    {
+     "text": "Deploy to *Vercel*",
+     "at": 27.7
+    },
+    {
+     "text": "Launch on Product Hunt",
+     "at": 28.1
+    },
+    {
+     "text": "Skip user feedback",
+     "state": "cross",
+     "at": 28.5
+    }
+   ]
+  },
+  {
+   "type": "callout",
+   "s": 27.6,
+   "e": 30,
+   "text": "don't skip this",
+   "arrow": "down-left",
+   "x": 0.72,
+   "y": 0.46
+  },
+  {
+   "type": "framework",
+   "s": 30,
+   "e": 33.6,
+   "letters": "CIRCLES",
+   "active": 2,
+   "title": "Report",
+   "sub": "the customer need",
+   "y": 0.2
+  },
+  {
+   "type": "pills",
+   "s": 31.0,
+   "e": 33.6,
+   "kicker": "Users",
+   "kickerIcon": "users",
+   "y": 0.46,
+   "flow": true,
+   "items": [
+    {
+     "text": "Farmer picks fertiliser",
+     "icon": "sprout",
+     "at": 31.2
+    },
+    {
+     "text": "AI simulates the impact",
+     "icon": "flask-conical",
+     "at": 31.8
+    },
+    {
+     "text": "Sees *+ve / -ve* before spending",
+     "icon": "check",
+     "at": 32.4
+    }
+   ]
+  },
+  {
+   "type": "flash",
+   "s": 33.6,
+   "e": 33.85
+  },
+  {
+   "type": "endcard",
+   "s": 33.6,
+   "e": 36.6,
+   "z": 100,
+   "kicker": "The playbook",
+   "items": [
+    "Pick a real idea",
+    "Research users",
+    "Ship + share"
+   ],
+   "title": "Save this.",
+   "tagline": "Build. Ship. Show."
+  }
+ ],
+ "sfx": []
+}

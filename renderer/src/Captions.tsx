@@ -1,0 +1,103 @@
+import React from 'react';
+import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {clamp, easeOut, lerp} from './anim';
+import type {Theme} from './theme';
+import type {CaptionChunk, CaptionsData} from './types';
+
+const STYLE = {
+  'bold-caps': {size: 78, weight: 900, upper: true, stroke: 14, family: 'display' as const, track: -1},
+  minimal: {size: 52, weight: 600, upper: false, stroke: 0, family: 'body' as const, track: 0},
+  boxed: {size: 68, weight: 900, upper: true, stroke: 0, family: 'display' as const, track: -0.5},
+};
+
+const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: CaptionsData; layer: 'stroke' | 'fill'}> = ({
+  chunk,
+  t,
+  theme,
+  cap,
+  layer,
+}) => {
+  const st = STYLE[cap.style ?? 'bold-caps'];
+  const size = cap.size ?? st.size;
+  const active = cap.active ?? 'bump';
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        columnGap: size * 0.36,
+        rowGap: 0,
+        fontFamily: st.family === 'display' ? theme.display : theme.body,
+        fontWeight: st.weight,
+        fontSize: size,
+        lineHeight: 1.12,
+        letterSpacing: st.track,
+        textTransform: st.upper ? 'uppercase' : 'none',
+        textAlign: 'center',
+      }}
+    >
+      {chunk.words.map((w, i) => {
+        const on = t >= w.s - 0.03 && t < w.e + 0.04;
+        const bump = active === 'bump' && on ? 1 + 0.05 * easeOut(clamp((t - w.s + 0.03) / 0.1)) : 1;
+        const dim = active === 'karaoke' && t < w.s - 0.03 ? 0.45 : 1;
+        const color = w.hl ? theme.accent : theme.text;
+        const strokeStyle: React.CSSProperties =
+          layer === 'stroke'
+            ? {color: 'transparent', WebkitTextStroke: `${st.stroke}px rgba(0,0,0,0.92)`, textShadow: '0 8px 26px rgba(0,0,0,0.55)'}
+            : {color};
+        return (
+          <span key={i} style={{display: 'inline-block', transform: `scale(${bump})`, opacity: dim, ...strokeStyle}}>
+            {w.w}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+export const Captions: React.FC<{cap: CaptionsData; theme: Theme}> = ({cap, theme}) => {
+  const frame = useCurrentFrame();
+  const {fps, height} = useVideoConfig();
+  const t = frame / fps;
+  const chunk = cap.chunks.find((c) => t >= c.s && t < c.e);
+  if (!chunk) return null;
+  const k = spring({frame: frame - Math.round(chunk.s * fps), fps, config: {damping: 16, stiffness: 300, mass: 0.55}});
+  const st = cap.style ?? 'bold-caps';
+  const boxed = st === 'boxed';
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 90,
+        right: 90,
+        top: (cap.y ?? 0.775) * height,
+        transform: `translateY(-50%) scale(${lerp(0.86, 1, k)})`,
+        opacity: clamp(k * 3),
+        display: 'flex',
+        justifyContent: 'center',
+      }}
+    >
+      <div
+        style={{
+          position: 'relative',
+          background: boxed ? 'rgba(14,14,14,0.9)' : 'transparent',
+          borderRadius: boxed ? 22 : 0,
+          padding: boxed ? '10px 26px 14px' : 0,
+          textShadow: st === 'minimal' ? '0 3px 14px rgba(0,0,0,0.75)' : undefined,
+        }}
+      >
+        {st === 'bold-caps' ? (
+          <>
+            <Line chunk={chunk} t={t} theme={theme} cap={cap} layer="stroke" />
+            <div style={{position: 'absolute', inset: 0}}>
+              <Line chunk={chunk} t={t} theme={theme} cap={cap} layer="fill" />
+            </div>
+          </>
+        ) : (
+          <Line chunk={chunk} t={t} theme={theme} cap={cap} layer="fill" />
+        )}
+      </div>
+    </div>
+  );
+};

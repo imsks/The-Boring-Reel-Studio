@@ -1,0 +1,5 @@
+# AI PM demo (faceless) - cloned voice
+AI PM interview का सवाल: Swiggy के delivery partners के लिए एक AI feature design करो। [pause=0.35]
+CIRCLES method से शुरू करो। पहला C, comprehend the situation.
+Users कौन हैं? Delivery partners, जो दिन में बीस से ज़्यादा orders deliver करते हैं। [pause=0.35]
+इसे save करो, अगले हफ्ते हम prioritise करेंगे।
