@@ -1,0 +1,10 @@
+# Examples
+
+Finished reels made with this pipeline: compact H.264 copies (the full-quality masters stay in `output/`, untracked).
+Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its token cost in
+[logs/token_usage.csv](../logs/token_usage.csv). `tools/render.py` adds/updates a row after every full render.
+
+| reel | style | length | tokens | plan |
+|---|---|---|---|---|
+| [real-world-projects.mp4](real-world-projects.mp4) · [sheet](real-world-projects.jpg) | tech-talking-head | 103 s | 35.2M | [work/edits_1](../work/edits_1/plan.json) |
+| [aipm-cloned-voice-demo.mp4](aipm-cloned-voice-demo.mp4) · [sheet](aipm-cloned-voice-demo.jpg) | aipm-faceless | 18 s | 2.8M | [work/aipm_demo](../work/aipm_demo/plan.json) |
