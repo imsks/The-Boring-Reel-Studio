@@ -1,11 +1,13 @@
 {
   "label": "Split-screen explainer (tech)",
   "reference": "samples/split-screen-explainer.mp4",
+  "more_references": ["samples/split-screen-explainer-binary.mp4"],
   "look": "Tech explainer (how a technology works / its history). The top 45% is a warm-grey paper panel (vignette + paper grain) that tells the story - condensed black Anton titles, small monospace tags in coloured boxes, photos in white print frames, logos, numbers - and the creator's face fills the bottom 55% under a thin dark seam. For deep dives the camera disappears behind full-screen scenes (paper or near-black blue) with a teal mono kicker, a big title and labelled visuals. Hard cuts between layouts, no captions, no zooms, no progress bar; ends on a question instead of an end card.",
   "captions": "None by default (the reference has none; titles and tags carry the keywords). If the user wants captions: bold-caps, size 50, y 0.475 (on the seam, above the head), at most one *keyword* per chunk.",
   "overlays": [
     "Split parts (face visible): one idea at a time inside the panel (y 0.08-0.42): an Anton `title` (font \"Anton\", weight 400, color \"#151515\", plate false, shadow false, *keyword* + mark \"underline\") or a year/number, one visual (photo print: image frame \"rounded\", radius 2, border 14, rotate -3..3; or logos / sticker / stat) and 1-2 `tag`s naming things: dark = people/places/products, teal = the key fact, red = problems/limits, purple = tools/processes, light/ice = labels on diagrams.",
     "Deep-dive scenes every 15-25 s, 4-10 s long: `scene` (bg \"paper\" or \"dark\") + a `tag` kicker (color \"plain\", size 26; on dark add \"fg\": \"#69F1DB\") at y ~0.155 above a big Anton `title` (shadow false) at y ~0.2 (white on dark, \"#151515\" on paper), then 2-4 visuals/tags revealed on the words that name them.",
+    "Backdrops by moment: paper = default; dark = deep dives; kraft = history/archive (dates, old photos, a light `tag` as the name label); notebook = maths or handwritten working (title font \"hand\", weight 700, color \"#1F2A4D\", upper false); binary = data/code/how computers count. Swap only the top panel while the face stays with a `scene` + \"h\": 0.45 (e.g. binary behind a chip at the hook).",
     "Numbers: a huge teal Anton `title` (color \"#22A2A5\", size 170-220, shadow false) with a dark `tag` under it (\"256\" + \"TRANSISTORS · SAME SQUARE\").",
     "End: a dark `scene` with one short question as the title for the last 2-3 s (the reference ends on \"?\") instead of the SAVE THIS card.",
     "Face looks small in the bottom half (wide shot)? Add a constant punch-in: \"zooms\": [{\"s\": 0, \"e\": 9999, \"scale\": 1.2}]. Move the face with source.anchorY (eye line of the camera frame).",

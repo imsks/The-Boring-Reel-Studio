@@ -13,7 +13,7 @@ video. Each look is also a preset (`styles/<name>.json`, `"preset": "<name>"` in
 |---|---|---|
 | Creator on camera, tech/career advice (default) | **Tech talking-head** | `edited/tech-talking-head.jpg`, `examples/real-world-projects.jpg` · `tech-talking-head` |
 | AI PM interview / product case, no face | **AI PM faceless** (motion graphics + cloned voiceover) | `edited/aipm-faceless.jpg`, `examples/aipm-cloned-voice-demo.jpg` · `aipm-faceless` |
-| Tech explainer: how a technology works / its history (or "like samples/split-screen-explainer") | **Split-screen explainer** (paper panel on top, face below, full-screen diagram scenes) | `samples/split-screen-explainer.jpg` · `split-screen-explainer` |
+| Tech explainer: how a technology works / its history (or "like samples/split-screen-explainer") | **Split-screen explainer** (paper panel on top, face below, full-screen diagram scenes) | `samples/split-screen-explainer.jpg`, `samples/split-screen-explainer-binary.jpg` · `split-screen-explainer` |
 | Quote / motivational / non-tech | **Minimal** (small captions, image card or serif top title) | `samples/*.jpg` · `quote-card-small-captions`, `photo-row-serif-title`, `plain-centered-captions` |
 
 ## 2. Brand tokens (theme `tech` / `aipm`)

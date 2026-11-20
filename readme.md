@@ -37,7 +37,7 @@ Tip: start a **new chat for every video** - it is faster and uses far less AI.
 | **Quote card** | small captions over a picture with one key line · [preview](samples/quote-card-small-captions.jpg) |
 | **Photo row + quote** | three photos and a quote at the top, tiny captions · [preview](samples/photo-row-serif-title.jpg) |
 | **Plain captions** | just small, clean captions · [preview](samples/plain-centered-captions.jpg) |
-| **Split-screen explainer** (tech) | graphics and labels on top, me below, full-screen diagrams for the deep dives · [preview](samples/split-screen-explainer.jpg) |
+| **Split-screen explainer** (tech) | graphics and labels on top, me below, full-screen diagrams for the deep dives · [preview](samples/split-screen-explainer.jpg) · [preview 2](samples/split-screen-explainer-binary.jpg) |
 
 Like a reel you saw? Send its link and say *"save it to samples"* - it becomes a style you can ask for.
 All saved styles: [samples](samples/README.md) · reels made so far: [examples](examples/README.md).

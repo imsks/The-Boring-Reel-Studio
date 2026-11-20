@@ -60,7 +60,7 @@ Text fields accept `*accent*` markup (lime). Long titles auto-shrink to fit.
 | `flash` | `color`, `peak` .85, `len` .22 | full screen / impact |
 | `endcard` | `kicker`, `items[]`, `title` ("SAVE THIS."), `tagline`; use `z: 100` | full screen / whoosh + impact |
 | `broll` | `src`, `title`, `zoomFrom`, `zoomTo`, `darken` | full screen / whoosh |
-| `scene` | `bg` (`paper` warm-grey paper · `dark` near-black blue · any CSS background); hides the camera, always drawn under the overlays that share its time | full screen / none (hard cut) / swoosh_quick |
+| `scene` | `bg` (`paper` warm-grey paper · `kraft` brown paper, history · `notebook` ruled paper · `dark` near-black blue · `binary` 0/1 columns · any CSS background), `h` (1 = full frame; `0.45` = only the split-screen panel, face stays visible); hides the camera, always drawn under the overlays that share its time | full screen / none (hard cut) / swoosh_quick |
 | `tag` | `text`, `color` (`dark` `teal` `light` `ice` `red` `purple`, or `plain` = no box, accent text for kickers), `size` 30, `fg`, `bg` | .30 / pop / click_ui |
 
 Assets: names for `sticker`/`emoji`, `sfx`, `music` are listed in `assets/manifest.json`; Lucide icon names at

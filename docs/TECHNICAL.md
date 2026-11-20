@@ -29,7 +29,7 @@ Looks (`"preset"` in plan.json; each reference video has a same-name `.jpg` cont
 | `quote-card-small-captions` | [samples/quote-card-small-captions.mp4](../samples/quote-card-small-captions.mp4) · [sheet](../samples/quote-card-small-captions.jpg) | small sentence-case captions above a quote image card |
 | `photo-row-serif-title` | [samples/photo-row-serif-title.mp4](../samples/photo-row-serif-title.mp4) · [sheet](../samples/photo-row-serif-title.jpg) | row of 3 photos + serif quote title on top, tiny pill captions |
 | `plain-centered-captions` | [samples/plain-centered-captions.mp4](../samples/plain-centered-captions.mp4) · [sheet](../samples/plain-centered-captions.jpg) | only small plain captions, nothing else |
-| `split-screen-explainer` | [samples/split-screen-explainer.mp4](../samples/split-screen-explainer.mp4) · [sheet](../samples/split-screen-explainer.jpg) | tech explainer: paper panel with Anton titles + mono tags on top, face below, full-screen paper/dark diagram scenes, no captions |
+| `split-screen-explainer` | [samples/split-screen-explainer.mp4](../samples/split-screen-explainer.mp4) · [sheet](../samples/split-screen-explainer.jpg) · [2nd reference](../samples/split-screen-explainer-binary.jpg) | tech explainer: paper panel with Anton titles + mono tags on top, face below, full-screen paper/dark diagram scenes, no captions |
 
 More samples: [samples/README.md](../samples/README.md). Finished reels: [examples/README.md](../examples/README.md).
 

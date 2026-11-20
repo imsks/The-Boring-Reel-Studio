@@ -3,7 +3,7 @@ import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {icons} from 'lucide-react';
 import * as SI from 'simple-icons';
 import type {Theme} from './theme';
-import {clamp} from './anim';
+import {clamp, rand} from './anim';
 
 const pascal = (n: string) => n.replace(/(^|[-_ ])(\w)/g, (_m, _s, c: string) => c.toUpperCase());
 
@@ -74,20 +74,50 @@ export const Rich: React.FC<{text: string; accent: string; style?: React.CSSProp
   );
 };
 
+const PAPER = 'radial-gradient(ellipse 72% 72% at 50% 50%, #EBE5DA 0%, #E0D9CF 68%, #A29D96 92%, #8E8983 100%)';
 const BACKDROPS: Record<string, string> = {
-  paper: 'radial-gradient(ellipse 72% 72% at 50% 50%, #EBE5DA 0%, #E0D9CF 68%, #A29D96 92%, #8E8983 100%)',
+  paper: PAPER,
+  kraft: 'radial-gradient(ellipse 72% 72% at 50% 50%, #B2926A 0%, #A78A64 68%, #7F6C51 100%)',
+  notebook:
+    'repeating-linear-gradient(180deg, transparent 0 76px, #64689A 76px 78px), radial-gradient(ellipse 72% 72% at 50% 50%, #F3F1F4 0%, #E6E3E8 68%, #A9A6AD 100%)',
   dark: 'radial-gradient(ellipse 95% 70% at 50% 40%, #13202A 0%, #0A1013 58%, #05080A 100%)',
+  binary: '#070409',
 };
+const GRAIN = new Set(['paper', 'kraft', 'notebook']);
 
-// Explainer backdrop: warm-grey paper (vignette + paper grain) | near-black blue | any CSS background
+// columns of 0/1 in teal and grey, fading out towards the top (data / "how computers count" moments)
+const Binary: React.FC = () => (
+  <div
+    style={{
+      position: 'absolute',
+      inset: '0 0 0 22px',
+      display: 'grid',
+      gridTemplateColumns: 'repeat(16, 66px)',
+      gridAutoRows: 40,
+      fontFamily: 'JetBrains Mono',
+      fontWeight: 600,
+      fontSize: 27,
+      WebkitMaskImage: 'linear-gradient(180deg, transparent 4%, #000 30%)',
+    }}
+  >
+    {Array.from({length: 16 * 48}, (_, i) => (
+      <span key={i} style={{color: rand(i + 7) > 0.55 ? '#2FA7A0' : '#59606A', opacity: 0.45 + 0.5 * rand(i + 31)}}>
+        {rand(i) > 0.5 ? '1' : '0'}
+      </span>
+    ))}
+  </div>
+);
+
+// Explainer backdrop: paper (warm grey) | kraft (brown, history) | notebook (ruled) | dark | binary | any CSS background
 export const Backdrop: React.FC<{kind?: string}> = ({kind = 'paper'}) => (
   <AbsoluteFill style={{background: BACKDROPS[kind] ?? kind}}>
-    {kind === 'paper' ? (
+    {GRAIN.has(kind) ? (
       <Img
         src={staticFile('assets/textures/paper_paper005.jpg')}
         style={{width: '100%', height: '100%', objectFit: 'cover', opacity: 0.22, filter: 'grayscale(1)', mixBlendMode: 'multiply'}}
       />
     ) : null}
+    {kind === 'binary' ? <Binary /> : null}
   </AbsoluteFill>
 );
 

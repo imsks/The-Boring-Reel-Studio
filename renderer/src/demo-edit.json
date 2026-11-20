@@ -5,7 +5,7 @@
  "fps": 30,
  "width": 1080,
  "height": 1920,
- "duration": 40.0,
+ "duration": 43.0,
  "theme": "aipm",
  "background": "grid",
  "progressBar": true,
@@ -392,6 +392,50 @@
    "color": "ice",
    "x": 0.82,
    "y": 0.66
+  },
+  {
+   "type": "scene",
+   "s": 40.0,
+   "e": 43.0,
+   "bg": "binary"
+  },
+  {
+   "type": "scene",
+   "s": 40.0,
+   "e": 43.0,
+   "bg": "notebook",
+   "h": 0.66
+  },
+  {
+   "type": "scene",
+   "s": 40.0,
+   "e": 43.0,
+   "bg": "kraft",
+   "h": 0.33
+  },
+  {
+   "type": "tag",
+   "s": 40.2,
+   "e": 43.0,
+   "text": "scene kraft",
+   "color": "light",
+   "y": 0.17
+  },
+  {
+   "type": "tag",
+   "s": 40.3,
+   "e": 43.0,
+   "text": "scene notebook",
+   "color": "dark",
+   "y": 0.5
+  },
+  {
+   "type": "tag",
+   "s": 40.4,
+   "e": 43.0,
+   "text": "scene binary",
+   "color": "teal",
+   "y": 0.8
   }
  ],
  "sfx": []

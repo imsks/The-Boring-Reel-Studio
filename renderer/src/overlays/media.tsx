@@ -277,7 +277,12 @@ export const Broll: React.FC<OverlayProps> = ({o, t, dur, theme}) => {
   );
 };
 
-// Full-screen explainer scene (bg paper | dark | CSS) that hides the camera; its titles, images and tags go on top
-export const Scene: React.FC<OverlayProps> = ({o}) => <Backdrop kind={S(o.bg, 'paper')} />;
+// Explainer scene backdrop that hides the camera; its titles, images and tags go on top. h < 1 covers only the top
+// part of the frame (h = source.split swaps the split-screen panel, e.g. dark/binary, while the face stays visible)
+export const Scene: React.FC<OverlayProps> = ({o}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: `${N(o.h, 1) * 100}%`, overflow: 'hidden'}}>
+    <Backdrop kind={S(o.bg, 'paper')} />
+  </div>
+);
 
 export const mediaOverlays = {news: News, image: ImageCard, sticker: Sticker, logos: Logos, broll: Broll, scene: Scene};
