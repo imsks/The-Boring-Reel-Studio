@@ -3,7 +3,7 @@
 #  1. Links this repo's skills (skills/*) into every installed agent's global skills folder, so `git pull` updates
 #     them everywhere: ~/.agents/skills (Copilot CLI + VS Code, Codex), ~/.claude/skills, ~/.cursor/skills.
 #  2. Installs the Ponytail plugin (github.com/DietrichGebert/ponytail, MIT) for every installed agent: the only
-#     public token saver with a measured cost saving in independent tests (readme "Token savings").
+#     public token saver with a measured cost saving in independent tests (docs/TECHNICAL.md "Token savings").
 #   tools/setup_agents.sh [--no-ponytail]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -56,6 +56,6 @@ fi
 if [ -d "$HOME/.cursor" ] || command -v cursor-agent >/dev/null; then
   P="$HOME/.local/share/ponytail"
   if [ -d "$P/.git" ]; then git -C "$P" pull -q --ff-only || true; else git clone -q --depth 1 "https://github.com/$PT" "$P"; fi
-  node "$P/scripts/cursor-hooks.js" install | head -1
+  node "$P/scripts/cursor-hooks.js" install >/dev/null && echo "cursor: ponytail hooks installed in ~/.cursor/hooks.json"
 fi
 echo "Ponytail ready - start a new chat/session in each agent to load it."

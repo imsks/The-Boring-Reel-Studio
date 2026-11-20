@@ -1,256 +1,75 @@
-# Reel Editing Studio (agent-operated)
+# Reel Editing Studio
 
-Turns a raw vertical video (or just a script) into a finished Instagram reel in the creator's house style - or in the
-style of any reference reel: Hinglish captions, synced overlays (newspaper clippings, logos, stats, mock UIs, emoji
-illustrations), punch-in zooms, sound design, music bed, and an end card - plus **automated voiceover in the
-creator's cloned voice** for faceless reels. Everything runs locally on Apple Silicon; you approve a storyboard
-before anything is rendered.
+Turn a raw video into a finished Instagram reel - captions, graphics, zooms, sound effects and music - just by
+asking your AI assistant. You see a preview first, and nothing is made until you say **yes**.
 
-> **Agents:** the rules are in [AGENTS.md](AGENTS.md) (storyboard gate, style presets, token diet) and the flow in the
-> `edit-reel` skill ([skills/edit-reel/SKILL.md](skills/edit-reel/SKILL.md)). Style decisions come from
-> [docs/STYLE.md](docs/STYLE.md) and `styles/*.json`; component props from [docs/COMPONENTS.md](docs/COMPONENTS.md).
+Works on a Mac with Apple Silicon (M1 or newer), with GitHub Copilot (VS Code or CLI), Claude Code, Cursor or Codex.
 
-## 0. Prompts
+## How it works
 
-Say these to any agent (Copilot in VS Code or CLI, Claude Code, Cursor, Codex). Start a **new chat per video**.
+1. **Give it your video** - *"Edit ~/Downloads/my-video.mp4"*
+2. **Check the preview** - one picture with a frame every 3 seconds opens on your screen
+3. **Say yes, or what to change** - *"yes"*, or *"captions smaller, use the Vercel logo at 12 s"*
+4. **Get your reel** - in the `output` folder, plus a copy without music for adding trending audio in Instagram
 
-| You want | Say |
+## Things you can say
+
+| To | Say |
 |---|---|
-| Edit in the house style | `Edit ~/Downloads/raw.mp4` |
-| Edit like a reference reel | `Edit ~/Downloads/raw.mp4 like samples/photo-row-serif-title.mp4` |
-| Edit like one of your reels | `Edit ~/Downloads/raw.mp4 like edited/tech-talking-head.mp4` |
-| Faceless AI PM reel, your cloned voice | `Make an AI PM reel (week 9) from this script: ...` |
-| Save a reference reel | `Save https://www.instagram.com/reel/... to samples` (YouTube/TikTok links work too) |
-| Approve the storyboard | `yes` |
-| Change the storyboard | `Modify: at 12 s use the Vercel logo, captions a bit smaller, drop the sticker at 40 s` |
-| Change audio after the render | `Same edit, music quieter` |
-| Token cost | `How many tokens did my edits use?` |
-| New machine | `Set up this repo on this Mac` |
+| Edit a video in my usual style | `Edit ~/Downloads/my-video.mp4` |
+| Edit it like a reel I like | `Edit ~/Downloads/my-video.mp4 like samples/photo-row-serif-title.mp4` |
+| Save a reel I like (Instagram, YouTube, TikTok) | `Save https://www.instagram.com/reel/... to samples` |
+| Make a reel without filming, in my voice | `Make an AI PM reel in my voice from this script: ...` |
+| Approve the preview | `yes` |
+| Change the preview | `Change: captions smaller, drop the sticker at 40 s` |
+| Change only the music | `Same edit, music quieter` |
+| See how much AI each reel used | `How many tokens did my edits use?` |
+| Set up a new Mac | `Set up this repo on this Mac` |
 
-What happens on "Edit ...": prepare + transcribe -> captions + plan -> **storyboard** (`work/<p>/storyboard.jpg`,
-frames every 3 s + one per overlay, opens in Preview) -> you say `yes` or what to change -> render -> `output/<name>.mp4`
-(+ `_nomusic`), a compact copy in `examples/`, a row in `logs/token_usage.csv`, commit + push.
+Tip: start a **new chat for every video** - it is faster and uses far less AI.
 
-Looks (`"preset"` in plan.json; each reference video has a same-name `.jpg` contact sheet):
+## Styles
 
-| preset | reference | look |
-|---|---|---|
-| `tech-talking-head` (default) | [edited/tech-talking-head.mp4](edited/tech-talking-head.jpg) | bold-caps Hinglish captions, hook + step chips, cards/logos/clippings above the head, zoom cuts, SAVE THIS end card |
-| `aipm-faceless` | [edited/aipm-faceless.mp4](edited/aipm-faceless.jpg) | no face, grid background, framework/pills screens, cloned voiceover |
-| `quote-card-small-captions` | [samples/quote-card-small-captions.mp4](samples/quote-card-small-captions.jpg) | small sentence-case captions above a quote image card |
-| `photo-row-serif-title` | [samples/photo-row-serif-title.mp4](samples/photo-row-serif-title.jpg) | row of 3 photos + serif quote title on top, tiny pill captions |
-| `plain-centered-captions` | [samples/plain-centered-captions.mp4](samples/plain-centered-captions.jpg) | only small plain captions, nothing else |
+| Style | What it looks like |
+|---|---|
+| **My usual style** (default) | big bold captions, cards and logos above my head, zooms, a "SAVE THIS" ending · [preview](edited/tech-talking-head.jpg) |
+| **Faceless, in my voice** | no camera needed: animated slides with my cloned voice · [preview](edited/aipm-faceless.jpg) |
+| **Quote card** | small captions over a picture with one key line · [preview](samples/quote-card-small-captions.jpg) |
+| **Photo row + quote** | three photos and a quote at the top, tiny captions · [preview](samples/photo-row-serif-title.jpg) |
+| **Plain captions** | just small, clean captions · [preview](samples/plain-centered-captions.jpg) |
+| **Split-screen explainer** (tech) | graphics and labels on top, me below, full-screen diagrams for the deep dives · [preview](samples/split-screen-explainer.jpg) |
 
-More samples: [samples/README.md](samples/README.md). Finished reels: [examples/README.md](examples/README.md).
+Like a reel you saw? Send its link and say *"save it to samples"* - it becomes a style you can ask for.
+All saved styles: [samples](samples/README.md) · reels made so far: [examples](examples/README.md).
 
-## 1. Folder map
+## Set it up (once per Mac)
 
-```
-AGENTS.md, CLAUDE.md  rules every agent follows (CLAUDE.md just imports AGENTS.md)
-skills/edit-reel/     the agent skill; tools/setup_agents.sh links it into ~/.agents, ~/.claude, ~/.cursor
-docs/STYLE.md         house style rules (format choice, layout, captions, overlays, sound, ethics)
-docs/COMPONENTS.md    plan.json / captions.txt reference for every overlay type
-docs/refs/            component gallery sheet
-styles/<name>.json    style presets ("preset": "<name>"): look, caption rules, overlay recipe, plan defaults
-samples/              other creators' reference reels + .jpg sheets + README catalog (Git LFS, private refs)
-edited/               the creator's own finished reels + .jpg sheets (Git LFS)
-examples/             reels made with this pipeline: compact copies + sheets + README (Git LFS)
-logs/token_usage.csv  tokens spent per edited video (tools/tokens.py)
-assets/               fonts, sfx, music, emoji, logos, textures, whisper models, voice profile (see LICENSES.md, manifest.json)
-assets/voice/theboringfounder/   cloned-voice references (private; never upload anywhere)
-tools/                python + shell pipeline (below)
-renderer/             Remotion (React) renderer: src/overlays/* components, src/Captions.tsx, src/Reel.tsx
-vendor/zonos3/        local voice-clone TTS engine (ZONOS3-Mini, Apache-2.0) - created by tools/setup_voice.sh
-work/<project>/       per-video working folder (proxy, transcript, plan, edit.json, storyboard, mixes) - scratch
-output/               full-quality renders: <name>.mp4 (+ <name>_nomusic.mp4) - not in git
-```
-
-## 2. Setup (any Apple Silicon Mac)
+Install [Homebrew](https://brew.sh), open the Terminal app and paste:
 
 ```bash
-brew install git-lfs && git lfs install        # once per machine, before cloning: videos are stored in Git LFS
+brew install git-lfs && git lfs install
 git clone https://github.com/imsks/video-editing.git ~/Documents/Codebase/Personal/video-editing
-cd ~/Documents/Codebase/Personal/video-editing
-tools/setup.sh                 # --no-voice skips the ~10 GB voice-clone engine, --no-agents skips skills/plugins
-python3 tools/preview.py demo --every 3 -o work/demo.jpg     # smoke test: component gallery stills
+cd ~/Documents/Codebase/Personal/video-editing && tools/setup.sh
 ```
 
-The first clone downloads ~0.7 GB of reference and example videos. `tools/setup.sh` installs everything: Homebrew
-`ffmpeg`, `uv`, `node`, `git-lfs`; the Python tools venv (`.venv`: mlx-whisper, yt-dlp, ...); renderer deps
-(`renderer/node_modules` + headless Chrome); all assets (`tools/fetch_assets.py`); the voice engine
-(`tools/setup_voice.sh`, ~10 GB); and the agent setup (`tools/setup_agents.sh`: skill links + Ponytail for Claude
-Code, Copilot CLI/VS Code, Cursor and Codex - whichever are installed). This ffmpeg build has **no drawtext/subtitles
-filters** - all text is rendered by Remotion. The private voice profile is not in git: rebuild it (§5) or AirDrop
-`assets/voice/` from the old Mac. What is and isn't in git: [§9](#9-whats-in-git).
+The first setup downloads about 15 GB (mostly the voice-cloning engine) and takes a while. Or just ask your AI
+assistant: *"Set up this repo on this Mac"*.
 
-## 3. Talking-head workflow
+## Where your files are
 
-```bash
-cd ~/Documents/Codebase/Personal/video-editing
-P=my_reel                                            # short snake_case project name
-python3 tools/prepare.py ~/Downloads/raw.mp4 --name $P            # proxy video.mp4, voice.wav, audio16k.wav, meta.json
-.venv/bin/python tools/transcribe.py work/$P/audio16k.wav --lang hi --prompt "<Devanagari sentence + jargon>"
-python3 tools/contact_sheet.py work/$P/video.mp4 -o work/$P/sheet.jpg --every 4 --cols 9 --width 180
-#  -> write work/$P/captions.txt and work/$P/plan.json (steps 5-6)
-python3 tools/storyboard.py work/$P                                  # build + storyboard.jpg (~1 min) -> wait for "yes"
-python3 tools/preview.py work/$P/edit.json --times 1,5,9.5 -o work/$P/qa.jpg   # extra stills when needed
-python3 tools/render.py work/$P --name <final-name> --approved       # build + mix + render + mux -> output/, examples/, logs/
-python3 tools/contact_sheet.py output/<final-name>.mp4 -o work/$P/final.jpg --every 3.4 --cols 8 --width 220
-```
-
-1. **Classify** the video and pick the preset: house default `tech-talking-head`; "like samples/X" -> `X`
-   (`styles/X.json`). Open the reference's same-name `.jpg` only when the preset text isn't enough.
-2. **Prepare.** Add `--tighten 0.45` only for raw, unedited takes (removes long pauses). Default 30 fps.
-3. **Transcribe.** Prompt must be in **Devanagari** for Hindi (a Latin prompt makes whisper translate to English).
-   Audio is decoded in ≤12 s chunks (long windows truncate code-mixed speech). Read `words.txt`; re-run once if a
-   chunk looks dropped/translated.
-4. **Look.** View the contact sheet: find the face band → overlay zone (usually y 0.08–0.35) and caption y (just under
-   the chin, ~0.78). Note backgrounds (bright walls → put text on dark cards). Adapt preset y values to this footage.
-5. **Write `captions.txt`** (format in COMPONENTS.md) as the preset says; house style: romanized Hinglish, 2–4
-   words/chunk, ≤1 `*keyword*`, ASR fixes.
-6. **Write `plan.json`**: `"preset"` + source/voice + overlays following the preset (house style: STYLE.md §5), every
-   cue referenced to a word (`"@index"`). Facts in clippings must be web-verified (outlet, exact headline, date).
-7. **Storyboard gate.** `tools/storyboard.py` renders frames every 3 s plus one per overlay and prints the overlay
-   timeline. Send both (and flagged claims) to the user and stop. Iterate on "modify ..." until they say yes.
-8. **Render** with `--approved` (~2.5 min for 100 s on M4). It refuses without a storyboard newer than the plan.
-   `--audio-only` re-mixes music/SFX without re-rendering video; `--frames 0-299` is a quick partial test that
-   writes `work/<p>/partial.mp4` (no approval needed). Every full render also writes `examples/<name>.mp4` (compact
-   copy + sheet + README row, `tools/publish.py`) and the token row (`tools/tokens.py`).
-9. **QA checklist** before delivering:
-   - contact sheet of the *output file*: nothing covers the face, no text in IG safe zones, no overlapping cards;
-   - `ffprobe` → 1080×1920, 30 fps, BT.709, AAC 48 kHz; loudness ≈ −14 LUFS / −1 dBTP
-     (`ffmpeg -i out.mp4 -af ebur128=peak=true -f null -`);
-   - captions spelled right, keywords sensible; numbers as spoken; clipping facts verified;
-   - deliver both `output/<name>.mp4` and `_nomusic.mp4`, plus a short note (what was added, flagged claims, tokens);
-   - commit + push: `git add -A examples logs samples styles work/$P && git commit -m "reel: <name>" && git push`.
-
-## 4. Faceless reels with the cloned voice (AI PM format)
-
-```bash
-tools/voice_server.sh                     # start ZONOS3 (MLX) on 127.0.0.1:1919; leave running while generating
-P=aipm_w09; mkdir -p work/$P               # write work/$P/script.txt: one line per sentence, Devanagari + English terms
-.venv/bin/python tools/voiceover.py --script work/$P/script.txt -o work/$P/voice.wav --best-of 2
-#  -> voice.wav (-16 LUFS), voice.segments.json, words.json/words.txt (script words + timings)
-#  write captions.txt + plan.json ("preset": "aipm-faceless", "voice": "work/$P/voice.wav", no "source")
-python3 tools/storyboard.py work/$P        # -> "yes" ->
-python3 tools/render.py work/$P --name <final-name> --approved
-```
-
-- Script tips: 1–2 sentences per line; `[pause=0.5]` at a line end for a longer beat; spell numbers as words when the
-  phrasing matters ("बीस से ज़्यादा"). `--best-of 2..3` picks the take with the best voice similarity × clarity.
-- Worked example: `work/aipm_demo/` → `examples/aipm-cloned-voice-demo.mp4`.
-- Stop the server when done (Ctrl-C / kill its PID) — it holds several GB of unified memory.
-
-## 5. Voice profile
-
-- Built by `tools/voice_capture.py --name theboringfounder --src MEDIA[:words.json] ...` from the creator's own
-  reels: picks the cleanest 9–16 s sentence-bounded clips, writes `ref_01..06.wav` and a ~37 s `ref_long.wav`.
-  On a new Mac: `.venv/bin/python tools/voice_capture.py --name theboringfounder --src edited/tech-talking-head.mp4
-  --src <raw footage>` (the original profile also used the raw `Edits_1_20261119_102449.mp4`), or copy `assets/voice/`.
-- Measured with ZONOS3's speaker encoder (cosine, 1.0 = identical): real voice across two videos 0.89; clone with
-  `ref_long.wav` + speaker-CFG 1.5 ≈ 0.74; a different Hindi male voice 0.13. CFG 2.0 starts slurring words.
-- Improve it by recording 2–3 minutes of clean, energetic Hinglish (same mic, quiet room) and re-running
-  `voice_capture.py` with it as an extra `--src`.
-- Engine: Zyphra ZONOS3-Mini (Apache-2.0, 43 languages incl. Hindi), local MLX server. The voice never leaves the Mac.
-
-## 6. Tools reference
-
-| tool | purpose |
+| Folder | What's inside |
 |---|---|
-| `tools/prepare.py` | raw video → `work/<p>/` proxy (H.264, BT.709 limited, CFR), cleaned `voice.wav`, `audio16k.wav`, `meta.json` |
-| `tools/transcribe.py` | mlx-whisper large-v3-turbo word timestamps → `words.json`, `words.txt` |
-| `tools/build_edit.py` | `plan.json` (+ `styles/<preset>.json`) + `captions.txt` + `words.json` → `edit.json` (resolves `@refs`, default SFX, auto zooms) |
-| `tools/storyboard.py` | approval gate: build + frames every 3 s and per overlay → `work/<p>/storyboard.jpg` + overlay timeline |
-| `tools/preview.py` | render chosen frames of an edit into one labelled sheet (bundles once) |
-| `tools/mix_audio.py` | voice + SFX + ducked music → `mix.wav` / `mix_nomusic.wav` at −14 LUFS |
-| `tools/render.py` | build → mix → Remotion render (muted) → mux → `output/` → publish + token log (`--approved`, `--audio-only`, `--frames`) |
-| `tools/publish.py` | `output/<name>.mp4` → compact `examples/<name>.mp4` + sheet + `examples/README.md` row |
-| `tools/tokens.py` | tokens per video from local Copilot / Claude Code session logs → `logs/token_usage.csv`; `report` |
-| `tools/samples.py` | `add <url>`: Instagram/YouTube/TikTok/X reel → `samples/<name>.mp4` + sheet + catalog row (yt-dlp); `rename` |
-| `tools/contact_sheet.py` | timestamped frame grid of any video (references, sources, outputs) |
-| `tools/voice_capture.py` | creator footage → voice profile in `assets/voice/<name>/` |
-| `tools/voiceover.py` | text/script → cloned-voice wav + segments + aligned words (`--best-of`, `--check`) |
-| `tools/align_vo.py` | script-first word timings for a generated voiceover |
-| `tools/fetch_assets.py` | (re)download fonts, SFX, music, emoji, logos, textures; writes `assets/manifest.json` |
-| `tools/setup.sh`, `tools/setup_voice.sh`, `tools/voice_server.sh` | environment + voice engine |
-| `tools/setup_agents.sh` | link `skills/*` into every agent + install Ponytail for each agent CLI |
-| `tools/git-hooks/pre-commit` | refuses videos staged without Git LFS (linked into `.git/hooks` by `setup.sh`) |
-| `renderer/` | `npm run studio` opens Remotion Studio on the component gallery; `npm run typecheck` |
+| `output/` | your finished reels, full quality (stay on this Mac) |
+| `examples/` | every reel made so far, as smaller copies (saved to GitHub) |
+| `samples/` | reels you liked, used as styles |
+| `edited/` | your own earlier reels |
+| `logs/token_usage.csv` | how much AI each reel used |
 
-Adding a component: create it in `renderer/src/overlays/*.tsx` (props via `o`, local time `t`, absolute time `T`),
-register it in that file's export map, add defaults in `overlays/index.tsx` (`DEFAULTS`) and `tools/build_edit.py`
-(`SFX_DEFAULTS`), add an example to `renderer/src/demo-edit.json`, document it in docs/COMPONENTS.md.
-Adding a look: copy the closest `styles/*.json`, set `reference`, `look`, `captions`, `overlays` and the `plan`
-defaults, and list it in §0 and samples/README.md.
+Editing, transcription and the cloned voice run on your Mac. Your AI assistant only sees text (the transcript and
+the plan) and preview pictures. Videos are backed up to your private GitHub repo.
 
-## 7. Gotchas learned the hard way
+## For developers
 
-- whisper on Hinglish: Latin-script prompts → English translation; 30 s windows → dropped sentences; a prompt that
-  contains the utterance → those words are skipped. (All handled by the tools; keep the defaults.)
-- ASR number normalisation is unreliable ("तीस लाख" became 30,000,000) — captions must follow what was *said*.
-- Caption word gaps: the thick outline + active-word bump eat the space; keep `columnGap ≥ 0.36em`.
-- Remotion reads `renderer/public/{assets,work}` symlinks — keep project media under `work/` or `assets/`.
-- `uv` waits on a global cache lock while another `uv`/`uvx` command runs; use `UV_CACHE_DIR=~/.cache/uv-reel` in parallel jobs.
-- Sources from the Instagram "Edits" app are full-range (`yuvj420p`); `prepare.py` converts to limited BT.709.
-- yt-dlp: YouTube needs a JS runtime (`samples.py` passes `node`); Instagram sometimes wants a login →
-  `--cookies-from-browser chrome`. Sites change often: `uv pip install --python .venv/bin/python -U yt-dlp`.
-- Cloned without `git-lfs`? Videos are 130-byte pointer files: `brew install git-lfs && git lfs install && git lfs pull`.
-
-## 8. Licenses
-
-See `assets/LICENSES.md`. Fonts OFL/Apache, SFX + music Mixkit free licenses, Fluent emoji MIT, textures CC0,
-Remotion free for individuals/small teams (remotion.dev/license), ZONOS3-Mini Apache-2.0, whisper MIT, yt-dlp Unlicense.
-
-## 9. What's in git
-
-Pushed to the private repo `imsks/video-editing`: code, docs, the skill, presets, the token log, the text artifacts
-of every project (`work/*/plan.json`, `captions.txt`, `script.txt`, `words.json/.txt`, `meta.json`,
-`voice.segments.json`), and all reference/finished videos in `samples/`, `edited/`, `examples/` via **Git LFS**
-(`.gitattributes`: `*.mp4 *.mov`; GitHub Free includes 10 GiB LFS storage + 10 GiB/month download, one full clone ≈ 0.7 GB).
-Everything below is either re-created by one command or private:
-
-| Ignored path | What it is | How to get it |
-|---|---|---|
-| `.venv/` | Python tools env (mlx-whisper, yt-dlp, …) | `tools/setup.sh`, or `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r pyproject.toml` |
-| `renderer/node_modules/` | Remotion + headless Chrome | `tools/setup.sh`, or `cd renderer && npm install && npx remotion browser ensure` |
-| `renderer/public/` | two symlinks the renderer serves files from | `ln -sfn ../../assets renderer/public/assets && ln -sfn ../../work renderer/public/work` (done by `setup.sh`) |
-| `assets/fonts, sfx, music, emoji, logos, textures` | downloaded + normalised assets (names listed in the tracked `assets/manifest.json`) | `python3 tools/fetch_assets.py` — re-downloads all of them. Mixkit SFX/music may not be redistributed, so they are never committed |
-| `assets/models/hf/` | mlx-whisper large-v3-turbo (~1.6 GB) | downloads automatically on the first `tools/transcribe.py` run |
-| `assets/models/whisper/` | optional whisper.cpp models for quick `whisper-cli` checks | `curl -L -o assets/models/whisper/ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin` |
-| `vendor/zonos3/` | voice-clone engine + ~9 GB GGUF weights | `tools/setup_voice.sh` |
-| `assets/voice/<name>/` | the creator's **private** voice profile | never uploaded. Rebuild it (§5) or AirDrop it between your Macs |
-| `output/` | full-quality masters (~190 MB per 100 s) | `python3 tools/render.py work/<project> --name <name> --approved`; the compact copy is in `examples/` |
-| `work/<project>/` media (`video.mp4`, `voice.wav`, `audio16k.wav`, mixes, `render_video.mp4`, `edit.json`, `storyboard.jpg`) | per-project intermediates | talking head: `python3 tools/prepare.py <raw.mp4> --name <project>`; faceless: `tools/voiceover.py --script work/<project>/script.txt -o work/<project>/voice.wav`. `edit.json` comes from `tools/build_edit.py` |
-| raw footage | the creator's unedited takes (e.g. `Edits_1_20261119_102449.mp4` for `edits_1`) | stays on the Mac it was shot/downloaded to; only needed to re-render an old project |
-
-`aipm_demo` re-renders from its script: start `tools/voice_server.sh`, run `tools/voiceover.py --script
-work/aipm_demo/script.txt -o work/aipm_demo/voice.wav --best-of 2`, then storyboard + `tools/render.py work/aipm_demo
---approved` (a new take can differ slightly in timing — re-check `captions.txt` indices against the new `words.txt`).
-
-## 10. Token savings
-
-Measured on this project (`logs/token_usage.csv`): the first edit took **35.2M tokens over 134 calls** — ~260k tokens of
-context re-sent on every call — while all output text was 0.25M. So the bill is context size × number of calls, and
-the biggest savings are workflow rules (in AGENTS.md): a fresh chat per video, presets instead of re-viewing samples,
-reading `words.txt` not `words.json`, viewing each sheet once, batching fixes per storyboard round.
-
-Add-ons, picked from independent A/B tests (JetBrains, 2026, paired agentic tasks):
-
-| add-on | measured | here |
-|---|---|---|
-| [Ponytail](https://github.com/DietrichGebert/ponytail) (MIT) | −10.3% cost, −15% code, no quality loss (80 pairs, p = 0.004) | **installed** for Claude Code, Copilot CLI + VS Code, Cursor (Codex too when present) by `tools/setup_agents.sh`. Levels: `/ponytail lite·full·ultra·off` (Copilot CLI: `/ponytail:ponytail ultra`) |
-| [caveman](https://github.com/JuliusBrussee/caveman) skill | −8.5% output tokens at best, when forced on | installed as an on-demand skill ("caveman mode"); not always-on: output is <1% of tokens here. Its 4.x CLI sends usage telemetry by default, so only the skill is used |
-| [rtk](https://github.com/rtk-ai/rtk) | +7.6% cost | not installed |
-
-Uninstall Ponytail: `claude plugin uninstall ponytail@ponytail`, `copilot plugin uninstall ponytail`,
-`node ~/.local/share/ponytail/scripts/cursor-hooks.js uninstall`.
-
-## 11. Open-sourcing
-
-1. `samples/` holds other creators' reels (copyrighted) and stays private. Git history and LFS keep every file, and
-   GitHub can only drop LFS objects by deleting the repo — so publish a **new** public repo from a filtered clone:
-   `git clone https://github.com/imsks/video-editing.git reel-public && cd reel-public && uvx git-filter-repo --invert-paths --path samples`,
-   then point `styles/*.json` `reference` at your own examples and push to the new repo.
-2. Never commit `assets/voice/` (it is ignored) or Mixkit SFX/music (ignored; `fetch_assets.py` downloads them).
-3. `edited/` and `examples/` are the creator's own reels — publishing them is the creator's call.
-4. Add a LICENSE for the code (MIT fits the tools); keep `assets/LICENSES.md` for third-party assets.
+How everything works inside - every tool and command, setup details, what is in git, token savings, open-sourcing:
+**[docs/TECHNICAL.md](docs/TECHNICAL.md)**. Rules the AI follows: [AGENTS.md](AGENTS.md). House style:
+[docs/STYLE.md](docs/STYLE.md).

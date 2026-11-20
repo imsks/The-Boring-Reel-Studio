@@ -1,5 +1,5 @@
 # Not pushed: heavy, generated, private or licence-restricted files.
-# readme.md section "What's in git" explains how to restore each one. Videos that ARE pushed (samples/, edited/,
+# docs/TECHNICAL.md section "What's in git" explains how to restore each one. Videos that ARE pushed (samples/, edited/,
 # examples/) go through Git LFS - see .gitattributes.
 
 # Python / Node environments  -> tools/setup.sh

@@ -1,7 +1,7 @@
 # AGENTS.md - Reel Editing Studio
 
 Agent-operated pipeline: raw video (or a script) -> finished Instagram reel. The user's prompts are listed in
-[readme.md](readme.md#0-prompts); the step-by-step flow is the `edit-reel` skill ([skills/edit-reel/SKILL.md](skills/edit-reel/SKILL.md)).
+[readme.md](readme.md#things-you-can-say); the step-by-step flow is the `edit-reel` skill ([skills/edit-reel/SKILL.md](skills/edit-reel/SKILL.md)).
 House style: [docs/STYLE.md](docs/STYLE.md) · plan/caption format: [docs/COMPONENTS.md](docs/COMPONENTS.md).
 
 ## Rules (mandatory)
@@ -18,7 +18,7 @@ House style: [docs/STYLE.md](docs/STYLE.md) · plan/caption format: [docs/COMPON
    video) and add `styles/<x>.json`. No reference -> `tech-talking-head`.
 3. **A pasted Instagram/YouTube/TikTok link = a new sample**: `python3 tools/samples.py add <url>`, view the `.jpg`,
    `python3 tools/samples.py rename <auto> <style-first-kebab-name>`, write its "look" in samples/README.md.
-4. **Deliver**: render (it also writes `examples/<name>.mp4` + a `logs/token_usage.csv` row) -> QA (readme §3 step 9)
+4. **Deliver**: render (it also writes `examples/<name>.mp4` + a `logs/token_usage.csv` row) -> QA ([docs/TECHNICAL.md](docs/TECHNICAL.md) §4 step 9)
    -> short note incl. the printed tokens line -> commit + push:
    `git add -A examples logs samples styles work/<p> && git commit -m "reel: <name>" && git push`.
 5. **Names**: `work/<snake_case>/`; media in `output/`, `examples/`, `samples/`, `edited/` are kebab-case `.mp4`, each

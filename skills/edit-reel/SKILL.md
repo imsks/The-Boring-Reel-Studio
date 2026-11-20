@@ -7,7 +7,7 @@ description: Edits raw videos into finished Instagram reels in the creator's hou
 
 Root = the repo this skill is linked from: `cd "$(readlink -f ~/.agents/skills/edit-reel)/../.."` (default
 `~/Documents/Codebase/Personal/video-editing`). Its `AGENTS.md` rules are mandatory (storyboard gate, token diet).
-Read `docs/STYLE.md` + `docs/COMPONENTS.md` before writing a plan; `readme.md` only for gotchas/QA.
+Read `docs/STYLE.md` + `docs/COMPONENTS.md` before writing a plan; `docs/TECHNICAL.md` only for gotchas/QA.
 
 ## "Edit <video> [like <reference>]"
 

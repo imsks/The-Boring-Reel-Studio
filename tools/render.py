@@ -75,7 +75,7 @@ def main():
         run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(silent), '-i', str(proj / wav), '-map', '0:v',
              '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart',
              str(out_dir / mp4)])
-        print(f'-> {(out_dir / mp4).relative_to(ROOT)}')
+        print(f'-> {(out_dir / mp4).relative_to(ROOT)}', flush=True)
     if not a.frames:  # bookkeeping must never break a finished render
         for tool, args in (('tokens.py', ['log', str(proj), '--name', name]), ('publish.py', [name, '--project', str(proj)])):
             subprocess.run([sys.executable, str(ROOT / 'tools' / tool), *args], check=False)
