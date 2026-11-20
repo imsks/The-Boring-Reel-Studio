@@ -1,0 +1,27 @@
+{
+  "label": "Photo row + serif quote title",
+  "reference": "samples/photo-row-serif-title.mp4",
+  "look": "Editorial minimal. A fixed header in the top third: a row of 3 photos, a 2-line white serif quote title in curly quotes, and the live caption as a tiny dark-teal pill in handwritten small caps. The face sits below. No zooms, progress bar, SFX, end card or music.",
+  "captions": "2-4 words per chunk (the pill is narrow), no *keywords*; they render in small caps.",
+  "overlays": [
+    "Three `image` photos side by side for the whole reel (x 0.306 / 0.5 / 0.694): people, products or places the reel talks about. Use own/CC0/user-supplied images or brand logos (assets/logos); never random web photos.",
+    "One `title` with the reel's thesis as a quote: font \"Instrument Serif\", upper false, 2 lines with \\n, curly quotes.",
+    "Nothing else. The header must stay above the face band; if the head reaches y 0.4, shrink the header (scale 0.85) rather than covering the face."
+  ],
+  "example_overlays": [
+    {"type": "image", "s": 0, "e": "@<last>e", "src": "<photo 1>", "w": 180, "h": 225, "x": 0.306, "y": 0.19, "frame": "none", "radius": 2, "enter": "none", "exit": "none", "sfx": null},
+    {"type": "image", "s": 0, "e": "@<last>e", "src": "<photo 2>", "w": 180, "h": 225, "x": 0.5, "y": 0.19, "frame": "none", "radius": 2, "enter": "none", "exit": "none", "sfx": null},
+    {"type": "image", "s": 0, "e": "@<last>e", "src": "<photo 3>", "w": 180, "h": 225, "x": 0.694, "y": 0.19, "frame": "none", "radius": 2, "enter": "none", "exit": "none", "sfx": null},
+    {"type": "title", "s": 0, "e": "@<last>e", "text": "\u201cBring childlike energy\nto a grown-up game\u201d", "font": "Instrument Serif", "upper": false, "weight": 400, "size": 80, "maxWidth": 700, "plate": false, "y": 0.31, "enter": "none", "exit": "none", "sfx": null}
+  ],
+  "plan": {
+    "theme": "minimal",
+    "tail": 0,
+    "progressBar": false,
+    "zooms": [],
+    "sfxDefaults": false,
+    "music": null,
+    "captions": {"style": "boxed", "y": 0.383, "size": 30, "weight": 700, "font": "hand", "upper": true, "active": "none",
+                 "bg": "rgba(22,60,62,0.94)", "color": "#E9F2EF"}
+  }
+}

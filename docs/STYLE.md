@@ -1,16 +1,19 @@
 # House style — @theboringfounder reels
 
 Rules every edit follows unless the user says otherwise. Derived from `edited/` (the creator's own finished reels),
-`samples/` (reference creators) and the first pipeline edit (`docs/refs/edits_1_final.jpg`).
-Visual references: `docs/refs/*.jpg` — open them before editing.
+`samples/` (reference creators, catalogued in `samples/README.md`) and the first pipeline edit
+(`examples/real-world-projects.jpg`). Every reference video has a same-name `.jpg` contact sheet - open that, not the
+video. Each look is also a preset (`styles/<name>.json`, `"preset": "<name>"` in plan.json).
 
 ## 1. Pick the format
 
-| Content | Format | Reference |
+"Edit it like samples/<x>" (or edited/<x>) always wins: use preset `<x>`. Otherwise:
+
+| Content | Format | Reference · preset |
 |---|---|---|
-| Creator on camera, tech/career advice (default) | **Tech talking-head** | `edited/tech.MP4` → `docs/refs/reference_tech_reel.jpg`, `docs/refs/edits_1_final.jpg` |
-| AI PM interview / product case, no face | **AI PM faceless** (motion graphics + cloned voiceover) | `edited/AI_PM_W08_Farmers_Reel.mp4` → `docs/refs/reference_aipm_reel.jpg`, `docs/refs/aipm_demo_final.jpg` |
-| Quote / motivational / non-tech | **Minimal** (small centred captions, image card, serif top title) | `samples/*.MP4` → `docs/refs/sample_*.jpg` |
+| Creator on camera, tech/career advice (default) | **Tech talking-head** | `edited/tech-talking-head.jpg`, `examples/real-world-projects.jpg` · `tech-talking-head` |
+| AI PM interview / product case, no face | **AI PM faceless** (motion graphics + cloned voiceover) | `edited/aipm-faceless.jpg`, `examples/aipm-cloned-voice-demo.jpg` · `aipm-faceless` |
+| Quote / motivational / non-tech | **Minimal** (small captions, image card or serif top title) | `samples/*.jpg` · `quote-card-small-captions`, `photo-row-serif-title`, `plain-centered-captions` |
 
 ## 2. Brand tokens (theme `tech` / `aipm`)
 
@@ -78,3 +81,12 @@ Visual references: `docs/refs/*.jpg` — open them before editing.
 - Screens: `hook` (kicker "AI PM INTERVIEW · WEEK NN", 2–3 heavy lines, plate false) → `framework` (CIRCLES/RICE…
   active letter) + `pills` per step → summary pills (`flow: true`) → CTA ("Save this for your next PM interview").
 - Captions: bold-caps size ~62 at y 0.82.
+
+## 10. Minimal looks (presets from samples)
+
+- `theme: "minimal"` (white accent), no zooms / progress bar / default SFX (`"sfxDefaults": false`) / end card, no
+  music unless asked. Captions in sentence case, no keywords.
+- The recipe (positions, sizes, fonts, overlay list) is in each `styles/<name>.json`; positions come from the sample's
+  face band, so move them to fit the new footage (never cover the face).
+- Photos/images: the creator's own stills, user-supplied images, CC0 (`assets/textures`) or brand logos — never random
+  web photos.

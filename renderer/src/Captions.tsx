@@ -20,6 +20,11 @@ const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: Caption
   const st = STYLE[cap.style ?? 'bold-caps'];
   const size = cap.size ?? st.size;
   const active = cap.active ?? 'bump';
+  const family = cap.font
+    ? (theme as unknown as Record<string, string>)[cap.font] ?? cap.font
+    : st.family === 'display'
+      ? theme.display
+      : theme.body;
   return (
     <div
       style={{
@@ -28,12 +33,12 @@ const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: Caption
         justifyContent: 'center',
         columnGap: size * 0.36,
         rowGap: 0,
-        fontFamily: st.family === 'display' ? theme.display : theme.body,
-        fontWeight: st.weight,
+        fontFamily: family,
+        fontWeight: cap.weight ?? st.weight,
         fontSize: size,
         lineHeight: 1.12,
         letterSpacing: st.track,
-        textTransform: st.upper ? 'uppercase' : 'none',
+        textTransform: cap.upper ?? st.upper ? 'uppercase' : 'none',
         textAlign: 'center',
       }}
     >
@@ -41,7 +46,7 @@ const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: Caption
         const on = t >= w.s - 0.03 && t < w.e + 0.04;
         const bump = active === 'bump' && on ? 1 + 0.05 * easeOut(clamp((t - w.s + 0.03) / 0.1)) : 1;
         const dim = active === 'karaoke' && t < w.s - 0.03 ? 0.45 : 1;
-        const color = w.hl ? theme.accent : theme.text;
+        const color = w.hl ? theme.accent : cap.color ?? theme.text;
         const strokeStyle: React.CSSProperties =
           layer === 'stroke'
             ? {color: 'transparent', WebkitTextStroke: `${st.stroke}px rgba(0,0,0,0.92)`, textShadow: '0 8px 26px rgba(0,0,0,0.55)'}
@@ -65,6 +70,7 @@ export const Captions: React.FC<{cap: CaptionsData; theme: Theme}> = ({cap, them
   const k = spring({frame: frame - Math.round(chunk.s * fps), fps, config: {damping: 16, stiffness: 300, mass: 0.55}});
   const st = cap.style ?? 'bold-caps';
   const boxed = st === 'boxed';
+  const size = cap.size ?? STYLE[st].size;
   return (
     <div
       style={{
@@ -81,9 +87,9 @@ export const Captions: React.FC<{cap: CaptionsData; theme: Theme}> = ({cap, them
       <div
         style={{
           position: 'relative',
-          background: boxed ? 'rgba(14,14,14,0.9)' : 'transparent',
-          borderRadius: boxed ? 22 : 0,
-          padding: boxed ? '10px 26px 14px' : 0,
+          background: boxed ? cap.bg ?? 'rgba(14,14,14,0.9)' : 'transparent',
+          borderRadius: boxed ? size * 0.32 : 0,
+          padding: boxed ? `${size * 0.15}px ${size * 0.38}px ${size * 0.2}px` : 0,
           textShadow: st === 'minimal' ? '0 3px 14px rgba(0,0,0,0.75)' : undefined,
         }}
       >

@@ -12,18 +12,20 @@ Any `s`, `e`, `at`, `t` may be a number (seconds) or a **word reference** from `
 
 | key | example | notes |
 |---|---|---|
+| `preset` | `"photo-row-serif-title"` | fills every key the plan doesn't set from `styles/<name>.json` → `plan` (dicts like `captions` merge key by key) |
 | `theme` | `"tech"` | `tech`, `aipm`, `minimal` |
 | `fps` | `30` | |
 | `source` | `{"video": "work/p/video.mp4", "anchorY": 0.52}` | talking head; `anchorY` = zoom origin (eye line). Omit for faceless |
 | `background` | `"grid"` | faceless only: `grid`, `dark` |
 | `voice` | `"work/p/voice.wav"` | voice track (from prepare.py or voiceover.py); faceless duration comes from it |
 | `tail` | `3.0` | seconds after the source/voice ends (end card) |
-| `captions` | `{"file": "captions.txt", "style": "bold-caps", "y": 0.78, "size": 74, "active": "bump"}` | styles `bold-caps`, `minimal`, `boxed`; active `bump`, `karaoke`, `none` |
+| `captions` | `{"file": "captions.txt", "style": "bold-caps", "y": 0.78, "size": 74, "active": "bump"}` | styles `bold-caps`, `minimal`, `boxed`; active `bump`, `karaoke`, `none`; optional `font` (`display` `body` `serif` `hand` or a family from `renderer/src/fonts.ts`), `upper`, `weight`, `color`, `bg` (boxed pill colour) |
 | `zooms` | `"auto"` or `[{"s":"@0","e":"@20","scale":1.1,"mode":"cut"}]` | modes `cut`, `smooth`, `push`; `zoomScale` for auto (1.1) |
 | `scrim` | `[{"s":0,"e":4,"strength":0.55}]` | top dark gradient for text over bright frames |
 | `progressBar` | `true` | |
 | `music` | `{"name": "lofi_sweet_september", "gain_db": -12}` or `{"src": "path.mp3"}` | names = `assets/manifest.json` → music |
 | `sfx` | `[{"t": "@40", "name": "ding", "gain": 0.4, "dur": 1.2}]` | extra cues; names = manifest → sfx |
+| `sfxDefaults` | `false` | turn off the automatic per-overlay entrance sounds (minimal looks) |
 | `overlays` | `[...]` | below |
 
 ## Overlay keys (all types)
@@ -38,11 +40,11 @@ Text fields accept `*accent*` markup (lime). Long titles auto-shrink to fit.
 | type | key props (defaults) | default y / enter / sfx |
 |---|---|---|
 | `hook` | `kicker`, `lines[]`, `accent[]` (line idx), `size` 88, `plate` true, `sub` | .20 / fade / whoosh |
-| `title` | `text`, `size` 120, `plate` true | .20 / pop / pop_whoosh |
+| `title` | `text` (`\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `"Instrument Serif"`), `upper` (default only for display), `weight`, `color`, `maxWidth` 900 | .20 / pop / pop_whoosh |
 | `chip` | `label`, `step`, `steps` (progress rail), `num`, `icon` (Lucide, when no step) | .115 / slide-down / swoosh_soft |
 | `stat` | `value` ("30 LAKH", "99%", "1,00,000" count up), `label`, `sub`, `kicker`, `emoji`, `color` (accent/white/danger), `countUp` | .22 / pop / impact + riser |
 | `news` | `masthead`, `date`, `place`, `section`, `headline`, `highlight` (substring), `dek`, `credit`, `body` or `bars`, `image`, `w` 860 | .24 / drop / paper_slide |
-| `image` | `src` (path from repo root), `w` 680, `h`, `fit`, `frame` (rounded/polaroid/none), `caption`, `tape`, `credit` | .22 / pop / pop_whoosh |
+| `image` | `src` (path from repo root), `w` 680, `h`, `fit`, `frame` (rounded/polaroid/none), `radius`, `caption`, `tape`, `credit` | .22 / pop / pop_whoosh |
 | `sticker` | `name` (emoji stem), `size` 220, `anim` (float/bounce/wiggle/spin/pulse), `label`, `phase` | .25 / pop / pop |
 | `logos` | `title`, `items[{name, label, at}]` (simple-icons slug or `assets/logos` stem), `tile` 150 | .235 / pop / swoosh + pop per item |
 | `checklist` | `title`, `items[{text, at, state: check/cross/none, emoji}]`, `w` 820 | .24 / slide-up / tick or error per item |

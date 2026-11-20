@@ -8,7 +8,8 @@ plan.json   overlays/sfx/zooms/scrim; any "s", "e", "at", "t" value may be a wor
 captions.txt  one caption chunk per line:  "i0-i1 | text with *highlight* words"  (indices from words.txt).
             "i0 | text" for a single word. Lines starting with # are comments.
 Writes edit.json (all seconds) and prints a summary. Defaults: every overlay gets a sound effect from SFX_DEFAULTS
-unless it sets "sfx": null (or a different name); "zooms": "auto" makes punch-in cuts at sentence boundaries.
+unless it sets "sfx": null (or a different name) or the plan sets "sfxDefaults": false; "zooms": "auto" makes punch-in
+cuts at sentence boundaries; "preset": "<name>" fills unset keys from styles/<name>.json ("edit it like samples/<name>").
 """
 import json
 import re
@@ -32,6 +33,22 @@ SFX_DEFAULTS = {
 
 def load(p):
     return json.loads(Path(p).read_text())
+
+
+def apply_preset(plan):
+    """"preset": "<name>" -> styles/<name>.json "plan" defaults under the plan (plan wins; dicts merge one level)."""
+    name = plan.get('preset')
+    if not name:
+        return plan
+    path = ROOT / 'styles' / f'{name}.json'
+    if not path.exists():
+        raise SystemExit(f"unknown preset {name!r} - see styles/*.json")
+    base = load(path).get('plan', {})
+    merged = {**base, **plan}
+    for k, v in base.items():
+        if isinstance(v, dict) and isinstance(plan.get(k), dict):
+            merged[k] = {**v, **plan[k]}
+    return merged
 
 
 def resolver(words):
@@ -153,7 +170,7 @@ def default_sfx(o):
 
 def main():
     proj = Path(sys.argv[1])
-    plan = load(proj / 'plan.json')
+    plan = apply_preset(load(proj / 'plan.json'))
     words = load(proj / 'words.json')
     meta = load(proj / 'meta.json') if (proj / 'meta.json').exists() else {}
     res = resolver(words)
@@ -193,8 +210,9 @@ def main():
     edit['scrim'] = resolve_tree(plan.get('scrim', []), res)
 
     sfx = resolve_tree(plan.get('sfx', []), res)
-    for o in overlays:
-        sfx += default_sfx(o)
+    if plan.get('sfxDefaults', True):
+        for o in overlays:
+            sfx += default_sfx(o)
     edit['sfx'] = sorted((s for s in sfx if s.get('name')), key=lambda s: s['t'])
 
     (proj / 'edit.json').write_text(json.dumps(edit, ensure_ascii=False, indent=1))

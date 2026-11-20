@@ -9,6 +9,11 @@ export type CaptionsData = {
   y?: number; // vertical centre of the caption block, 0..1 of frame height
   size?: number; // font px (default by style)
   active?: 'bump' | 'karaoke' | 'none'; // how the spoken word is emphasised
+  font?: string; // theme role (display | body | serif | hand) or a loaded family name; default by style
+  upper?: boolean; // force / disable ALL CAPS (default by style)
+  weight?: number;
+  color?: string; // text colour (keywords keep the theme accent)
+  bg?: string; // boxed style: pill background
   chunks: CaptionChunk[];
 };
 

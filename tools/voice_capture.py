@@ -2,7 +2,7 @@
 """Capture the creator's voice from finished/raw videos into a reusable voice profile for cloned voiceovers.
 
   .venv/bin/python tools/voice_capture.py --name theboringfounder \
-      --src ~/Downloads/raw.mp4:work/raw/words.json --src edited/tech.MP4:work/refs/tech_words.json
+      --src ~/Downloads/raw.mp4:work/raw/words.json --src edited/tech-talking-head.mp4:work/refs/tech_words.json
 
 Each --src is MEDIA[:WORDS_JSON]. WORDS_JSON (from tools/transcribe.py) makes clip picking speech-aware; without it
 the tool transcribes the media itself. Output in assets/voice/<name>/:

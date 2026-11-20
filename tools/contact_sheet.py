@@ -7,12 +7,17 @@ Usage:
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # fresh machine: system python3 has no Pillow -> rerun inside the project venv
+    VENV_PY = Path(__file__).resolve().parent.parent / '.venv' / 'bin' / 'python'
+    os.execv(VENV_PY, [str(VENV_PY), *sys.argv])
 
 
 def duration(video):

@@ -1,5 +1,6 @@
 # Not pushed: heavy, generated, private or licence-restricted files.
-# readme.md section "What's not in git (and how to get it)" explains how to restore each one.
+# readme.md section "What's in git" explains how to restore each one. Videos that ARE pushed (samples/, edited/,
+# examples/) go through Git LFS - see .gitattributes.
 
 # Python / Node environments  -> tools/setup.sh
 .venv/
@@ -15,11 +16,7 @@ assets/*
 !assets/manifest.json
 !assets/LICENSES.md
 
-# Creator footage + third-party sample reels (private / copyrighted) -> copy in manually
-edited/
-samples/
-
-# Final renders  -> python3 tools/render.py work/<project>
+# Final full-quality renders  -> python3 tools/render.py work/<project> --approved (compact copies go to examples/)
 output/
 
 # Per-project scratch: keep only the small text artifacts (plans, captions, transcripts) of each project

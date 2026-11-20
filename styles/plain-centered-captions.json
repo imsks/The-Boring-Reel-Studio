@@ -1,0 +1,22 @@
+{
+  "label": "Plain centred captions",
+  "reference": "samples/plain-centered-captions.mp4",
+  "look": "Podcast-clip minimal. Only small white sentence-case captions (regular weight, soft shadow) in the middle of the frame; at most a small photo inset in a top corner for 2-3 s when a specific person/product is named. No zooms, progress bar, SFX, end card or music. (The reference is a landscape clip; on vertical footage keep the captions just under the chin.)",
+  "captions": "Sentence case with punctuation as spoken, 2-5 words per chunk, no *keywords*.",
+  "overlays": [
+    "Default: none.",
+    "Optional `image` inset (w 300, frame none, x 0.2, y 0.2, 2-3 s, enter fade) when a named person/product needs a face; own/CC0/user images only."
+  ],
+  "example_overlays": [
+    {"type": "image", "s": "@12", "e": "@18e", "src": "<photo>", "w": 300, "h": 300, "x": 0.2, "y": 0.2, "frame": "none", "radius": 4, "enter": "fade", "sfx": null}
+  ],
+  "plan": {
+    "theme": "minimal",
+    "tail": 0,
+    "progressBar": false,
+    "zooms": [],
+    "sfxDefaults": false,
+    "music": null,
+    "captions": {"style": "minimal", "y": 0.68, "size": 48, "weight": 500, "active": "none"}
+  }
+}

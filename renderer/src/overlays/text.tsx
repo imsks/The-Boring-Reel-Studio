@@ -57,24 +57,34 @@ export const Hook: React.FC<OverlayProps> = ({o, t, theme}) => {
   return plate ? <Card theme={theme} pad="36px 52px 40px">{body}</Card> : body;
 };
 
-// Big kinetic word(s): "IN *5 STEPS*"
+// Big kinetic word(s): "IN *5 STEPS*". Quote titles: font serif|body|hand (or a family name), upper false, "\n" = new line
 export const Title: React.FC<OverlayProps> = ({o, theme}) => {
-  const size = fitSize(S(o.text), N(o.size, 120), N(o.maxWidth, 900));
+  const font = S(o.font, 'display');
+  const upper = o.upper !== undefined ? Boolean(o.upper) : font === 'display';
+  const lines = S(o.text).split('\n');
+  const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), '');
+  const size = fitSize(longest, N(o.size, 120), N(o.maxWidth, 900));
+  const display = font === 'display';
   const txt = (
     <div
       style={{
-        fontFamily: theme.display,
-        fontWeight: 900,
+        fontFamily: (theme as unknown as Record<string, string>)[font] ?? font,
+        fontWeight: N(o.weight, display ? 900 : font === 'serif' ? 500 : 700),
         fontSize: size,
-        lineHeight: 1,
-        letterSpacing: -size * 0.03,
-        textTransform: 'uppercase',
-        color: theme.text,
+        lineHeight: display ? 1 : 1.12,
+        letterSpacing: display ? -size * 0.03 : 0,
+        textTransform: upper ? 'uppercase' : 'none',
+        textAlign: 'center',
+        color: S(o.color, theme.text),
         whiteSpace: 'nowrap',
         textShadow: o.plate === false ? '0 8px 30px rgba(0,0,0,0.6)' : 'none',
       }}
     >
-      <Rich text={S(o.text)} accent={theme.accent} />
+      {lines.map((ln, i) => (
+        <div key={i}>
+          <Rich text={ln} accent={theme.accent} />
+        </div>
+      ))}
     </div>
   );
   return o.plate === false ? txt : <Card theme={theme} pad="26px 46px">{txt}</Card>;

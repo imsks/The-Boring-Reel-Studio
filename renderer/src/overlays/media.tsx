@@ -96,6 +96,7 @@ export const ImageCard: React.FC<OverlayProps> = ({o, t, theme}) => {
   const w = N(o.w, 680);
   const h = N(o.h, Math.round(w * 0.66));
   const frame = S(o.frame, 'rounded');
+  const radius = N(o.radius, frame === 'polaroid' ? 6 : frame === 'rounded' ? 26 : 4);
   const img = (
     <Img
       src={staticFile(S(o.src))}
@@ -103,7 +104,7 @@ export const ImageCard: React.FC<OverlayProps> = ({o, t, theme}) => {
         width: w,
         height: h,
         objectFit: (S(o.fit, 'cover') as 'cover' | 'contain'),
-        borderRadius: frame === 'rounded' ? 26 : 2,
+        borderRadius: frame === 'rounded' ? Math.max(0, radius - 4) : 2,
         display: 'block',
         background: '#222',
         transform: `scale(${1 + 0.04 * prog(t, 0, 6)})`,
@@ -130,12 +131,12 @@ export const ImageCard: React.FC<OverlayProps> = ({o, t, theme}) => {
         style={{
           background: frame === 'polaroid' ? '#FBFBF8' : 'transparent',
           padding: frame === 'polaroid' ? '22px 22px 0' : 0,
-          borderRadius: frame === 'polaroid' ? 6 : 26,
+          borderRadius: radius,
           overflow: 'hidden',
           border: frame === 'rounded' ? `4px solid rgba(255,255,255,0.92)` : 'none',
         }}
       >
-        <div style={{overflow: 'hidden', borderRadius: frame === 'rounded' ? 22 : 2}}>{img}</div>
+        <div style={{overflow: 'hidden', borderRadius: frame === 'rounded' ? Math.max(0, radius - 4) : 2}}>{img}</div>
         {frame === 'polaroid' ? (
           <div style={{fontFamily: theme.hand, fontWeight: 700, fontSize: 54, color: '#1b1b1b', textAlign: 'center', padding: '10px 0 18px'}}>
             {S(o.caption)}

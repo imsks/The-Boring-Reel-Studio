@@ -1,0 +1,24 @@
+{
+  "label": "Quote card + small captions",
+  "reference": "samples/quote-card-small-captions.mp4",
+  "look": "IG-native minimal. Small white sentence-case captions just above the middle; one square-cornered image card (about half the width) with the reel's core line in white sits under them for the whole reel. No zooms, progress bar, SFX, end card or music.",
+  "captions": "Sentence case (capitalise only the first word and names), 3-5 words per chunk, no *keywords*.",
+  "overlays": [
+    "One `image` card for the whole reel: a relevant own/CC0 picture (a still from the creator's footage, assets/textures, or a user-supplied image), dark enough for white text.",
+    "One `title` on the card with the reel's core line (max 2 short lines, \\n between them).",
+    "Nothing else. Keep the face clear: if the face band reaches y 0.55, move captions + card down together."
+  ],
+  "example_overlays": [
+    {"type": "image", "s": 0, "e": "@<last>e", "src": "<image path>", "w": 530, "h": 384, "y": 0.71, "frame": "none", "radius": 4, "enter": "none", "exit": "none", "sfx": null},
+    {"type": "title", "s": 0, "e": "@<last>e", "text": "endurance\noutlasts talent.", "font": "body", "upper": false, "weight": 700, "size": 54, "plate": false, "y": 0.665, "z": 1, "enter": "none", "exit": "none", "sfx": null}
+  ],
+  "plan": {
+    "theme": "minimal",
+    "tail": 0,
+    "progressBar": false,
+    "zooms": [],
+    "sfxDefaults": false,
+    "music": null,
+    "captions": {"style": "minimal", "y": 0.572, "size": 44, "weight": 700, "active": "none"}
+  }
+}

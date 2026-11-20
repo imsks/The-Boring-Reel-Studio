@@ -1,0 +1,8 @@
+# Videos live in Git LFS (GitHub Free: 10 GiB storage + 10 GiB/month download). Install once per machine before
+# cloning: brew install git-lfs && git lfs install. Tracked videos: samples/, edited/, examples/ (output/ is ignored).
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+*.MP4 filter=lfs diff=lfs merge=lfs -text
+*.mov filter=lfs diff=lfs merge=lfs -text
+*.MOV filter=lfs diff=lfs merge=lfs -text
+*.m4v filter=lfs diff=lfs merge=lfs -text
+*.webm filter=lfs diff=lfs merge=lfs -text
