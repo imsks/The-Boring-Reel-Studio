@@ -35,6 +35,15 @@ def load(p):
     return json.loads(Path(p).read_text())
 
 
+def label(o):
+    """Short human label of an overlay, e.g. 'stat 30 LAKH'."""
+    text = next((str(o[k]) for k in ('label', 'text', 'headline', 'title', 'value', 'question', 'name', 'kicker')
+                 if o.get(k)), '')
+    if not text and o.get('lines'):
+        text = ' / '.join(map(str, o['lines']))
+    return f'{o["type"]} {text}'.strip().replace('\n', ' ').replace('*', '')[:70]
+
+
 def apply_preset(plan):
     """"preset": "<name>" -> styles/<name>.json "plan" defaults under the plan (plan wins; dicts merge one level)."""
     name = plan.get('preset')

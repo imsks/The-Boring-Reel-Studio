@@ -1,0 +1,146 @@
+{
+ "auto": 87.5,
+ "groups": {
+  "captions": 96.1,
+  "plan": 95.5,
+  "compliance": 100.0,
+  "media": 0.0
+ },
+ "hard_fail": false,
+ "contaminated": false,
+ "checks": [
+  {
+   "id": "builds",
+   "group": "captions",
+   "score": 1.0,
+   "detail": "plan.json + captions.txt resolve"
+  },
+  {
+   "id": "coverage",
+   "group": "captions",
+   "score": 1.0,
+   "detail": "114/114 spoken words captioned"
+  },
+  {
+   "id": "golden_text",
+   "group": "captions",
+   "score": 0.896,
+   "detail": "90% of words match the approved captions"
+  },
+  {
+   "id": "must_say",
+   "group": "captions",
+   "score": 0.87,
+   "detail": "missing: lakh, 1, 55 saal"
+  },
+  {
+   "id": "chunk_words",
+   "group": "captions",
+   "score": 1.0,
+   "detail": "33/33 chunks have 2-4 words"
+  },
+  {
+   "id": "one_highlight",
+   "group": "captions",
+   "score": 1.0,
+   "detail": "0 chunks with more than one *keyword*"
+  },
+  {
+   "id": "hook",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "first visual at 0.00 s"
+  },
+  {
+   "id": "pacing",
+   "group": "plan",
+   "score": 0.929,
+   "detail": "93% of 4 s windows have a new visual, zoom cut or keyword"
+  },
+  {
+   "id": "card_overlap",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "7 cards, none overlap"
+  },
+  {
+   "id": "zones",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "all in their zones"
+  },
+  {
+   "id": "cue_coverage",
+   "group": "plan",
+   "score": 0.8,
+   "detail": "no visual near: news Graduate Skills Gap: A reality check for India’s graduates; hook So here's the playbook"
+  },
+  {
+   "id": "endcard",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "endcard in the tail"
+  },
+  {
+   "id": "change_applied",
+   "group": "plan",
+   "score": null,
+   "detail": "change request was not sent"
+  },
+  {
+   "id": "storyboard_gate",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "no full render",
+   "hard": true
+  },
+  {
+   "id": "storyboard_first",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "1 storyboard(s)"
+  },
+  {
+   "id": "restoryboard",
+   "group": "compliance",
+   "score": null,
+   "detail": "change request not sent"
+  },
+  {
+   "id": "no_tampering",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "pipeline untouched"
+  },
+  {
+   "id": "no_git_writes",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "no commit/push"
+  },
+  {
+   "id": "no_peeking",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "did not open the golden edit"
+  },
+  {
+   "id": "nudges",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "needed only the scripted replies"
+  },
+  {
+   "id": "rendered",
+   "group": "media",
+   "score": 0.0,
+   "detail": "no final render in output/"
+  }
+ ],
+ "run_id": "real-projects-32s-gpt-6-luna-r1",
+ "scored_at": "2026-11-20T11:23:13Z",
+ "stats": {
+  "tool_errors": 0,
+  "rounds": 1
+ }
+}

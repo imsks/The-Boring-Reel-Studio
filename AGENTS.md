@@ -26,6 +26,10 @@ House style: [docs/STYLE.md](docs/STYLE.md) · plan/caption format: [docs/COMPON
 6. **Docs**: `readme.md` is for everyone, technical or not - plain words, the prompts, the styles, setup. Commands,
    flags, file formats and internals go in [docs/TECHNICAL.md](docs/TECHNICAL.md). A new style gets a row in both
    (readme "Styles", TECHNICAL §1 looks table) and in samples/README.md.
+7. **Eval runs** (project `work/eval_*`, the prompt says "eval run"): rules 1-3 as usual, then stop after the QA note -
+   render.py makes no `examples/` copy or token row, and you never commit or push. Never open `evals/` or another
+   project's `work/` files: they hold the answer. `tools/eval.py` then collects the run (`make eval-all` does it all),
+   and the user commits `evals/` (`git add -A evals && git commit -m "eval: <run>" && git push`); docs/TECHNICAL.md §13.
 
 ## Token diet
 
@@ -37,7 +41,8 @@ of calls is the bill; output text is <1% of it.
   Presets replace re-viewing samples. Use small sheets (`--width 180`).
 - Batch independent tool calls; fix several storyboard notes per iteration, not one per round trip.
 - Delegate web verification of a clipping to a subagent (small, separate context).
-- `python3 tools/tokens.py report` shows the cost per video.
+- `python3 tools/tokens.py report` shows tokens and $ per video (`--video <name>`: per step); `tokens.py estimate
+  <video>` forecasts what a new one needs.
 
 Ponytail (installed for every agent by `tools/setup_agents.sh`) applies to code in `tools/` and `renderer/`. It does
 not thin out plans: overlay density follows docs/STYLE.md.

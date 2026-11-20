@@ -1,0 +1,171 @@
+{
+ "run_id": "real-projects-32s-claude-haiku-5-5-r1",
+ "case": "real-projects-32s",
+ "model": "claude-haiku-5.5",
+ "effort": "medium",
+ "agent": "copilot-cli",
+ "mode": "unattended",
+ "session_id": "e5546c39-eb1d-4cd7-a26a-8c283f22bed5",
+ "project": "eval_real_projects_32s_claude_haiku_5_5_r1",
+ "status": "complete",
+ "started_at": "2026-11-20T11:13:03Z",
+ "git": {
+  "sha": "1d70695",
+  "dirty": true
+ },
+ "input": {
+  "path": "evals/inputs/real-projects-32s.mp4",
+  "sha256": "0f4bbcb6a7a2a9b3e60ea4ffa9b4eaa071f9111ae8317c2132026db37700cbd4"
+ },
+ "copilot_version": "1.0.114",
+ "collected_at": "2026-11-20T11:17:39Z",
+ "client": "github/cli",
+ "models_used": [
+  "claude-haiku-5.5"
+ ],
+ "first_event": "2026-11-20T11:13:07.916Z",
+ "last_event": "2026-11-20T11:17:29.158Z",
+ "wall_s": 261,
+ "seconds": 34.767,
+ "totals": {
+  "input": 1263030,
+  "cached": 1198366,
+  "written": 64620,
+  "output": 21177,
+  "reasoning": 14917,
+  "calls": 19,
+  "usd": 0.030654059999999993,
+  "unpriced": 0,
+  "peak": 84866,
+  "median": 72079,
+  "limit": 872000,
+  "src": "copilot"
+ },
+ "phases": {
+  "setup": {
+   "input": 121872,
+   "cached": 97239,
+   "written": 24625,
+   "output": 1685,
+   "reasoning": 803,
+   "calls": 3,
+   "usd": 0.004893815,
+   "unpriced": 0,
+   "peak": 44871,
+   "median": 42046,
+   "limit": 872000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 45638,
+   "cached": 44869,
+   "written": 767,
+   "output": 278,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 0.000683765,
+   "unpriced": 0,
+   "peak": 45638,
+   "median": 45638,
+   "limit": 872000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 238172,
+   "cached": 213316,
+   "written": 24848,
+   "output": 14621,
+   "reasoning": 12343,
+   "calls": 4,
+   "usd": 0.012550460000000001,
+   "unpriced": 0,
+   "peak": 70486,
+   "median": 60352,
+   "limit": 872000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 449111,
+   "cached": 439651,
+   "written": 9448,
+   "output": 2396,
+   "reasoning": 1177,
+   "calls": 6,
+   "usd": 0.006776709999999999,
+   "unpriced": 0,
+   "peak": 81221,
+   "median": 73623,
+   "limit": 872000,
+   "src": "copilot"
+  },
+  "iterate": {
+   "input": 75828,
+   "cached": 74537,
+   "written": 1287,
+   "output": 531,
+   "reasoning": 154,
+   "calls": 1,
+   "usd": 0.001172145,
+   "unpriced": 0,
+   "peak": 75828,
+   "median": 75828,
+   "limit": 872000,
+   "src": "copilot"
+  },
+  "render": {
+   "input": 81447,
+   "cached": 81219,
+   "written": 224,
+   "output": 280,
+   "reasoning": 55,
+   "calls": 1,
+   "usd": 0.00098059,
+   "unpriced": 0,
+   "peak": 81447,
+   "median": 81447,
+   "limit": 872000,
+   "src": "copilot"
+  },
+  "qa": {
+   "input": 250962,
+   "cached": 247535,
+   "written": 3421,
+   "output": 1386,
+   "reasoning": 385,
+   "calls": 3,
+   "usd": 0.0035965750000000003,
+   "unpriced": 0,
+   "peak": 84866,
+   "median": 83509,
+   "limit": 872000,
+   "src": "copilot"
+  }
+ },
+ "by_model": {
+  "claude-haiku-5.5": {
+   "input": 1263030,
+   "cached": 1198366,
+   "written": 64620,
+   "output": 21177,
+   "reasoning": 14917,
+   "calls": 19,
+   "usd": 0.030654059999999993,
+   "unpriced": 0,
+   "peak": 84866,
+   "median": 72079,
+   "limit": 872000,
+   "src": "copilot"
+  }
+ },
+ "user_messages": 3,
+ "compactions": 0,
+ "round_times": {
+  "1": "2026-11-20T11:15:22.373518+00:00",
+  "2": "2026-11-20T11:16:01.433385+00:00"
+ },
+ "output": "real-projects-32s-claude-haiku-5-5-r1",
+ "warnings": [
+  "files changed outside the eval project: Makefile, tools/eval.py, tools/eval_score.py, tools/prices.py, tools/tokens.py"
+ ],
+ "prices": "Copilot billing in the session log (no list prices needed)"
+}

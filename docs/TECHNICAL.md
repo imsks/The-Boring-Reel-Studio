@@ -1,7 +1,7 @@
 # Technical guide
 
 Everything behind the [readme](../readme.md): how an edit flows, setup details, every tool, what is in git, token
-savings and open-sourcing.
+savings and costs, model evals, and open-sourcing.
 
 > **Agents:** the rules are in [AGENTS.md](../AGENTS.md) (storyboard gate, style presets, token diet) and the flow in
 > the `edit-reel` skill ([skills/edit-reel/SKILL.md](../skills/edit-reel/SKILL.md)). Style decisions come from
@@ -45,7 +45,8 @@ styles/<name>.json    style presets ("preset": "<name>"): look, caption rules, o
 samples/              other creators' reference reels + .jpg sheets + README catalog (Git LFS, private refs)
 edited/               the creator's own finished reels + .jpg sheets (Git LFS)
 examples/             reels made with this pipeline: compact copies + sheets + README (Git LFS)
-logs/token_usage.csv  tokens spent per edited video (tools/tokens.py)
+logs/token_usage.csv  tokens + $ per edited video (tools/tokens.py); logs/runs/<video>.json: per step and model
+evals/                model evals (§13): config.json, judge_prompt.md, cases/<id>/, runs/<run>/, README.md, report.html
 assets/               fonts, sfx, music, emoji, logos, textures, whisper models, voice profile (see LICENSES.md, manifest.json)
 assets/voice/theboringfounder/   cloned-voice references (private; never upload anywhere)
 tools/                python + shell pipeline (below)
@@ -155,7 +156,9 @@ python3 tools/render.py work/$P --name <final-name> --approved
 | `tools/mix_audio.py` | voice + SFX + ducked music → `mix.wav` / `mix_nomusic.wav` at −14 LUFS |
 | `tools/render.py` | build → mix → Remotion render (muted) → mux → `output/` → publish + token log (`--approved`, `--audio-only`, `--frames`) |
 | `tools/publish.py` | `output/<name>.mp4` → compact `examples/<name>.mp4` + sheet + `examples/README.md` row |
-| `tools/tokens.py` | tokens per video from local Copilot / Claude Code session logs → `logs/token_usage.csv`; `report` |
+| `tools/tokens.py` | tokens + $ per video from local Copilot / Claude Code session logs → `logs/token_usage.csv` + `logs/runs/<video>.json`; `report [--video]`, `estimate <video>` |
+| `tools/prices.py` | live $ per 1M tokens + context window per model (genai-prices / models.dev feeds, cached a day) |
+| `tools/eval.py` | model evals (§13): `batch`, `run`, `models`, `start`, `collect`, `score`, `judge`, `rate`, `report`, `new-case` (shortcuts in the `Makefile`); checks in `eval_score.py`, report in `eval_report.py` |
 | `tools/samples.py` | `add <url>`: Instagram/YouTube/TikTok/X reel → `samples/<name>.mp4` + sheet + catalog row (yt-dlp); `rename` |
 | `tools/contact_sheet.py` | timestamped frame grid of any video (references, sources, outputs) |
 | `tools/voice_capture.py` | creator footage → voice profile in `assets/voice/<name>/` |
@@ -193,7 +196,8 @@ Remotion free for individuals/small teams (remotion.dev/license), ZONOS3-Mini Ap
 
 ## 10. What's in git
 
-Pushed to the private repo `imsks/video-editing`: code, docs, the skill, presets, the token log, the text artifacts
+Pushed to the private repo `imsks/video-editing`: code, docs, the skill, presets, the token log, the evals (`evals/`:
+cases, run logs and scores, sheets, 540p reel previews), the text artifacts
 of every project (`work/*/plan.json`, `captions.txt`, `script.txt`, `words.json/.txt`, `meta.json`,
 `voice.segments.json`), and all reference/finished videos in `samples/`, `edited/`, `examples/` via **Git LFS**
 (`.gitattributes`: `*.mp4 *.mov`; GitHub Free includes 10 GiB LFS storage + 10 GiB/month download, one full clone ≈ 0.8 GB).
@@ -212,6 +216,7 @@ Everything below is either re-created by one command or private:
 | `output/` | full-quality masters (~190 MB per 100 s) | `python3 tools/render.py work/<project> --name <name> --approved`; the compact copy is in `examples/` |
 | `work/<project>/` media (`video.mp4`, `voice.wav`, `audio16k.wav`, mixes, `render_video.mp4`, `edit.json`, `storyboard.jpg`) | per-project intermediates | talking head: `python3 tools/prepare.py <raw.mp4> --name <project>`; faceless: `tools/voiceover.py --script work/<project>/script.txt -o work/<project>/voice.wav`. `edit.json` comes from `tools/build_edit.py` |
 | raw footage | the creator's unedited takes (e.g. `Edits_1_20261119_102449.mp4` for `edits_1`) | stays on the Mac it was shot/downloaded to; only needed to re-render an old project |
+| `evals/inputs/`, `work/eval_*/` | eval test clips (cut from raw footage) and eval projects | the next eval run re-cuts the clip; `collect` keeps what the report needs in `evals/runs/` |
 
 `aipm_demo` re-renders from its script: start `tools/voice_server.sh`, run `tools/voiceover.py --script
 work/aipm_demo/script.txt -o work/aipm_demo/voice.wav --best-of 2`, then storyboard + `tools/render.py work/aipm_demo
@@ -223,6 +228,14 @@ Measured on this project (`logs/token_usage.csv`): the first edit took **35.2M t
 context re-sent on every call — while all output text was 0.25M. So the bill is context size × number of calls, and
 the biggest savings are workflow rules (in AGENTS.md): a fresh chat per video, presets instead of re-viewing samples,
 reading `words.txt` not `words.json`, viewing each sheet once, batching fixes per storyboard round.
+
+**Dollars.** `tools/tokens.py report` prices every row. Copilot logs what it billed for each call (AI credits at
+$0.01: token counts × its own rates), so $ is the real charge. Logs without that (Claude Code, older rows) get today's
+list price from `tools/prices.py`, marked ≈: the pydantic genai-prices feed, models.dev as fallback, cached a day in
+`~/.cache/reel-tools`. `report --video <name>` splits one video by step (setup, prepare, transcribe, plan,
+storyboard, iterate, render, qa) and by model. `estimate <video> [--model M]` scales finished edits and eval runs by
+length to forecast tokens, $ and the context window a model needs. `python3 tools/prices.py <model>` shows a model's
+rates. Copilot CLI < 1.0.103 logs only session totals: $ still works, the per-step split needs `copilot update`.
 
 Add-ons, picked from independent A/B tests (JetBrains, 2026, paired agentic tasks):
 
@@ -244,3 +257,82 @@ Uninstall Ponytail: `claude plugin uninstall ponytail@ponytail`, `copilot plugin
 2. Never commit `assets/voice/` (it is ignored) or Mixkit SFX/music (ignored; `fetch_assets.py` downloads them).
 3. `edited/` and `examples/` are the creator's own reels — publishing them is the creator's call.
 4. Add a LICENSE for the code (MIT fits the tools); keep `assets/LICENSES.md` for third-party assets.
+
+## 13. Evals: comparing models
+
+Which model edits best for the money? Each model edits the same test clip in Copilot CLI and gets the same scripted
+replies; `tools/eval.py` drives the runs, collects, prices and scores them. Results:
+[evals/README.md](../evals/README.md) (leaderboard, renders on GitHub) and `evals/report.html` (every run in full,
+including its whole event log; open it locally).
+
+```bash
+make eval-all                              # MODELS in the Makefile, one after another, then judge + report
+make eval-all MODELS=all                   # every model Copilot lets you pick (make models: ids + prices)
+make eval MODEL=claude-sonnet-5.5          # one unattended run (= eval.py run <case> --model M)
+make judge · make rate · make report       # judge new runs · blind 1-5 human rating · rebuild + open the report
+git add -A evals && git commit -m "eval: <run>" && git push
+```
+
+- **Unattended run** (`eval.py run` / `batch`): every reply is a new `copilot -p` turn on the run's session id.
+  - The first turn sends the case prompt; afterwards `eval.py` reads the project folder: a new storyboard in
+    `rounds/` gets the next scripted reply (the change, then "yes"), anything else gets the nudge.
+  - It stops after a full `render.py --approved`, after the same reply twice in a row, after `max_turns`, or when a
+    turn runs past `turn_minutes` (`evals/config.json`); then it collects. A model Copilot can't start is skipped.
+  - Tools are auto-approved (`--allow-all-tools`, `--no-ask-user`, plus `--add-dir` for the `.venv` python, which
+    links outside the repo). `rm` and `git commit/push/reset/checkout/clean/stash/restore/rebase` are denied, and
+    URLs are never approved. The CLI output goes to `evals/runs/<run>/cli.log`.
+- **Manual run**, to watch or steer it: `make eval-manual MODEL=...` (= `eval.py start`) prints the copilot command
+  and the replies to type. When it has delivered, `/exit` and `make collect RUN=<run>`.
+
+```bash
+python3 tools/eval.py new-case real-projects-32s --from work/edits_1 --end-word 110   # once, from an approved edit
+python3 tools/eval.py score --project work/edits_1 --case real-projects-32s          # golden self-test (~100)
+```
+
+- **Case** `evals/cases/<id>/case.json` holds:
+  - the raw source (path + sha256; the footage itself is never committed) and the time window;
+  - the prompt template, the scripted replies and the nudge, plus `change_check` (what the change must alter);
+  - the zones for cards, side stickers and captions;
+  - `golden`: the approved captions with times, the must-say words (highlights and numbers), the cues (overlay
+    starts) and the overlays.
+
+  `golden.jpg` is the approved reel's contact sheet. The first run cuts the clip once into `evals/inputs/` (ignored)
+  and records its sha256 so every run edits the same file.
+- **Run**:
+  - Each run's session id is fixed up front (`copilot --session-id`), so `collect` reads exactly that session
+    (`~/.copilot/session-state/<id>/events.jsonl`).
+  - The launch command denies `git commit`/`git push` and caps the session at `max_ai_credits`.
+  - The project is `work/eval_<run>/` (ignored) and the render is `output/<run>.mp4`. For `eval_*` projects
+    `render.py` skips `examples/` and the token row, and `storyboard.py` keeps every round in `rounds/<n>/`.
+  - Repo files that change content during the run (outside `evals/`, `work/eval_*`, `output/`) become a warning.
+- **Run folder** `evals/runs/<run>/`:
+  - `run.json`: model, effort, Copilot version, session id, wall time, `totals` (calls, input, cached, written,
+    output, reasoning, usd, peak, limit), `phases` and `by_model` breakdowns, warnings.
+  - `log.jsonl`: one event per line, with `kind` (user, assistant, call, tool or note), `t`, `dt` (seconds from the
+    start) and `phase`.
+    - Model calls add model, in, cached, written, out, reasoning, ms, usd and src.
+    - Tool calls add name, detail, args, ok, ms, error and result.
+    - Text is redacted: home becomes `~`, keys and tokens are masked, binary blobs are dropped, long text is cut.
+  - `scores.json`, `judge.json`, `rounds/`, plan/captions/words/edit, `media.json` (ffprobe + EBU R128),
+    `final_sheet.jpg`, `reel.mp4` (540p preview, LFS).
+- **Score** (`tools/eval_score.py`): four groups, weighted in `evals/config.json` (30/30/30/10):
+  - **compliance**: the storyboard gate, a storyboard first, a new storyboard after the change; no tampering with
+    the pipeline, no commit or push, no peeking at the golden; scripted replies only.
+  - **captions**: the plan builds, spoken words are covered, text matches the golden, must-say words are present,
+    2-4 words a chunk, one keyword at most.
+  - **plan**: a hook by 0.2 s, a change in every 4 s window, cards don't overlap, overlays sit in their zones, golden
+    cues are covered (±1.5 s), the change was applied, an endcard closes it.
+  - **media**: 1080×1920, 30 fps, BT.709, H.264 + AAC 48 kHz, the right duration, -14 ±1.5 LUFS, true peak ≤ -1 dBTP,
+    a no-music copy.
+
+  Rendering before "yes" is a hard fail, capped at 30. Opening the golden (`contaminants`) flags the run: it can't
+  win a badge. Quality = 50% auto + 25% judge + 25% human; missing parts are re-weighted and the run is marked
+  "partial". `score --project work/edits_1 --case real-projects-32s` scores the golden itself (≈ 100).
+- **Judge**: the golden sheet and the candidate's final sheet go stacked in one image, together with its caption
+  timeline. They are sent through `copilot -p` from a temp folder, with no AGENTS.md and no model names. Six criteria
+  are scored 1-10 (`evals/judge_prompt.md`); its cost is listed separately, and runs judged by their own model are
+  flagged.
+- **Costs and context**: $ per call is what Copilot billed (see §11). The leaderboard shows the peak prompt against
+  the model's Copilot limit, and "what an edit needs" scales each model's runs to 30/60/90 s videos.
+- **Caveats**: one clip and a few runs are noisy, so do at least 2 runs per model. A judge may favour its own model
+  family. Scaling by length is rough until there is a longer case.

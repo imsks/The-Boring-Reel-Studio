@@ -1,0 +1,34 @@
+# i0-i1 | romanized Hinglish, *keyword* in lime
+0-3 | 30 *million* engineers
+4-6 | is desh mein
+7-10 | har saal nikalte hain
+11-14 | 99% logon ko
+15-18 | bataya jata hai ki
+19-21 | tum DSA aur
+22-24 | System Design ke
+25-27 | aage mat dekho
+28-31 | but resume mein tumhare
+32-34 | *real-world* projects
+35-37 | dikhne chahiye aur
+38-41 | tumhein nahi pata kaise
+42-44 | banate hain jo
+45-47 | ki tumko koi
+48-51 | batata hi nahi hai
+52-54 | is video mein
+55-58 | tumko sikhata hoon ki
+59-62 | tum *real-world* project
+63-67 | kaise banaoge, 5 steps
+68-71 | step number one
+72-74 | ek *real-world* project
+75-77 | idea choose karo
+78-81 | agar tumhara khud ka
+82-84 | original idea ho
+85-88 | toh bahut hi accha
+89-91 | phir uske upar
+92-94 | thodi research karo
+95-98 | ki is product ko
+99-101 | kaun use karega
+102-104 | kya woh chhote
+105-107 | bachche honge kya
+108-110 | woh pachaas saal
+111-113 | ke uncle honge

@@ -1,0 +1,17 @@
+{
+  "preset": "tech-talking-head",
+  "theme": "tech",
+  "progressBar": false,
+  "captions": {"size": 58},
+  "source": {"video": "work/eval_real_projects_32s_claude_haiku_5_5_r1/video.mp4", "anchorY": 0.52},
+  "overlays": [
+    {"type": "stat", "s": "@0", "e": "@10", "value": "30 LAKH", "label": "ENGINEERS EVERY YEAR", "kicker": "THE RESUME TRUTH", "y": 0.22},
+    {"type": "stat", "s": "@11", "e": "@24", "value": "99%", "label": "ARE TOLD: STOP AT DSA", "y": 0.22},
+    {"type": "resume", "s": "@28", "e": "@41", "name": "YOUR NAME", "role": "ENGINEER", "items": [{"text": "Real World Project", "mark": "check", "at": "@31"}], "y": 0.22, "scale": 0.8},
+    {"type": "chip", "s": "@68", "e": "@77", "label": "PICK AN IDEA", "step": 1, "steps": 5, "y": 0.115},
+    {"type": "title", "s": "@82", "e": "@88", "text": "*ORIGINAL* IDEA", "y": 0.22},
+    {"type": "chip", "s": "@89", "e": "@97", "label": "RESEARCH THE USER", "step": 2, "steps": 5, "y": 0.115},
+    {"type": "pills", "s": "@102", "e": "@113e", "kicker": "WHO USES IT?", "y": 0.22, "items": [{"text": "CHHOTE BACHCHE", "at": "@102"}, {"text": "PACHPAN SAAL KE UNCLE", "at": "@109"}]},
+    {"type": "endcard", "s": "@113e+0.3", "e": 34.7, "z": 100, "kicker": "5 STEPS TO A REAL PROJECT", "items": ["Pick a real world idea", "Research who uses it"], "title": "SAVE THIS.", "tagline": "Start with a real idea."}
+  ]
+}

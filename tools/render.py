@@ -7,7 +7,8 @@
 
 Outputs output/<name>.mp4 (with music bed when edit has "music") and output/<name>_nomusic.mp4
 (use the no-music file when you'll add trending audio inside Instagram), then logs the tokens spent on the project
-to logs/token_usage.csv (tools/tokens.py). Full renders need a storyboard (tools/storyboard.py) newer than
+to logs/token_usage.csv (tools/tokens.py) and publishes examples/<name>.mp4 - except eval_* projects, which
+tools/eval.py collects. Full renders need a storyboard (tools/storyboard.py) newer than
 plan.json/captions.txt and --approved: the user must have said yes to it.
 """
 import argparse
@@ -76,9 +77,13 @@ def main():
              '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart',
              str(out_dir / mp4)])
         print(f'-> {(out_dir / mp4).relative_to(ROOT)}', flush=True)
-    if not a.frames:  # bookkeeping must never break a finished render
-        for tool, args in (('tokens.py', ['log', str(proj), '--name', name]), ('publish.py', [name, '--project', str(proj)])):
-            subprocess.run([sys.executable, str(ROOT / 'tools' / tool), *args], check=False)
+    if a.frames:
+        return
+    if proj.name.startswith('eval_'):  # eval runs are logged by tools/eval.py collect, not as examples
+        print('eval project: no examples/ copy or token row - finish with the QA note; the user runs tools/eval.py collect')
+        return
+    for tool, args in (('tokens.py', ['log', str(proj), '--name', name]), ('publish.py', [name, '--project', str(proj)])):
+        subprocess.run([sys.executable, str(ROOT / 'tools' / tool), *args], check=False)  # never break a finished render
 
 
 if __name__ == '__main__':

@@ -1,0 +1,40 @@
+{
+ "run_id": "real-projects-32s-gemini-3-8-flash-r1",
+ "case": "real-projects-32s",
+ "model": "gemini-3.8-flash",
+ "effort": null,
+ "agent": "copilot-cli",
+ "mode": "unattended",
+ "session_id": "83ff274d-b948-4119-8d63-38e5eb61163f",
+ "project": "eval_real_projects_32s_gemini_3_8_flash_r1",
+ "status": "started",
+ "started_at": "2026-11-20T11:23:14Z",
+ "git": {
+  "sha": "1d70695",
+  "dirty": true,
+  "dirty_files": {
+   "Makefile": "110f302c32c1f36f3d5966be86e99e20a4c19a8a50f8bafb1e961bb7dfb397cc",
+   "tools/eval.py": "6a6145e76fb65b4676212ad9867c7c4b291ea22706499da8487b2d5651fafed2",
+   "tools/eval_report.py": "d0f4e965690ba657cf79741cebc631f27bdfe155487446f54128baab76203514",
+   "tools/eval_score.py": "4ab395140b49acda3cbe1a968350048b1a36ea3fdaa496334936b684864e590e",
+   "tools/prices.py": "ac2f1fe30bb3ed1d098aa0d3f573523358a68a708e54d83259fd7ab424f8c31d",
+   ".gitignore": "6663bc9a4cc9563f7317ac5081a9202e1b8c3c1c02cad873f21478564578938a",
+   "AGENTS.md": "2838a66ee0158c6e3120289ce8a96a2275acb971fd57eb98cfcd861934a4f808",
+   "docs/TECHNICAL.md": "cdbdddf852f39923ae894fff4dcee52d27457ec3ef5f5f6ac3a800de5f0cd772",
+   "logs/token_usage.csv": "b8284d92a80f1f4877b22fb1ce9ddbe8d696e54087610bb547c245bb8b1fa1e2",
+   "readme.md": "6b252d8a35f60a74f62d9f2db5d1137708ad82f13a38c3f2a49d3f78f532abd5",
+   "renderer/package-lock.json": "fff4b4154482b4bffe236fe9f0df4c8a2c5b4d1df48f6255b27fb11ec45f4ce2",
+   "skills/edit-reel/SKILL.md": "87ce56d4f7d36fbadfb7505fa32ae7171c981db51940146c188a7386d0215018",
+   "tools/build_edit.py": "31ff1ba3e68ad7b4bcdcf846f9bc60e0b85c612a046cbce303450db6c181b7c0",
+   "tools/publish.py": "1e8394e9017b70815fa6e6cc391061161c781eef9a2040e7985d2920537495e1",
+   "tools/render.py": "52e26d6c54135acac035fb449028be837c9c2a97283a12ffd28abc02080d5bae",
+   "tools/storyboard.py": "75c2cdb4dd6c22c87dce6d30c1be1684cb18c81545b90b1e6a623faf11665076",
+   "tools/tokens.py": "81818fe1fb8d1e001590599923ab4e4b2a6008be87d26b8fdcffd3661769f71b"
+  }
+ },
+ "input": {
+  "path": "evals/inputs/real-projects-32s.mp4",
+  "sha256": "0f4bbcb6a7a2a9b3e60ea4ffa9b4eaa071f9111ae8317c2132026db37700cbd4"
+ },
+ "copilot_version": "1.0.114"
+}

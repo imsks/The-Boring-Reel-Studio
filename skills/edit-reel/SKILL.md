@@ -1,6 +1,6 @@
 ---
 name: edit-reel
-description: Edits raw videos into finished Instagram reels in the creator's house style or in the style of a reference reel ("edit this like samples/<name>.mp4"), makes faceless AI PM reels voiced by the creator's locally cloned voice, and saves Instagram/YouTube/TikTok links into samples/ as style references. Uses the imsks/video-editing pipeline (default clone ~/Documents/Codebase/Personal/video-editing). Use when the user says "edit this", "edit this video/reel", "edit it like ...", shares an .mp4/.mov to edit, pastes a reel or YouTube link to save as a sample, answers a storyboard ("yes", "modify ..."), or asks for reel captions, overlays, an AI PM reel, a voiceover in their own voice, or how many tokens an edit used.
+description: Edits raw videos into finished Instagram reels in the creator's house style or in the style of a reference reel ("edit this like samples/<name>.mp4"), makes faceless AI PM reels voiced by the creator's locally cloned voice, and saves Instagram/YouTube/TikTok links into samples/ as style references. Uses the imsks/video-editing pipeline (default clone ~/Documents/Codebase/Personal/video-editing). Use when the user says "edit this", "edit this video/reel", "edit it like ...", shares an .mp4/.mov to edit, pastes a reel or YouTube link to save as a sample, answers a storyboard ("yes", "modify ..."), or asks for reel captions, overlays, an AI PM reel, a voiceover in their own voice, how many tokens or dollars an edit used or will need, or to start, collect or report a model eval.
 ---
 
 # Edit reel
@@ -59,7 +59,20 @@ tools/voice_server.sh &                               # local ZONOS3 MLX server 
 
 - After approval: audio-only change (music, SFX gains) → `python3 tools/render.py work/$P --audio-only`
 - Partial test render (no approval needed, writes `work/$P/partial.mp4`): `--frames 0-299`
-- Token report: `python3 tools/tokens.py report` · component gallery: `python3 tools/preview.py demo --every 3 -o work/demo.jpg`
+- Tokens + $: `python3 tools/tokens.py report` (`--video <name>`: per step) · forecast for a new video:
+  `python3 tools/tokens.py estimate <video> [--model M]` · component gallery: `python3 tools/preview.py demo --every 3 -o work/demo.jpg`
+
+## Model evals (compare LLMs on the same test clip)
+
+```bash
+make eval-all [MODELS="a b" | MODELS=all]   # unattended: each model edits the clip, then judge + report (hours)
+make eval MODEL=<model>                     # one unattended run · make models: ids + prices
+make eval-manual MODEL=<model>              # prints the copilot command + replies for the user to type
+```
+- [ ] Run `make eval-all` / `make eval` in the background and report when it ends: the scores, $ per run and the
+      `evals/README.md` leaderboard. `make rate` is the user's own blind rating (it asks for scores).
+- [ ] Inside an eval run (`work/eval_*`): AGENTS.md rule 7 - normal flow, no commit/push, never open `evals/` or
+      another project's files.
 
 ## Never
 

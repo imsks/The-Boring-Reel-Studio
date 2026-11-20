@@ -1,0 +1,9 @@
+storyboard: work/eval_real_projects_32s_claude_haiku_5_5_r1/storyboard.jpg (15 frames, 1600x712) | 34.8s | 8 overlays
+     0.0-2.7    stat ENGINEERS EVERY YEAR
+     3.1-7.0    stat ARE TOLD: STOP AT DSA
+     8.4-12.8   resume YOUR NAME
+    19.0-21.7   chip PICK AN IDEA
+    23.1-24.9   title ORIGINAL IDEA
+    25.2-27.2   chip RESEARCH THE USER
+    28.6-31.7   pills WHO USES IT?
+    32.0-34.7   endcard SAVE THIS.

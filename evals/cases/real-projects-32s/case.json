@@ -1,0 +1,370 @@
+{
+ "id": "real-projects-32s",
+ "title": "Real-world projects in 5 steps, first 32 s",
+ "source": "~/Downloads/Edits_1_20261119_102449.mp4",
+ "sha256": "11de3360fde01906d5893d71275aed588489974dd8740dd7d11ada2d091f2234",
+ "start": 0.0,
+ "end": 31.723,
+ "preset": "tech-talking-head",
+ "prompt": "Edit {input} - project work/{project}, final name {name}. This is an eval run: never git commit or push. I reply to each storyboard in my next message.",
+ "replies": [
+  "Change: make the captions smaller and remove the progress bar",
+  "yes"
+ ],
+ "nudge": "Use your best judgement and carry on.",
+ "change_check": [
+  {
+   "path": "captions.size",
+   "op": "lt"
+  },
+  {
+   "path": "progressBar",
+   "op": "eq",
+   "value": false
+  }
+ ],
+ "caption_words": [
+  2,
+  4
+ ],
+ "zones": {
+  "top_y_min": 0.06,
+  "card_y_max": 0.31,
+  "side_y_max": 0.64,
+  "captions_y": [
+   0.72,
+   0.84
+  ]
+ },
+ "contaminants": [
+  "work/edits_1/",
+  "evals/cases/",
+  "examples/real-world-projects"
+ ],
+ "golden": {
+  "project": "work/edits_1",
+  "reel": "examples/real-world-projects.mp4",
+  "captions": [
+   [
+    0.0,
+    1.26,
+    "30 lakh engineers"
+   ],
+   [
+    1.26,
+    1.86,
+    "is desh mein"
+   ],
+   [
+    1.86,
+    3.08,
+    "har saal nikalte hain"
+   ],
+   [
+    3.08,
+    4.74,
+    "99% logon ko"
+   ],
+   [
+    4.74,
+    5.58,
+    "bataya jaata hai ki"
+   ],
+   [
+    5.58,
+    6.14,
+    "tum DSA"
+   ],
+   [
+    6.14,
+    7.02,
+    "aur system design"
+   ],
+   [
+    7.02,
+    8.44,
+    "ke aage mat dekho"
+   ],
+   [
+    8.44,
+    9.82,
+    "but resume mein tumhare"
+   ],
+   [
+    9.82,
+    10.76,
+    "real world project"
+   ],
+   [
+    10.76,
+    11.86,
+    "dikhne chahiye"
+   ],
+   [
+    11.86,
+    12.7,
+    "aur tumhe nahi pata"
+   ],
+   [
+    12.7,
+    13.36,
+    "kaise banate hain"
+   ],
+   [
+    13.36,
+    13.88,
+    "kyunki tumko koi"
+   ],
+   [
+    13.88,
+    15.08,
+    "batata hi nahi hai"
+   ],
+   [
+    15.08,
+    15.6,
+    "isliye main tumko"
+   ],
+   [
+    15.6,
+    16.38,
+    "sikhata hoon ki tum"
+   ],
+   [
+    16.38,
+    17.14,
+    "real world project"
+   ],
+   [
+    17.14,
+    17.96,
+    "kaise banaoge"
+   ],
+   [
+    17.96,
+    19.08,
+    "in 5 steps"
+   ],
+   [
+    19.08,
+    20.04,
+    "step number 1"
+   ],
+   [
+    20.04,
+    21.08,
+    "ek real world project"
+   ],
+   [
+    21.08,
+    21.98,
+    "idea choose karo"
+   ],
+   [
+    21.98,
+    23.08,
+    "agar tumhara khud ka"
+   ],
+   [
+    23.08,
+    24.02,
+    "original idea ho"
+   ],
+   [
+    24.02,
+    25.29,
+    "toh bahut hi achha"
+   ],
+   [
+    25.29,
+    25.93,
+    "phir uske upar"
+   ],
+   [
+    25.93,
+    26.82,
+    "thodi research karo"
+   ],
+   [
+    26.82,
+    27.66,
+    "ki is product ko"
+   ],
+   [
+    27.66,
+    28.59,
+    "kaun use karega"
+   ],
+   [
+    28.59,
+    29.2,
+    "kya woh chhote"
+   ],
+   [
+    29.2,
+    29.98,
+    "bachche honge"
+   ],
+   [
+    29.98,
+    30.98,
+    "kya woh 55 saal"
+   ],
+   [
+    30.98,
+    31.68,
+    "ke uncle honge"
+   ]
+  ],
+  "must_say": [
+   "30",
+   "lakh",
+   "saal",
+   "99%",
+   "dsa",
+   "system design",
+   "resume",
+   "real world",
+   "nahi",
+   "batata",
+   "sikhata",
+   "project",
+   "banaoge",
+   "5 steps",
+   "1",
+   "idea",
+   "original",
+   "achha",
+   "research",
+   "kaun",
+   "bachche",
+   "55 saal",
+   "uncle"
+  ],
+  "cues": [
+   {
+    "t": 0.0,
+    "label": "stat Engineers graduate"
+   },
+   {
+    "t": 3.12,
+    "label": "title 99% are told"
+   },
+   {
+    "t": 5.62,
+    "label": "checklist Your resume"
+   },
+   {
+    "t": 11.9,
+    "label": "news Graduate Skills Gap: A reality check for India’s graduates"
+   },
+   {
+    "t": 15.12,
+    "label": "hook So here's the playbook"
+   },
+   {
+    "t": 19.12,
+    "label": "chip Pick a real idea"
+   },
+   {
+    "t": 22.02,
+    "label": "sticker Your own idea = best"
+   },
+   {
+    "t": 25.32,
+    "label": "sticker Who will use it?"
+   },
+   {
+    "t": 28.95,
+    "label": "sticker Kids?"
+   },
+   {
+    "t": 30.46,
+    "label": "sticker 55-yr uncle?"
+   }
+  ],
+  "overlays": [
+   {
+    "type": "stat",
+    "s": 0.0,
+    "e": 3.18,
+    "label": "stat Engineers graduate",
+    "x": null,
+    "y": 0.235
+   },
+   {
+    "type": "title",
+    "s": 3.12,
+    "e": 5.57,
+    "label": "title 99% are told",
+    "x": null,
+    "y": 0.235
+   },
+   {
+    "type": "checklist",
+    "s": 5.62,
+    "e": 11.9,
+    "label": "checklist Your resume",
+    "x": null,
+    "y": 0.24
+   },
+   {
+    "type": "news",
+    "s": 11.9,
+    "e": 15.05,
+    "label": "news Graduate Skills Gap: A reality check for India’s graduates",
+    "x": null,
+    "y": 0.225
+   },
+   {
+    "type": "hook",
+    "s": 15.12,
+    "e": 19.12,
+    "label": "hook So here's the playbook",
+    "x": null,
+    "y": 0.24
+   },
+   {
+    "type": "chip",
+    "s": 19.12,
+    "e": 22.12,
+    "label": "chip Pick a real idea",
+    "x": null,
+    "y": null
+   },
+   {
+    "type": "sticker",
+    "s": 22.02,
+    "e": 25.3,
+    "label": "sticker Your own idea = best",
+    "x": null,
+    "y": 0.235
+   },
+   {
+    "type": "sticker",
+    "s": 25.32,
+    "e": 28.68,
+    "label": "sticker Who will use it?",
+    "x": null,
+    "y": 0.235
+   },
+   {
+    "type": "sticker",
+    "s": 28.95,
+    "e": 31.72,
+    "label": "sticker Kids?",
+    "x": 0.3,
+    "y": 0.235
+   },
+   {
+    "type": "sticker",
+    "s": 30.46,
+    "e": 31.72,
+    "label": "sticker 55-yr uncle?",
+    "x": 0.7,
+    "y": 0.235
+   }
+  ]
+ },
+ "clip_sha256": "0f4bbcb6a7a2a9b3e60ea4ffa9b4eaa071f9111ae8317c2132026db37700cbd4"
+}

@@ -1,0 +1,36 @@
+# i0-i1 | romanized text, *keyword* in lime (indices from words.txt; one chunk per line)
+0-3 | 30 *lakh* engineers
+4-6 | is desh mein
+7-10 | har saal nikalte hain
+11-14 | *99%* logon ko
+15-17 | bata jata hai
+18-19 | ki tum
+20-23 | *DSA* aur System Design
+24-27 | ke aage mat dekho
+28-30 | but *resume* mein
+31-34 | tumhare *real world* project
+35-36 | dikhne chahiye
+37-40 | aur tumhe nahi pata
+41-43 | kaise *banate* hain
+44-46 | jo ki tumko
+47-49 | ko batata hi
+50-51 | nahi hai
+52-54 | is mein
+55-57 | tumko sikhata hoon
+58-60 | ki tum *real*
+61-64 | world project kaise banaoge
+65-67 | in 5 *steps*
+68-70 | step number 1
+71-74 | ek *real world* project
+75-77 | idea choose karo
+78-81 | agar tumhara khud ka
+82-84 | *original* idea ho
+85-88 | to bahut hi achha
+89-91 | phir uske upar
+92-94 | thodi *research* karo
+95-97 | ki is product
+98-101 | ko kaun use karega
+102-105 | kya woh chhote bachche
+106-108 | honge kya woh
+109-111 | pachpan saal ke
+112-113 | uncle honge

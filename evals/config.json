@@ -1,0 +1,9 @@
+{
+ "judge_model": "gpt-6.2-sol",
+ "weights": {"auto": 0.5, "judge": 0.25, "human": 0.25},
+ "groups": {"compliance": 0.3, "captions": 0.3, "plan": 0.3, "media": 0.1},
+ "best_value_min_quality": 70,
+ "max_ai_credits": 2000,
+ "max_turns": 6,
+ "turn_minutes": 45
+}

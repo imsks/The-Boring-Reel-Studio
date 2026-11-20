@@ -29,6 +29,10 @@ work/**
 !work/*/words.txt
 !work/*/meta.json
 !work/*/voice.segments.json
+# Eval runs: tools/eval.py collect copies what the report needs into evals/runs/<run>/
+work/eval_*/
+# Eval test clips are cut from raw footage  -> python3 tools/eval.py start <case>
+evals/inputs/
 
 *.log
 .DS_Store

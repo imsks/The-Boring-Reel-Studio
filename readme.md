@@ -23,7 +23,11 @@ Works on a Mac with Apple Silicon (M1 or newer), with GitHub Copilot (VS Code or
 | Approve the preview | `yes` |
 | Change the preview | `Change: captions smaller, drop the sticker at 40 s` |
 | Change only the music | `Same edit, music quieter` |
-| See how much AI each reel used | `How many tokens did my edits use?` |
+| See how much AI each reel used and what it cost | `How many tokens and dollars did my edits use?` |
+| Know what an edit will cost before starting | `How much will ~/Downloads/my-video.mp4 need?` |
+| Compare AI models on the same test video | `Run the model eval` (or in Terminal: `make eval-all`) |
+| Try one more model | `Run the eval with gpt-6.2-sol` (or `make eval MODEL=gpt-6.2-sol`) |
+| See which model edits best for the money | `Show the eval report` |
 | Set up a new Mac | `Set up this repo on this Mac` |
 
 Tip: start a **new chat for every video** - it is faster and uses far less AI.
@@ -41,6 +45,15 @@ Tip: start a **new chat for every video** - it is faster and uses far less AI.
 
 Like a reel you saw? Send its link and say *"save it to samples"* - it becomes a style you can ask for.
 All saved styles: [samples](samples/README.md) · reels made so far: [examples](examples/README.md).
+
+## Which AI edits best?
+
+Every model you try edits the same 32-second test clip and gets the same two replies: one change request, then
+"yes". `make eval-all` does it all on its own - each model in turn edits the clip, an AI judge grades the reels and
+the report is rebuilt (`make eval-all MODELS=all` tries every model Copilot offers; `make models` lists them with
+their prices). Each run gets a score out of 100 from automatic checks, the AI judge and your own blind rating
+(`make rate`). The cost of each run is what Copilot actually charged. The results are in
+[evals/README.md](evals/README.md), with the full log of every run in `evals/report.html` (`make report` opens it).
 
 ## Set it up (once per Mac)
 
@@ -63,7 +76,8 @@ assistant: *"Set up this repo on this Mac"*.
 | `examples/` | every reel made so far, as smaller copies (saved to GitHub) |
 | `samples/` | reels you liked, used as styles |
 | `edited/` | your own earlier reels |
-| `logs/token_usage.csv` | how much AI each reel used |
+| `logs/token_usage.csv` | how much AI each reel used and what it cost |
+| `evals/` | AI model comparisons: the leaderboard and the full log of every test run |
 
 Editing, transcription and the cloned voice run on your Mac. Your AI assistant only sees text (the transcript and
 the plan) and preview pictures. Videos are backed up to your private GitHub repo.

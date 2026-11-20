@@ -37,6 +37,20 @@ def probe(path):
     return float(f['duration']), int(f.get('bit_rate') or 0)
 
 
+def compact(src, dst, crf=23, width=None):
+    """Small H.264 copy of a master (copied as-is when it is already <= 4 Mbps); -> duration in seconds."""
+    dur, rate = probe(src)
+    if rate and rate <= 4_000_000 and not width:
+        dst.write_bytes(src.read_bytes())
+    else:
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(src), '-c:v', 'libx264',
+                        *(['-vf', f'scale={width}:-2'] if width else []),
+                        '-preset', 'slow', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
+                        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '160k',
+                        '-movflags', '+faststart', str(dst)], check=True)
+    return dur
+
+
 def tokens_for(name):
     log = ROOT / 'logs' / 'token_usage.csv'
     rows = [r for r in csv.DictReader(log.open()) if r['video'] == name] if log.exists() else []
@@ -55,14 +69,7 @@ def main():
         sys.exit(f'no output/{a.name}.mp4')
     EX.mkdir(exist_ok=True)
     dst, sheet = EX / f'{a.name}.mp4', EX / f'{a.name}.jpg'
-    dur, rate = probe(src)
-    if rate and rate <= 4_000_000:
-        dst.write_bytes(src.read_bytes())
-    else:
-        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(src), '-c:v', 'libx264',
-                        '-preset', 'slow', '-crf', str(a.crf), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
-                        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '160k',
-                        '-movflags', '+faststart', str(dst)], check=True)
+    dur = compact(src, dst, a.crf)
     if not sheet.exists() or sheet.stat().st_mtime < src.stat().st_mtime:
         subprocess.run([sys.executable, str(ROOT / 'tools' / 'contact_sheet.py'), str(dst), '-o', str(sheet),
                         '--every', '3', '--cols', '8', '--width', '200'], check=True, stdout=subprocess.DEVNULL)

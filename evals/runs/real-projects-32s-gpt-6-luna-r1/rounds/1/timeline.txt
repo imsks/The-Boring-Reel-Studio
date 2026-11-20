@@ -1,0 +1,9 @@
+storyboard: work/eval_real_projects_32s_gpt_6_luna_r1/storyboard.jpg (14 frames, 1600x712) | 34.8s | 8 overlays
+     0.0-2.9    hook INDIA
+     3.1-5.6    stat TOLD WHAT TO STUDY
+     5.8-8.4    title DSA + SYSTEM DESIGN
+     8.7-12.0   title SHOW REAL-WORLD PROJECTS
+    19.0-21.7   chip CHOOSE AN IDEA
+    21.5-25.2   title CHOOSE AN IDEA
+    26.0-31.7   checklist WHO WILL USE IT?
+    31.7-34.7   endcard SAVE THIS.

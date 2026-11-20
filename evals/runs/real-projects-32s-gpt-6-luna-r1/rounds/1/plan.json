@@ -1,0 +1,98 @@
+{
+  "preset": "tech-talking-head",
+  "source": {
+    "video": "work/eval_real_projects_32s_gpt_6_luna_r1/video.mp4",
+    "anchorY": 0.48
+  },
+  "captions": {
+    "file": "captions.txt",
+    "style": "bold-caps",
+    "y": 0.78,
+    "size": 74,
+    "active": "bump"
+  },
+  "overlays": [
+    {
+      "type": "hook",
+      "s": "@0",
+      "e": "@10e",
+      "kicker": "INDIA",
+      "lines": ["30 MILLION", "ENGINEERS / YEAR?"],
+      "accent": [0],
+      "y": 0.22,
+      "size": 86
+    },
+    {
+      "type": "stat",
+      "s": "@11",
+      "e": "@19",
+      "value": "99%",
+      "label": "TOLD WHAT TO STUDY",
+      "y": 0.23
+    },
+    {
+      "type": "title",
+      "s": "@20",
+      "e": "@27e",
+      "text": "DSA + SYSTEM DESIGN",
+      "size": 76,
+      "y": 0.24
+    },
+    {
+      "type": "title",
+      "s": "@29",
+      "e": "@37e",
+      "text": "SHOW *REAL-WORLD* PROJECTS",
+      "size": 70,
+      "y": 0.23
+    },
+    {
+      "type": "chip",
+      "s": "@68",
+      "e": "@76e",
+      "label": "CHOOSE AN IDEA",
+      "step": 1,
+      "steps": 5
+    },
+    {
+      "type": "title",
+      "s": "@76",
+      "e": "@88e",
+      "text": "CHOOSE AN IDEA",
+      "size": 82,
+      "y": 0.24
+    },
+    {
+      "type": "checklist",
+      "s": "@92",
+      "e": "@113e",
+      "title": "WHO WILL USE IT?",
+      "w": 820,
+      "y": 0.25,
+      "items": [
+        {
+          "text": "CHILDREN?",
+          "at": "@105",
+          "state": "none"
+        },
+        {
+          "text": "50-YEAR-OLD UNCLES?",
+          "at": "@111",
+          "state": "none"
+        }
+      ]
+    },
+    {
+      "type": "endcard",
+      "s": 31.7,
+      "e": 34.7,
+      "z": 100,
+      "title": "SAVE THIS.",
+      "items": [
+        "1. CHOOSE AN IDEA",
+        "2. RESEARCH THE USER"
+      ],
+      "tagline": "BUILD REAL-WORLD PROJECTS"
+    }
+  ]
+}
