@@ -13,9 +13,9 @@ Any `s`, `e`, `at`, `t` may be a number (seconds) or a **word reference** from `
 | key | example | notes |
 |---|---|---|
 | `preset` | `"photo-row-serif-title"` | fills every key the plan doesn't set from `styles/<name>.json` → `plan` (dicts like `captions` merge key by key) |
-| `theme` | `"tech"` | `tech`, `aipm`, `minimal` |
+| `theme` | `"tech"` | `tech`, `aipm`, `minimal`, `explainer` (teal accent) |
 | `fps` | `30` | |
-| `source` | `{"video": "work/p/video.mp4", "anchorY": 0.52}` | talking head; `anchorY` = zoom origin (eye line). Omit for faceless |
+| `source` | `{"video": "work/p/video.mp4", "anchorY": 0.52}` | talking head; `anchorY` = zoom origin (eye line). Omit for faceless. Split screen: `"split": 0.45` puts the camera below that line (eye line at 42% of it) and a `"panel"` (`paper` `dark` or CSS) above it |
 | `background` | `"grid"` | faceless only: `grid`, `dark` |
 | `voice` | `"work/p/voice.wav"` | voice track (from prepare.py or voiceover.py); faceless duration comes from it |
 | `tail` | `3.0` | seconds after the source/voice ends (end card) |
@@ -40,11 +40,11 @@ Text fields accept `*accent*` markup (lime). Long titles auto-shrink to fit.
 | type | key props (defaults) | default y / enter / sfx |
 |---|---|---|
 | `hook` | `kicker`, `lines[]`, `accent[]` (line idx), `size` 88, `plate` true, `sub` | .20 / fade / whoosh |
-| `title` | `text` (`\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `"Instrument Serif"`), `upper` (default only for display), `weight`, `color`, `maxWidth` 900 | .20 / pop / pop_whoosh |
+| `title` | `text` (`\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `"Instrument Serif"`), `upper` (default only for display), `weight`, `color`, `maxWidth` 900, `mark` (`underline`: *keyword* keeps the text colour, accent underline), `shadow` (false on paper) | .20 / pop / pop_whoosh |
 | `chip` | `label`, `step`, `steps` (progress rail), `num`, `icon` (Lucide, when no step) | .115 / slide-down / swoosh_soft |
 | `stat` | `value` ("30 LAKH", "99%", "1,00,000" count up), `label`, `sub`, `kicker`, `emoji`, `color` (accent/white/danger), `countUp` | .22 / pop / impact + riser |
 | `news` | `masthead`, `date`, `place`, `section`, `headline`, `highlight` (substring), `dek`, `credit`, `body` or `bars`, `image`, `w` 860 | .24 / drop / paper_slide |
-| `image` | `src` (path from repo root), `w` 680, `h`, `fit`, `frame` (rounded/polaroid/none), `radius`, `caption`, `tape`, `credit` | .22 / pop / pop_whoosh |
+| `image` | `src` (path from repo root), `w` 680, `h`, `fit`, `frame` (rounded/polaroid/none; none = transparent PNGs work), `radius`, `border` (rounded frame width, 4), `caption`, `tape`, `credit` | .22 / pop / pop_whoosh |
 | `sticker` | `name` (emoji stem), `size` 220, `anim` (float/bounce/wiggle/spin/pulse), `label`, `phase` | .25 / pop / pop |
 | `logos` | `title`, `items[{name, label, at}]` (simple-icons slug or `assets/logos` stem), `tile` 150 | .235 / pop / swoosh + pop per item |
 | `checklist` | `title`, `items[{text, at, state: check/cross/none, emoji}]`, `w` 820 | .24 / slide-up / tick or error per item |
@@ -60,6 +60,8 @@ Text fields accept `*accent*` markup (lime). Long titles auto-shrink to fit.
 | `flash` | `color`, `peak` .85, `len` .22 | full screen / impact |
 | `endcard` | `kicker`, `items[]`, `title` ("SAVE THIS."), `tagline`; use `z: 100` | full screen / whoosh + impact |
 | `broll` | `src`, `title`, `zoomFrom`, `zoomTo`, `darken` | full screen / whoosh |
+| `scene` | `bg` (`paper` warm-grey paper · `dark` near-black blue · any CSS background); hides the camera, always drawn under the overlays that share its time | full screen / none (hard cut) / swoosh_quick |
+| `tag` | `text`, `color` (`dark` `teal` `light` `ice` `red` `purple`, or `plain` = no box, accent text for kickers), `size` 30, `fg`, `bg` | .30 / pop / click_ui |
 
 Assets: names for `sticker`/`emoji`, `sfx`, `music` are listed in `assets/manifest.json`; Lucide icon names at
 lucide.dev (kebab-case); logo slugs at simpleicons.org plus `assets/logos/*.svg` (aws, linkedin, openai, twitter…).

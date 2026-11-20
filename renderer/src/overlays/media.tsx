@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {easeOut, pop, prog, rand} from '../anim';
-import {Card, Emoji, Kicker, Logo, Marked, logoTitle} from '../primitives';
+import {Backdrop, Card, Emoji, Kicker, Logo, Marked, logoTitle} from '../primitives';
 import type {OverlayProps} from './types';
 
 const S = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
@@ -106,7 +106,7 @@ export const ImageCard: React.FC<OverlayProps> = ({o, t, theme}) => {
         objectFit: (S(o.fit, 'cover') as 'cover' | 'contain'),
         borderRadius: frame === 'rounded' ? Math.max(0, radius - 4) : 2,
         display: 'block',
-        background: '#222',
+        background: frame === 'none' ? 'transparent' : '#222',
         transform: `scale(${1 + 0.04 * prog(t, 0, 6)})`,
       }}
     />
@@ -133,7 +133,7 @@ export const ImageCard: React.FC<OverlayProps> = ({o, t, theme}) => {
           padding: frame === 'polaroid' ? '22px 22px 0' : 0,
           borderRadius: radius,
           overflow: 'hidden',
-          border: frame === 'rounded' ? `4px solid rgba(255,255,255,0.92)` : 'none',
+          border: frame === 'rounded' ? `${N(o.border, 4)}px solid rgba(255,255,255,0.92)` : 'none',
         }}
       >
         <div style={{overflow: 'hidden', borderRadius: frame === 'rounded' ? Math.max(0, radius - 4) : 2}}>{img}</div>
@@ -277,4 +277,7 @@ export const Broll: React.FC<OverlayProps> = ({o, t, dur, theme}) => {
   );
 };
 
-export const mediaOverlays = {news: News, image: ImageCard, sticker: Sticker, logos: Logos, broll: Broll};
+// Full-screen explainer scene (bg paper | dark | CSS) that hides the camera; its titles, images and tags go on top
+export const Scene: React.FC<OverlayProps> = ({o}) => <Backdrop kind={S(o.bg, 'paper')} />;
+
+export const mediaOverlays = {news: News, image: ImageCard, sticker: Sticker, logos: Logos, broll: Broll, scene: Scene};

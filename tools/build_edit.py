@@ -27,7 +27,7 @@ SFX_DEFAULTS = {
     'checklist': ('swoosh_soft', 0.35), 'terminal': ('swoosh_tech', 0.35), 'post': ('notify', 0.4), 'choice': ('whoosh', 0.35),
     'fork': ('whoosh', 0.35), 'resume': ('paper_page', 0.55), 'week': ('swoosh_soft', 0.35), 'callout': ('scribble', 0.5),
     'flash': ('impact', 0.35), 'endcard': ('whoosh_cinematic', 0.5), 'broll': ('whoosh', 0.4),
-    'framework': ('swoosh_tech', 0.4), 'pills': (None, 0),
+    'framework': ('swoosh_tech', 0.4), 'pills': (None, 0), 'scene': ('swoosh_quick', 0.3), 'tag': ('click_ui', 0.3),
 }
 
 
@@ -199,7 +199,8 @@ def main():
     for o in overlays:
         if o['e'] <= o['s']:
             raise SystemExit(f"overlay {o['type']} ends before it starts: {o['s']} -> {o['e']}")
-    edit['overlays'] = sorted(overlays, key=lambda o: (o.get('z', 0), o['s']))
+    # scenes are backdrops: below every same-z overlay that shares their time, whatever its start
+    edit['overlays'] = sorted(overlays, key=lambda o: (o.get('z', 0), o['type'] != 'scene', o['s']))
 
     zooms = plan.get('zooms', [])
     if zooms == 'auto':

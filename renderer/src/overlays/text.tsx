@@ -65,6 +65,11 @@ export const Title: React.FC<OverlayProps> = ({o, theme}) => {
   const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), '');
   const size = fitSize(longest, N(o.size, 120), N(o.maxWidth, 900));
   const display = font === 'display';
+  // mark "underline": *keyword* keeps the text colour and gets an accent underline (explainer titles)
+  const accentStyle: React.CSSProperties | undefined =
+    o.mark === 'underline'
+      ? {color: 'inherit', textDecoration: 'underline', textDecorationColor: theme.accent, textDecorationThickness: '0.075em', textUnderlineOffset: '0.12em'}
+      : undefined;
   const txt = (
     <div
       style={{
@@ -77,12 +82,12 @@ export const Title: React.FC<OverlayProps> = ({o, theme}) => {
         textAlign: 'center',
         color: S(o.color, theme.text),
         whiteSpace: 'nowrap',
-        textShadow: o.plate === false ? '0 8px 30px rgba(0,0,0,0.6)' : 'none',
+        textShadow: o.plate === false && o.shadow !== false ? '0 8px 30px rgba(0,0,0,0.6)' : 'none',
       }}
     >
       {lines.map((ln, i) => (
         <div key={i}>
-          <Rich text={ln} accent={theme.accent} />
+          <Rich text={ln} accent={theme.accent} accentStyle={accentStyle} />
         </div>
       ))}
     </div>
@@ -365,4 +370,39 @@ export const EndCard: React.FC<OverlayProps> = ({o, t, theme}) => {
   );
 };
 
-export const textOverlays = {hook: Hook, title: Title, chip: Chip, stat: Stat, callout: Callout, flash: Flash, endcard: EndCard};
+// Monospace label box (explainer look). color: dark | teal | light | ice | red | purple | plain (no box, accent text)
+const TAGS: Record<string, [string, string]> = {
+  dark: ['#141010', '#FFFFFF'],
+  teal: ['#22A2A5', '#031314'],
+  light: ['#ECE6DE', '#111111'],
+  ice: ['#BCE3EC', '#0A1A1E'],
+  red: ['#D23A2E', '#FFFFFF'],
+  purple: ['#A68AFA', '#0B0614'],
+};
+export const Tag: React.FC<OverlayProps> = ({o, theme}) => {
+  const size = N(o.size, 30);
+  const [bg, fg] = TAGS[S(o.color, 'dark')] ?? ['transparent', theme.accent];
+  const boxed = S(o.bg, bg) !== 'transparent';
+  return (
+    <div
+      style={{
+        background: S(o.bg, bg),
+        color: S(o.fg, fg),
+        fontFamily: theme.mono,
+        fontWeight: 700,
+        fontSize: size,
+        lineHeight: 1,
+        letterSpacing: size * 0.14,
+        textTransform: 'uppercase',
+        whiteSpace: 'nowrap',
+        padding: boxed ? `${size * 0.32}px ${size * 0.42}px ${size * 0.3}px ${size * 0.56}px` : 0,
+        borderRadius: 3,
+        boxShadow: boxed ? '0 6px 16px rgba(0,0,0,0.22)' : 'none',
+      }}
+    >
+      {S(o.text)}
+    </div>
+  );
+};
+
+export const textOverlays = {hook: Hook, title: Title, chip: Chip, stat: Stat, callout: Callout, flash: Flash, endcard: EndCard, tag: Tag};

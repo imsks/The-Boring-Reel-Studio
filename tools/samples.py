@@ -32,7 +32,7 @@ HEADER = """# Style samples
 Reference reels for prompts like *"edit ~/Downloads/raw.mp4 like samples/<name>.mp4"*. Each video has a same-name
 contact sheet (`<name>.jpg`) - open the sheet, not the video. Where a matching preset exists, `"preset": "<name>"` in
 plan.json reproduces the look (`styles/<name>.json`). Add more with `python3 tools/samples.py add <url>`.
-Third-party reels are private references: drop this folder before open-sourcing (readme "Open-sourcing").
+Third-party reels are private references: drop this folder before open-sourcing (docs/TECHNICAL.md "Open-sourcing").
 
 | sample | look | preset | source | length |
 |---|---|---|---|---|
@@ -83,25 +83,30 @@ def add(url, name, cookies):
     if r.returncode or not out.exists():
         sys.exit(f'download failed for {url}:\n{r.stderr.strip()[-800:]}')
 
-    dur = float(info.get('duration') or 0) or probe_duration(out)
-    every = max(1.0, round(dur / 24 * 2) / 2)  # ~24 frames like docs/refs/reference_tech_reel.jpg
+    dur, w, h = probe(out)  # the saved file, not yt-dlp's default "best" format
+    every = max(1.0, round(dur / 24 * 2) / 2)  # ~24 frames like edited/tech-talking-head.jpg
     subprocess.run([sys.executable, str(ROOT / 'tools' / 'contact_sheet.py'), str(out), '-o', str(out.with_suffix('.jpg')),
                     '--every', str(every), '--cols', '8', '--width', '200'], check=True, stdout=subprocess.DEVNULL)
     page = (info.get('channel_url') or info.get('uploader_url')
             or (f'https://www.instagram.com/{handle}/' if platform == 'ig' else url))
+    link = info.get('webpage_url', url)
+    if platform != 'yt':  # drop share-tracking params (?igsh=, ?dmpr=, ?is_from_webapp=); YouTube keeps ?v=
+        link = link.split('?')[0]
     row = (f'| [{name}.mp4]({name}.mp4) · [sheet]({name}.jpg) | TODO: describe the look | - | '
-           f'[@{handle}]({page}) · [{info.get("extractor_key", "web")}]({info.get("webpage_url", url)}) | {dur:.0f} s |\n')
+           f'[@{handle}]({page}) · [{info.get("extractor_key", "web")}]({link}) | {dur:.0f} s |\n')
     text = CATALOG.read_text() if CATALOG.exists() else HEADER
     CATALOG.write_text(text + row)
-    w, h = info.get('width'), info.get('height')
     print(f'samples/{name}.mp4  {dur:.1f}s {w}x{h}  {out.stat().st_size / 1e6:.1f} MB  @{handle} ({info.get("extractor_key")})'
           f'\nsheet: samples/{name}.jpg')
 
 
-def probe_duration(path):
-    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)],
-                       capture_output=True, text=True)
-    return float(r.stdout.strip() or 0)
+def probe(path):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                        'stream=width,height:format=duration', '-of', 'json', str(path)],
+                       capture_output=True, text=True, check=True)
+    info = json.loads(r.stdout)
+    st = (info.get('streams') or [{}])[0]
+    return float(info['format'].get('duration') or 0), st.get('width'), st.get('height')
 
 
 def rename(old, new):

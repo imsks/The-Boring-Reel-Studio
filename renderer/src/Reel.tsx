@@ -4,6 +4,7 @@ import {clamp, easeInOut, prog} from './anim';
 import {Captions} from './Captions';
 import {loadAllFonts} from './fonts';
 import {OverlayLayer} from './overlays';
+import {Backdrop} from './primitives';
 import {themeOf} from './theme';
 import type {Edit, Zoom} from './types';
 
@@ -22,14 +23,19 @@ export const zoomAt = (t: number, zooms: Zoom[] = []) => {
   return 1;
 };
 
-const Video: React.FC<{src: string; zooms?: Zoom[]; anchorY: number}> = ({src, zooms, anchorY}) => {
+// split > 0: the camera fills the bottom (1 - split) of the frame with the eye line (anchorY) at 42% of that part
+const Video: React.FC<{src: string; zooms?: Zoom[]; anchorY: number; split: number}> = ({src, zooms, anchorY, split}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const {fps, height} = useVideoConfig();
   const s = zoomAt(frame / fps, zooms);
+  const h = (1 - split) * height;
+  const shift = split ? Math.min(Math.max(anchorY * height - 0.42 * h, 0), height - h) : 0;
   return (
-    <AbsoluteFill style={{transform: `scale(${s})`, transformOrigin: `50% ${anchorY * 100}%`}}>
-      <OffthreadVideo src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-    </AbsoluteFill>
+    <div style={{position: 'absolute', left: 0, right: 0, top: split * height, height: h, overflow: 'hidden'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: -shift, height, transform: `scale(${s})`, transformOrigin: `50% ${anchorY * 100}%`}}>
+        <OffthreadVideo src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      </div>
+    </div>
   );
 };
 
@@ -48,13 +54,15 @@ const Background: React.FC<{kind: string; ink: string}> = ({kind, ink}) => (
 
 export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
   const frame = useCurrentFrame();
-  const {fps, durationInFrames} = useVideoConfig();
+  const {fps, durationInFrames, height} = useVideoConfig();
   const t = frame / fps;
   const theme = themeOf(edit.theme);
   const overlays = edit.overlays ?? [];
   const under = overlays.filter((o) => (o.z ?? 0) < 100);
   const over = overlays.filter((o) => (o.z ?? 0) >= 100);
   const srcFrames = edit.sourceDuration ? Math.floor(edit.sourceDuration * fps) - 1 : durationInFrames;
+  const split = edit.source?.split ?? 0;
+  const anchorY = edit.source?.anchorY ?? 0.45;
   const scrim = (edit.scrim ?? []).reduce((m, s) => {
     const k = Math.min(prog(t, s.s, 0.3), 1 - prog(t, s.e - 0.3, 0.3));
     return Math.max(m, clamp(k) * (s.strength ?? 0.55));
@@ -66,15 +74,23 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
       {edit.source ? (
         <>
           <Sequence durationInFrames={Math.min(srcFrames, durationInFrames)} layout="none">
-            <Video src={edit.source.video} zooms={edit.zooms} anchorY={edit.source.anchorY ?? 0.45} />
+            <Video src={edit.source.video} zooms={edit.zooms} anchorY={anchorY} split={split} />
           </Sequence>
           {srcFrames < durationInFrames ? (
             <Sequence from={srcFrames} layout="none">
               <Freeze frame={srcFrames - 1}>
-                <Video src={edit.source.video} zooms={edit.zooms} anchorY={edit.source.anchorY ?? 0.45} />
+                <Video src={edit.source.video} zooms={edit.zooms} anchorY={anchorY} split={split} />
               </Freeze>
             </Sequence>
           ) : null}
+        </>
+      ) : null}
+      {split ? (
+        <>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: split * height, overflow: 'hidden'}}>
+            <Backdrop kind={edit.source?.panel ?? 'paper'} />
+          </div>
+          <div style={{position: 'absolute', left: 0, right: 0, top: split * height - 2, height: 4, background: 'rgba(14,14,14,0.85)', boxShadow: '0 5px 16px rgba(0,0,0,0.35)'}} />
         </>
       ) : null}
       {scrim > 0 ? (

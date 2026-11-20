@@ -45,8 +45,9 @@ export type Edit = {
   width: number;
   height: number;
   duration: number;
-  theme?: 'tech' | 'aipm' | 'minimal';
-  source?: {video: string; anchorY?: number};
+  theme?: 'tech' | 'aipm' | 'minimal' | 'explainer';
+  // split (0..1): camera only below this line, `panel` (paper | dark | CSS) above it - split-screen explainer layout
+  source?: {video: string; anchorY?: number; split?: number; panel?: string};
   background?: 'dark' | 'grid' | 'none';
   voice?: string; // voice/voiceover wav used for studio preview (final mix is done by tools/mix_audio.py)
   zooms?: Zoom[];

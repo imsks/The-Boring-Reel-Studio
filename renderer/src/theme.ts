@@ -42,6 +42,7 @@ export const THEMES: Record<string, Theme> = {
   tech: base,
   aipm: base,
   minimal: {...base, accent: '#FFFFFF', accentInk: '#0E0E0E'},
+  explainer: {...base, accent: '#22A2A5', accentInk: '#031314'},
 };
 
 export const themeOf = (name?: string): Theme => THEMES[name ?? 'tech'] ?? base;

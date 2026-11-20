@@ -11,7 +11,7 @@ import {uiOverlays} from './ui';
 
 export const REGISTRY: Record<string, React.FC<OverlayProps>> = {...textOverlays, ...mediaOverlays, ...uiOverlays, ...pmOverlays};
 
-const FULLSCREEN = new Set(['flash', 'endcard', 'broll']);
+const FULLSCREEN = new Set(['flash', 'endcard', 'broll', 'scene']);
 
 // default centre position + entrance per type (overlay zone for talking heads is the top third)
 export const DEFAULTS: Record<string, {x?: number; y?: number; enter?: Enter; exit?: Exit}> = {
@@ -34,6 +34,8 @@ export const DEFAULTS: Record<string, {x?: number; y?: number; enter?: Enter; ex
   endcard: {enter: 'none', exit: 'none'},
   flash: {enter: 'none', exit: 'none'},
   broll: {enter: 'fade'},
+  scene: {enter: 'none', exit: 'none'},
+  tag: {y: 0.3, enter: 'pop'},
   framework: {y: 0.2, enter: 'fade'},
   pills: {y: 0.45, enter: 'none', exit: 'fade'},
 };
@@ -92,7 +94,8 @@ const OverlayBody: React.FC<{o: OverlayBase; theme: Theme}> = ({o, theme}) => {
   }
 
   if (FULLSCREEN.has(o.type)) {
-    return <AbsoluteFill style={{opacity: o.type === 'broll' ? opacity : 1 - (exit === 'none' ? 0 : kout)}}>{body}</AbsoluteFill>;
+    const fades = o.type === 'broll' || o.type === 'scene';
+    return <AbsoluteFill style={{opacity: fades ? opacity : 1 - (exit === 'none' ? 0 : kout)}}>{body}</AbsoluteFill>;
   }
   const x = (o.x ?? d.x ?? 0.5) * width;
   const y = (o.y ?? d.y ?? 0.22) * height;

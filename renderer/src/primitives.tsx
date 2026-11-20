@@ -1,5 +1,5 @@
 import React from 'react';
-import {Img, staticFile} from 'remotion';
+import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {icons} from 'lucide-react';
 import * as SI from 'simple-icons';
 import type {Theme} from './theme';
@@ -52,13 +52,18 @@ export const Emoji: React.FC<{name: string; size?: number; style?: React.CSSProp
 );
 
 // "plain *accent* plain" -> spans; accent segments coloured
-export const Rich: React.FC<{text: string; accent: string; style?: React.CSSProperties}> = ({text, accent, style}) => {
+export const Rich: React.FC<{text: string; accent: string; style?: React.CSSProperties; accentStyle?: React.CSSProperties}> = ({
+  text,
+  accent,
+  style,
+  accentStyle,
+}) => {
   const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
   return (
     <span style={style}>
       {parts.map((p, i) =>
         p.startsWith('*') && p.endsWith('*') ? (
-          <span key={i} style={{color: accent}}>
+          <span key={i} style={{color: accent, ...accentStyle}}>
             {p.slice(1, -1)}
           </span>
         ) : (
@@ -68,6 +73,23 @@ export const Rich: React.FC<{text: string; accent: string; style?: React.CSSProp
     </span>
   );
 };
+
+const BACKDROPS: Record<string, string> = {
+  paper: 'radial-gradient(ellipse 72% 72% at 50% 50%, #EBE5DA 0%, #E0D9CF 68%, #A29D96 92%, #8E8983 100%)',
+  dark: 'radial-gradient(ellipse 95% 70% at 50% 40%, #13202A 0%, #0A1013 58%, #05080A 100%)',
+};
+
+// Explainer backdrop: warm-grey paper (vignette + paper grain) | near-black blue | any CSS background
+export const Backdrop: React.FC<{kind?: string}> = ({kind = 'paper'}) => (
+  <AbsoluteFill style={{background: BACKDROPS[kind] ?? kind}}>
+    {kind === 'paper' ? (
+      <Img
+        src={staticFile('assets/textures/paper_paper005.jpg')}
+        style={{width: '100%', height: '100%', objectFit: 'cover', opacity: 0.22, filter: 'grayscale(1)', mixBlendMode: 'multiply'}}
+      />
+    ) : null}
+  </AbsoluteFill>
+);
 
 // highlighter sweep behind a substring of `text`; k = 0..1 sweep progress
 export const Marked: React.FC<{text: string; mark?: string; k: number; color: string; style?: React.CSSProperties}> = ({

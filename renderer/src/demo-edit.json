@@ -5,7 +5,7 @@
  "fps": 30,
  "width": 1080,
  "height": 1920,
- "duration": 36.6,
+ "duration": 40.0,
  "theme": "aipm",
  "background": "grid",
  "progressBar": true,
@@ -305,6 +305,93 @@
    ],
    "title": "Save this.",
    "tagline": "Build. Ship. Show."
+  },
+  {
+   "type": "scene",
+   "s": 36.6,
+   "e": 40.0,
+   "bg": "paper"
+  },
+  {
+   "type": "tag",
+   "s": 36.6,
+   "e": 40.0,
+   "text": "In the same space",
+   "color": "plain",
+   "fg": "#1E9C9F",
+   "size": 26,
+   "y": 0.155
+  },
+  {
+   "type": "title",
+   "s": 36.6,
+   "e": 40.0,
+   "text": "SMALLER *PATTERN*",
+   "color": "#151515",
+   "size": 110,
+   "mark": "underline",
+   "y": 0.2,
+   "font": "Anton",
+   "weight": 400,
+   "plate": false,
+   "shadow": false
+  },
+  {
+   "type": "title",
+   "s": 36.8,
+   "e": 40.0,
+   "text": "256",
+   "color": "#22A2A5",
+   "size": 260,
+   "y": 0.42,
+   "font": "Anton",
+   "weight": 400,
+   "plate": false,
+   "shadow": false
+  },
+  {
+   "type": "tag",
+   "s": 37.0,
+   "e": 40.0,
+   "text": "Transistors · same square",
+   "color": "dark",
+   "y": 0.53
+  },
+  {
+   "type": "tag",
+   "s": 37.2,
+   "e": 40.0,
+   "text": "teal",
+   "color": "teal",
+   "x": 0.2,
+   "y": 0.66
+  },
+  {
+   "type": "tag",
+   "s": 37.3,
+   "e": 40.0,
+   "text": "red",
+   "color": "red",
+   "x": 0.4,
+   "y": 0.66
+  },
+  {
+   "type": "tag",
+   "s": 37.4,
+   "e": 40.0,
+   "text": "purple",
+   "color": "purple",
+   "x": 0.62,
+   "y": 0.66
+  },
+  {
+   "type": "tag",
+   "s": 37.5,
+   "e": 40.0,
+   "text": "ice",
+   "color": "ice",
+   "x": 0.82,
+   "y": 0.66
   }
  ],
  "sfx": []
