@@ -42,7 +42,9 @@ python3 tools/render.py work/$P --name <kebab-name> --approved   # only after th
 python3 tools/samples.py add <url>                    # -> samples/<platform>-<handle>-<id>.mp4 + .jpg + catalog row
 python3 tools/samples.py rename <auto-name> <style-first-kebab-name>   # after viewing the .jpg sheet
 ```
-Then describe the look in its `samples/README.md` row and (new look) add `styles/<name>.json` from the closest preset.
+Then describe the look in its `samples/README.md` row: what the pipeline can rebuild and what art must be supplied
+(3D renders, archive footage, illustrations). The preset is written at the first edit like it (AGENTS.md rule 2),
+or right away when the user says they will use it soon.
 Instagram wants a login → add `--cookies-from-browser chrome` (macOS asks once for Keychain access). Commit + push.
 
 ## Faceless AI PM reel with the cloned voice

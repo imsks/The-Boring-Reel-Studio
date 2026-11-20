@@ -17,7 +17,7 @@ House style: [docs/STYLE.md](docs/STYLE.md) · plan/caption format: [docs/COMPON
    fuzzy names -> [samples/README.md](samples/README.md). No preset -> view the same-name `.jpg` sheet (never decode the
    video) and add `styles/<x>.json`. No reference -> `tech-talking-head`.
 3. **A pasted Instagram/YouTube/TikTok link = a new sample**: `python3 tools/samples.py add <url>`, view the `.jpg`,
-   `python3 tools/samples.py rename <auto> <style-first-kebab-name>`, write its "look" in samples/README.md.
+   `python3 tools/samples.py rename <auto> <style-first-kebab-name>`, write its "look" in samples/README.md (incl. any art it needs; landscape references still edit to vertical).
 4. **Deliver**: render (it also writes `examples/<name>.mp4` + a `logs/token_usage.csv` row) -> QA ([docs/TECHNICAL.md](docs/TECHNICAL.md) §4 step 9)
    -> short note incl. the printed tokens line -> commit + push:
    `git add -A examples logs samples styles work/<p> && git commit -m "reel: <name>" && git push`.

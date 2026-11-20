@@ -65,7 +65,7 @@ tools/setup.sh                 # --no-voice skips the ~10 GB voice-clone engine,
 python3 tools/preview.py demo --every 3 -o work/demo.jpg     # smoke test: component gallery stills
 ```
 
-The first clone downloads ~0.7 GB of reference and example videos. `tools/setup.sh` installs everything: Homebrew
+The first clone downloads ~0.8 GB of reference and example videos (it grows with every saved sample). `tools/setup.sh` installs everything: Homebrew
 `ffmpeg`, `uv`, `node`, `git-lfs`; the Python tools venv (`.venv`: mlx-whisper, yt-dlp, ...); renderer deps
 (`renderer/node_modules` + headless Chrome); all assets (`tools/fetch_assets.py`); the voice engine
 (`tools/setup_voice.sh`, ~10 GB); and the agent setup (`tools/setup_agents.sh`: skill links + Ponytail for Claude
@@ -196,7 +196,7 @@ Remotion free for individuals/small teams (remotion.dev/license), ZONOS3-Mini Ap
 Pushed to the private repo `imsks/video-editing`: code, docs, the skill, presets, the token log, the text artifacts
 of every project (`work/*/plan.json`, `captions.txt`, `script.txt`, `words.json/.txt`, `meta.json`,
 `voice.segments.json`), and all reference/finished videos in `samples/`, `edited/`, `examples/` via **Git LFS**
-(`.gitattributes`: `*.mp4 *.mov`; GitHub Free includes 10 GiB LFS storage + 10 GiB/month download, one full clone ≈ 0.7 GB).
+(`.gitattributes`: `*.mp4 *.mov`; GitHub Free includes 10 GiB LFS storage + 10 GiB/month download, one full clone ≈ 0.8 GB).
 Everything below is either re-created by one command or private:
 
 | Ignored path | What it is | How to get it |
