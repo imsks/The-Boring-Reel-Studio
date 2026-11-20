@@ -23,6 +23,9 @@ House style: [docs/STYLE.md](docs/STYLE.md) · plan/caption format: [docs/COMPON
    `git add -A examples logs samples styles work/<p> && git commit -m "reel: <name>" && git push`.
 5. **Names**: `work/<snake_case>/`; media in `output/`, `examples/`, `samples/`, `edited/` are kebab-case `.mp4`, each
    with a same-name `.jpg` contact sheet. Videos are Git LFS (`.gitattributes`); `output/` masters stay untracked.
+6. **Docs**: `readme.md` is for everyone, technical or not - plain words, the prompts, the styles, setup. Commands,
+   flags, file formats and internals go in [docs/TECHNICAL.md](docs/TECHNICAL.md). A new style gets a row in both
+   (readme "Styles", TECHNICAL §1 looks table) and in samples/README.md.
 
 ## Token diet
 
