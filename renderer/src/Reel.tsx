@@ -39,6 +39,34 @@ const Video: React.FC<{src: string; zooms?: Zoom[]; anchorY: number; split: numb
   );
 };
 
+const FaceBubble: React.FC<{face: NonNullable<Edit['face']>}> = ({face}) => {
+  const frame = useCurrentFrame();
+  const {fps, width, height} = useVideoConfig();
+  const t = frame / fps;
+  const size = face.size ?? 300;
+  const k = (face.hide ?? []).reduce((m, {s, e}) => Math.min(m, 1 - Math.min(prog(t, s, 0.25), 1 - prog(t, e - 0.25, 0.25))), 1);
+  const vis = clamp(Math.min(prog(t, 0, 0.3), k));
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: (face.x ?? 0.5) * width - size / 2,
+        top: (face.y ?? 0.73) * height - size / 2,
+        width: size,
+        height: size,
+        borderRadius: '50%',
+        overflow: 'hidden',
+        border: `6px solid ${face.ring ?? '#FFFFFF'}`,
+        boxShadow: '0 18px 40px rgba(0,0,0,0.28)',
+        opacity: vis,
+        transform: `scale(${0.85 + 0.15 * vis})`,
+      }}
+    >
+      <OffthreadVideo src={staticFile(face.video)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+    </div>
+  );
+};
+
 const Background: React.FC<{kind: string; ink: string}> = ({kind, ink}) => (
   <AbsoluteFill
     style={{
@@ -99,6 +127,7 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
       {under.map((o, i) => (
         <OverlayLayer key={`u${i}`} o={o} theme={theme} />
       ))}
+      {edit.face ? <FaceBubble face={edit.face} /> : null}
       {edit.captions ? <Captions cap={edit.captions} theme={theme} /> : null}
       {over.map((o, i) => (
         <OverlayLayer key={`o${i}`} o={o} theme={theme} />

@@ -193,6 +193,8 @@ def main():
     duration = round(plan.get('duration') or (base or 0) + plan.get('tail', 0), 3)
 
     edit = {k: plan[k] for k in ('meta', 'theme', 'source', 'background', 'voice', 'progressBar', 'music') if k in plan}
+    if plan.get('face'):
+        edit['face'] = resolve_tree(plan['face'], res)
     edit.update({'fps': fps, 'width': plan.get('width', 1080), 'height': plan.get('height', 1920), 'duration': duration})
     if src_dur:
         edit['sourceDuration'] = src_dur

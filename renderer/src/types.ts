@@ -49,6 +49,8 @@ export type Edit = {
   // split (0..1): camera only below this line, `panel` (paper | dark | CSS) above it - split-screen explainer layout
   source?: {video: string; anchorY?: number; split?: number; panel?: string};
   background?: 'dark' | 'grid' | 'none';
+  // circular talking-head bubble (e.g. lip-synced clone), synced to t = 0; centre x/y (0..1), size px
+  face?: {video: string; x?: number; y?: number; size?: number; ring?: string; hide?: {s: number; e: number}[]};
   voice?: string; // voice/voiceover wav used for studio preview (final mix is done by tools/mix_audio.py)
   zooms?: Zoom[];
   captions?: CaptionsData;
