@@ -1,3 +1,4 @@
 date,video,project,agents,models,calls,input_tokens,cached_tokens,cache_write_tokens,output_tokens,reasoning_tokens,total_tokens,peak_context,video_seconds,cost_usd,cost_source,note
 2026-11-19,aipm-cloned-voice-demo,aipm_demo,copilot,claude-opus-5.5,6,2784912,2773560,,10740,,2795652,,,,,backfilled; voice-clone demo from a 6-line script
 2026-11-19,real-world-projects,edits_1,copilot,claude-opus-5.5,134,34962658,34597410,,247528,,35210186,,,,,outlier: backfilled; the same session was also building the pipeline (tools + renderer)
+2026-11-25,jensen-returns-nvidia,jensen_returns,,,0,0,0,0,0,0,0,,50.4,,,no local session logs found (agent without token logs?)

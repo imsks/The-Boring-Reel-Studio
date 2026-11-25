@@ -1,0 +1,49 @@
+{
+ "preset": "aipm-faceless",
+ "meta": {"title": "Jensen returns to NVIDIA", "handle": "@theboringfounder", "notes": "paper-diagram-explainer look; cloned voice + LatentSync face bubble"},
+ "theme": "explainer",
+ "background": "none",
+ "voice": "work/jensen_returns/voice.wav",
+ "face": {"video": "work/jensen_returns/face_lipsync.mp4", "x": 0.5, "y": 0.73, "size": 360, "ring": "#FFFFFF"},
+ "tail": 1.5,
+ "progressBar": false,
+ "music": {"name": "curiosity", "gain_db": -15},
+ "captions": {"file": "captions.txt", "style": "minimal", "active": "karaoke", "y": 0.1, "size": 56, "color": "#222222", "weight": 600},
+ "overlays": [
+  {"type": "scene", "s": 0, "e": 50.5, "bg": "#F3F1EC"},
+
+  {"type": "logos", "s": "@0", "e": "@18e", "y": 0.3, "items": [{"name": "nvidia", "at": "@0"}], "tile": 170},
+  {"type": "title", "s": "@9", "e": "@18e", "y": 0.5, "text": "Quit... and *back*\nin under 2 weeks", "font": "Instrument Serif", "size": 140, "plate": false, "color": "#141414"},
+
+  {"type": "tag", "s": "@24", "e": "@32e", "y": 0.3, "text": "13 NOV 2026", "color": "dark", "size": 40},
+  {"type": "title", "s": "@19", "e": "@32e", "y": 0.43, "text": "CEO pad se\n*istifa*", "font": "Instrument Serif", "size": 160, "plate": false, "color": "#141414"},
+
+  {"type": "tag", "s": "@33", "e": "@39e", "y": 0.3, "text": "CFO -> INTERIM CEO", "color": "teal", "size": 40},
+  {"type": "title", "s": "@33", "e": "@39e", "y": 0.43, "text": "Colette Kress\n*interim* CEO", "font": "Instrument Serif", "size": 140, "plate": false, "color": "#141414"},
+  {"type": "stat", "s": "@40", "e": "@47e", "y": 0.44, "value": "-33%", "label": "NVDA stock", "color": "danger"},
+
+  {"type": "stat", "s": "@48", "e": "@67e", "y": 0.38, "value": "2,00,000", "countUp": true, "label": "petition signatures", "sub": "10,000+ said they were employees"},
+
+  {"type": "tag", "s": "@68", "e": "@77e", "y": 0.28, "text": "BOARD CHAIR HARVEY JONES · 17 NOV", "color": "plain", "size": 36},
+  {"type": "title", "s": "@68", "e": "@77e", "y": 0.43, "text": "\"Does not intend to\nreinstate *Jensen*.\"", "font": "Instrument Serif", "size": 124, "plate": false, "color": "#141414"},
+
+  {"type": "checklist", "s": "@78", "e": "@96e", "y": 0.4, "title": "23 November", "items": [
+   {"text": "Weekend board meetings", "at": "@81", "state": "check"},
+   {"text": "Unanimous vote", "at": "@89", "state": "check"},
+   {"text": "Jensen = CEO again", "at": "@94", "state": "check"}
+  ]},
+
+  {"type": "news", "s": "@97", "e": "@107e", "y": 0.4, "w": 860, "masthead": "CNBC", "date": "Nov 23, 2026", "place": "", "section": "Tech", "headline": "Jensen Huang reinstated as Nvidia CEO. Stock skyrockets 31%", "highlight": "Stock skyrockets 31%", "markColor": "rgba(255,221,64,0.9)", "bars": 6},
+
+  {"type": "tag", "s": "@108", "e": "@121e", "y": 0.28, "text": "JENSEN HUANG · REUTERS, 24 NOV", "color": "plain", "size": 36},
+  {"type": "title", "s": "@108", "e": "@121e", "y": 0.43, "text": "\"I'm going to be a *better* CEO\nthe second time around.\"", "font": "Instrument Serif", "size": 112, "plate": false, "color": "#141414"},
+
+  {"type": "checklist", "s": "@122", "e": "@138e", "y": 0.4, "title": "Abhi bhi open", "items": [
+   {"text": "Board's own probe", "at": "@128", "state": "none"},
+   {"text": "SEC", "at": "@129", "state": "none"},
+   {"text": "California DOJ", "at": "@131", "state": "none"}
+  ]},
+
+  {"type": "title", "s": "@139", "e": 50.4, "y": 0.43, "text": "Follow for\n*tech* stories", "font": "Instrument Serif", "size": 150, "plate": false, "color": "#141414"}
+ ]
+}

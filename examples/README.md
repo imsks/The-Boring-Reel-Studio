@@ -8,3 +8,4 @@ Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its t
 |---|---|---|---|---|
 | [real-world-projects.mp4](real-world-projects.mp4) · [sheet](real-world-projects.jpg) | tech-talking-head | 103 s | 35.2M | [work/edits_1](../work/edits_1/plan.json) |
 | [aipm-cloned-voice-demo.mp4](aipm-cloned-voice-demo.mp4) · [sheet](aipm-cloned-voice-demo.jpg) | aipm-faceless | 18 s | 2.8M | [work/aipm_demo](../work/aipm_demo/plan.json) |
+| [jensen-returns-nvidia.mp4](jensen-returns-nvidia.mp4) · [sheet](jensen-returns-nvidia.jpg) | aipm-faceless | 50 s | - | [work/jensen_returns](../work/jensen_returns/plan.json) |
