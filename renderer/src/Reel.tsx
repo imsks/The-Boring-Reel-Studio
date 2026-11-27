@@ -24,15 +24,16 @@ export const zoomAt = (t: number, zooms: Zoom[] = []) => {
 };
 
 // split > 0: the camera fills the bottom (1 - split) of the frame with the eye line (anchorY) at 42% of that part
-const Video: React.FC<{src: string; zooms?: Zoom[]; anchorY: number; split: number}> = ({src, zooms, anchorY, split}) => {
+const Video: React.FC<{src: string; zooms?: Zoom[]; anchorY: number; split: number; fit?: string}> = ({src, zooms, anchorY, split, fit}) => {
   const frame = useCurrentFrame();
   const {fps, height} = useVideoConfig();
   const s = zoomAt(frame / fps, zooms);
   const h = (1 - split) * height;
-  const shift = split ? Math.min(Math.max(anchorY * height - 0.42 * h, 0), height - h) : 0;
+  const panel = split > 0 && fit === 'panel';
+  const shift = split && !panel ? Math.min(Math.max(anchorY * height - 0.42 * h, 0), height - h) : 0;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: split * height, height: h, overflow: 'hidden'}}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: -shift, height, transform: `scale(${s})`, transformOrigin: `50% ${anchorY * 100}%`}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: -shift, height: panel ? h : height, transform: `scale(${s})`, transformOrigin: `50% ${panel ? 42 : anchorY * 100}%`}}>
         <OffthreadVideo src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
       </div>
     </div>
@@ -102,12 +103,12 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
       {edit.source ? (
         <>
           <Sequence durationInFrames={Math.min(srcFrames, durationInFrames)} layout="none">
-            <Video src={edit.source.video} zooms={edit.zooms} anchorY={anchorY} split={split} />
+            <Video src={edit.source.video} zooms={edit.zooms} anchorY={anchorY} split={split} fit={edit.source.fit} />
           </Sequence>
           {srcFrames < durationInFrames ? (
             <Sequence from={srcFrames} layout="none">
               <Freeze frame={srcFrames - 1}>
-                <Video src={edit.source.video} zooms={edit.zooms} anchorY={anchorY} split={split} />
+                <Video src={edit.source.video} zooms={edit.zooms} anchorY={anchorY} split={split} fit={edit.source.fit} />
               </Freeze>
             </Sequence>
           ) : null}

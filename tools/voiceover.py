@@ -107,7 +107,7 @@ def main():
     ap.add_argument('--ref', default=None, help='reference wav (default: profile default_reference)')
     ap.add_argument('--lang', default=None, help='ZONOS3 language code (default: profile language, hi)')
     ap.add_argument('--seed', type=int, default=7)
-    ap.add_argument('--cfg', type=float, default=1.5, help='speaker CFG (1 = off; >1 = closer to the reference voice)')
+    ap.add_argument('--cfg', type=float, default=None, help='speaker CFG (1 = off; >1 = closer to the reference voice; default: profile cfg or 1.5)')
     ap.add_argument('--best-of', type=int, default=1, help='takes per line; keeps the best (2-3 recommended for publishing)')
     ap.add_argument('--temperature', type=float, default=None)
     ap.add_argument('--gap', type=float, default=0.22, help='silence between lines (s)')
@@ -119,6 +119,7 @@ def main():
     prof = json.loads((prof_dir / 'profile.json').read_text())
     ref = Path(a.ref) if a.ref else prof_dir / prof['default_reference']
     lang = a.lang or prof.get('language', 'hi')
+    a.cfg = a.cfg or prof.get('cfg', 1.5)
     lines = parse_script(Path(a.script).read_text()) if a.script else [(a.text, None)]
     if not lines or not lines[0][0]:
         sys.exit('nothing to say')
@@ -133,9 +134,14 @@ def main():
     tmpdir = Path(a.out).parent
     for i, (text, pause) in enumerate(lines):
         best = None
-        for k in range(a.best_of):
+        for k in range(a.best_of * 3):
+            if best is not None and k >= a.best_of:
+                break
             audio, sr = tts(text, vid, lang, a.seed + i + 1000 * k, a.cfg, a.temperature)
             clip = to48k_trimmed(audio, sr)
+            if len(clip) < 0.3 * SR:  # ZONOS3 sometimes returns an empty take: try another seed
+                print(f'    take {k + 1}: empty, retrying', flush=True)
+                continue
             if a.best_of == 1:
                 best = (0, clip)
                 break
