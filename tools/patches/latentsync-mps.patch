@@ -1,0 +1,41 @@
+diff --git a/latentsync/models/attention.py b/latentsync/models/attention.py
+index 8cee890..214deba 100644
+--- a/latentsync/models/attention.py
++++ b/latentsync/models/attention.py
+@@ -268,7 +268,13 @@ class Attention(nn.Module):
+                 attention_mask = attention_mask.repeat_interleave(self.heads, dim=0)
+ 
+         # Use PyTorch native implementation of FlashAttention-2
+-        hidden_states = F.scaled_dot_product_attention(query, key, value, attn_mask=attention_mask)
++        if query.device.type == "mps" and attention_mask is None and query.shape[-2] > 1024:
++            # MPS has no flash attention: chunk the queries so the score matrix fits in memory
++            hidden_states = torch.cat(
++                [F.scaled_dot_product_attention(q, key, value) for q in query.split(1024, dim=-2)], dim=-2
++            )
++        else:
++            hidden_states = F.scaled_dot_product_attention(query, key, value, attn_mask=attention_mask)
+ 
+         hidden_states = self.concat_heads(hidden_states)
+ 
+diff --git a/latentsync/pipelines/lipsync_pipeline.py b/latentsync/pipelines/lipsync_pipeline.py
+index 1623b35..8002ad7 100644
+--- a/latentsync/pipelines/lipsync_pipeline.py
++++ b/latentsync/pipelines/lipsync_pipeline.py
+@@ -254,8 +254,15 @@ class LipsyncPipeline(DiffusionPipeline):
+         boxes = []
+         affine_matrices = []
+         print(f"Affine transforming {len(video_frames)} faces...")
+-        for frame in tqdm.tqdm(video_frames):
+-            face, box, affine_matrix = self.image_processor.affine_transform(frame)
++        for i, frame in enumerate(tqdm.tqdm(video_frames)):
++            try:
++                face, box, affine_matrix = self.image_processor.affine_transform(frame)
++            except RuntimeError:
++                if not faces:
++                    raise
++                # face hidden (hand etc.): freeze the previous frame instead of failing
++                video_frames[i] = video_frames[i - 1]
++                face, box, affine_matrix = faces[-1], boxes[-1], affine_matrices[-1]
+             faces.append(face)
+             boxes.append(box)
+             affine_matrices.append(affine_matrix)

@@ -54,6 +54,26 @@ tools/voice_server.sh &                               # local ZONOS3 MLX server 
 .venv/bin/python tools/voiceover.py --script work/$P/script.txt -o work/$P/voice.wav --best-of 2
 # plan.json: "preset": "aipm-faceless", "voice": "work/$P/voice.wav", no "source"; then storyboard -> yes -> render
 ```
+voiceover.py re-voices every take with the trained voice model in `assets/voice/<name>/profile.json` ("rvc").
+
+## Reel with the creator's face, no filming ("like the Jensen one")
+
+```bash
+# voice: their own recording is best (sounds human); else the cloned voice above
+.venv/bin/python tools/voice_import.py <audio> --name $P --prompt "<Devanagari hint>" [--train]
+.venv/bin/python tools/face_drive.py work/$P --only Dejlz-mRK9v --zoom 1.9 --eye 0.5 --exclude Dejlz-mRK9v@7.0 Dejlz-mRK9v@10.0
+nohup caffeinate -dims tools/face_lipsync.sh work/$P 1.5 > work/$P/lipsync.log 2>&1 &   # ~6 min per 10 s, background
+# plan.json: "preset": "paper-face-split", "voice": "work/$P/voice.wav",
+#   "source": {"video": "work/$P/face_lipsync.mp4"}, "sourceDuration": <voice s>; storyboard -> yes -> render
+```
+- [ ] View `work/$P/drive/sheet.jpg` once: forehead in frame, no burned-in captions/handle, no hand over the mouth;
+      fix with `--zoom/--eye/--exclude <reel>@<start>` (segments: `assets/creator/<name>/face_library.json`)
+- [ ] Never run two GPU jobs at once (lip-sync, voice training, voice server): they stall in swap. Use LatentSync 1.5.
+- [ ] Tell the user how to watch progress: `cat work/$P/lipsync.log` (sentences done)
+- More real voice → better clone: `voice_import.py ... --train`, then
+  `rm vendor/applio/logs/<name>/filelist.txt && nohup caffeinate -dims tools/voice_train.sh <name> 300 &`
+- New Mac: `tools/setup.sh`, then `tools/clone_bundle.sh import <tar>`; old Mac: `tools/clone_bundle.sh export`
+  (AirDrop/USB only, never a cloud drive)
 
 ## Iterating
 

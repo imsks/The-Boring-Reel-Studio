@@ -3,3 +3,4 @@ date,video,project,agents,models,calls,input_tokens,cached_tokens,cache_write_to
 2026-11-19,real-world-projects,edits_1,copilot,claude-opus-5.5,134,34962658,34597410,,247528,,35210186,,,,,outlier: backfilled; the same session was also building the pipeline (tools + renderer)
 2026-11-25,jensen-returns-nvidia,jensen_returns,,,0,0,0,0,0,0,0,,50.4,,,no local session logs found (agent without token logs?)
 2026-11-27,jensen-returns-nvidia-face,jensen_v2,,,0,0,0,0,0,0,0,,50.2,,,no local session logs found (agent without token logs?)
+2026-11-27,jensen-returns-nvidia-face-zonos,jensen_v2,,,0,0,0,0,0,0,0,,50.2,,,no local session logs found (agent without token logs?)

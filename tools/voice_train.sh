@@ -17,6 +17,15 @@ $PY core.py extract --model-name "$NAME" --f0-method rmvpe --sample-rate 40000 -
 fi
 $PY core.py train --model-name "$NAME" --sample-rate 40000 --total-epoch "$EPOCHS" --batch-size 8 \
   --save-every-epoch 50 --save-every-weights --gpu 0 --vocoder HiFi-GAN --index-algorithm Auto
-mkdir -p "$OUT"
-cp logs/"$NAME"/"$NAME"_*e_*s.pth logs/"$NAME"/*.index "$OUT"/
+$PY core.py index --model-name "$NAME" --index-algorithm Auto
+MODEL="$($PY "$ROOT/tools/rvc_export.py" "$NAME" | tail -1)"
+cp logs/"$NAME"/*.index "$OUT/$NAME.index"
+# tools/voiceover.py applies this model to every generated line
+"$ROOT/.venv/bin/python" - "$ROOT/assets/voice/$NAME/profile.json" "$(basename "$MODEL")" "$NAME.index" <<'EOF'
+import json, sys
+p, model, index = sys.argv[1:]
+prof = json.load(open(p))
+prof['rvc'] = {'model': f'rvc/{model}', 'index': f'rvc/{index}', 'index_rate': 0.75, 'protect': 0.33}
+json.dump(prof, open(p, 'w'), ensure_ascii=False, indent=1)
+EOF
 ls -la "$OUT"

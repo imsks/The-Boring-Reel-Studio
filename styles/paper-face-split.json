@@ -1,0 +1,23 @@
+{
+  "label": "Paper explainer with my cloned face (split screen)",
+  "reference": "samples/paper-diagram-explainer.mp4",
+  "example": "examples/jensen-returns-nvidia-face.mp4 (work/jensen_v2/plan.json)",
+  "look": "News/tech explainer made without filming: an off-white linen-paper panel on the top 45% with one idea at a time (big Instrument Serif titles with one *accent* word, small tags naming people/dates, a stat, a checklist or a real news clipping with a yellow highlighter), the creator's lip-synced cloned face (tools/face_drive.py + tools/face_lipsync.sh) filling the bottom 55% for the whole reel, karaoke captions in dark pills on the seam. Voice: the creator's own recording (tools/voice_import.py, best) or the cloned voice (tools/voiceover.py, uses the trained RVC model). No zooms, no progress bar, short serif CTA at the end.",
+  "captions": "Romanized Hinglish, 3-6 words per chunk (karaoke line, reads like a sentence), at most one *keyword* per chunk; boxed dark pills on the seam (y 0.455), sentence case.",
+  "overlays": [
+    "Panel zone y 0.10-0.40 (top 150 px is IG UI): per sentence one `title` (font \"Instrument Serif\", plate false, shadow false, color \"#141414\", size 100-140, max 2 short lines) and at most one `tag` above it at y ~0.12 (dark = date/place, teal = role/key fact, plain = quote attribution).",
+    "Numbers: `stat` (scale 0.85, y ~0.23; color danger for drops). Sequences of events or open questions: `checklist` (scale 1.1-1.2, first item on the sentence's first word so the card is never empty). Real headlines: `news` (scale ~1.0, y 0.25, masthead = the outlet, exact headline + date, highlight the key phrase in yellow \"rgba(255,221,64,0.9)\").",
+    "Quotes: serif `title` in quotes with the speaker + outlet + date as a plain `tag`; keep them under ~8 words per line or split over two titles, long ones shrink.",
+    "Hook (0-5 s): the subject's logo (`logos`, tile 150) then a 2-line serif promise. End: \"Follow for *tech* stories\" serif title.",
+    "Facts in titles, stats and clippings must be web-verified (outlet, exact headline, date); flag unverifiable ones in the storyboard note."
+  ],
+  "plan": {
+    "theme": "explainer",
+    "source": {"split": 0.45, "fit": "panel", "panel": "#F3F1EC"},
+    "tail": 0.6,
+    "progressBar": false,
+    "zooms": [],
+    "music": {"name": "curiosity", "gain_db": -15},
+    "captions": {"style": "boxed", "active": "karaoke", "y": 0.455, "size": 44, "upper": false, "bg": "rgba(14,14,14,0.88)"}
+  }
+}

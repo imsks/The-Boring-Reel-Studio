@@ -10,3 +10,4 @@ Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its t
 | [aipm-cloned-voice-demo.mp4](aipm-cloned-voice-demo.mp4) · [sheet](aipm-cloned-voice-demo.jpg) | aipm-faceless | 18 s | 2.8M | [work/aipm_demo](../work/aipm_demo/plan.json) |
 | [jensen-returns-nvidia.mp4](jensen-returns-nvidia.mp4) · [sheet](jensen-returns-nvidia.jpg) | aipm-faceless | 50 s | - | [work/jensen_returns](../work/jensen_returns/plan.json) |
 | [jensen-returns-nvidia-face.mp4](jensen-returns-nvidia-face.mp4) · [sheet](jensen-returns-nvidia-face.jpg) | split-screen-explainer | 50 s | - | [work/jensen_v2](../work/jensen_v2/plan.json) |
+| [jensen-returns-nvidia-face-zonos.mp4](jensen-returns-nvidia-face-zonos.mp4) · [sheet](jensen-returns-nvidia-face-zonos.jpg) | split-screen-explainer | 50 s | - | [work/jensen_v2](../work/jensen_v2/plan.json) |

@@ -98,6 +98,22 @@ def parse_script(text):
     return lines
 
 
+def convert_rvc(wav, prof_dir, rvc):
+    """In place: the creator's trained RVC model (tools/voice_train.sh) re-voices the ZONOS3 take; timing is kept."""
+    applio = ROOT / 'vendor' / 'applio'
+    if not (applio / '.venv' / 'bin' / 'python').exists():
+        sys.exit('trained voice model needs Applio: run tools/setup_clone.sh (or pass --no-rvc)')
+    conv = wav.with_suffix('.rvc.wav')
+    subprocess.run([str(applio / '.venv' / 'bin' / 'python'), 'core.py', 'infer', '--input-path', str(wav.resolve()),
+                    '--output-path', str(conv.resolve()), '--pth-path', str(prof_dir / rvc['model']),
+                    '--index-path', str(prof_dir / rvc['index']), '--pitch', '0',
+                    '--index-rate', str(rvc.get('index_rate', 0.75)), '--protect', str(rvc.get('protect', 0.33)),
+                    '--f0-method', 'rmvpe', '--embedder-model', 'contentvec'],
+                   cwd=applio, check=True, capture_output=True)
+    conv.replace(wav)
+    print(f"re-voiced with {rvc['model']}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('text', nargs='?')
@@ -113,6 +129,7 @@ def main():
     ap.add_argument('--gap', type=float, default=0.22, help='silence between lines (s)')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--no-align', action='store_true', help='skip writing words.json/words.txt')
+    ap.add_argument('--no-rvc', action='store_true', help="skip the profile's trained voice model (raw ZONOS3 voice)")
     a = ap.parse_args()
 
     prof_dir = ROOT / 'assets' / 'voice' / a.voice
@@ -164,6 +181,8 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix('.raw.wav')
     sf.write(str(tmp), np.concatenate(parts[:-1]), SR)
+    if prof.get('rvc') and not a.no_rvc:
+        convert_rvc(tmp, prof_dir, prof['rvc'])
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(tmp), '-af',
                     'loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', str(out)], check=True)
     tmp.unlink()

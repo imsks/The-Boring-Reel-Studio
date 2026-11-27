@@ -30,6 +30,7 @@ Looks (`"preset"` in plan.json; each reference video has a same-name `.jpg` cont
 | `photo-row-serif-title` | [samples/photo-row-serif-title.mp4](../samples/photo-row-serif-title.mp4) · [sheet](../samples/photo-row-serif-title.jpg) | row of 3 photos + serif quote title on top, tiny pill captions |
 | `plain-centered-captions` | [samples/plain-centered-captions.mp4](../samples/plain-centered-captions.mp4) · [sheet](../samples/plain-centered-captions.jpg) | only small plain captions, nothing else |
 | `split-screen-explainer` | [samples/split-screen-explainer.mp4](../samples/split-screen-explainer.mp4) · [sheet](../samples/split-screen-explainer.jpg) · [2nd reference](../samples/split-screen-explainer-binary.jpg) | tech explainer: paper panel with Anton titles + mono tags on top, face below, full-screen paper/dark diagram scenes, no captions |
+| `paper-face-split` | [samples/paper-diagram-explainer.mp4](../samples/paper-diagram-explainer.mp4) · [sheet](../samples/paper-diagram-explainer.jpg) · [example](../examples/jensen-returns-nvidia-face.jpg) | no filming: linen-paper panel (serif titles, tags, stats, checklists, highlighted clippings) on top, the creator's lip-synced cloned face below, karaoke pills on the seam (§5) |
 
 More samples: [samples/README.md](../samples/README.md). Finished reels: [examples/README.md](../examples/README.md).
 
@@ -48,10 +49,14 @@ examples/             reels made with this pipeline: compact copies + sheets + R
 logs/token_usage.csv  tokens + $ per edited video (tools/tokens.py); logs/runs/<video>.json: per step and model
 evals/                model evals (§13): config.json, judge_prompt.md, cases/<id>/, runs/<run>/, README.md, report.html
 assets/               fonts, sfx, music, emoji, logos, textures, whisper models, voice profile (see LICENSES.md, manifest.json)
-assets/voice/theboringfounder/   cloned-voice references (private; never upload anywhere)
+assets/voice/theboringfounder/   cloned-voice references + trained RVC model in rvc/ (private; never upload anywhere)
+assets/creator/theboringfounder/ clone training data: raw/ reels, vocals/ (Demucs), rvc_dataset/, face_library.json (private)
 tools/                python + shell pipeline (below)
+tools/patches/        local fixes applied to vendor/ engines by tools/setup_clone.sh
 renderer/             Remotion (React) renderer: src/overlays/* components, src/Captions.tsx, src/Reel.tsx
 vendor/zonos3/        local voice-clone TTS engine (ZONOS3-Mini, Apache-2.0) - created by tools/setup_voice.sh
+vendor/latentsync/    lip-sync engine (LatentSync 1.5, MPS fork) - created by tools/setup_clone.sh
+vendor/applio/        voice-model training + conversion (Applio RVC, MIT) - created by tools/setup_clone.sh
 work/<project>/       per-video working folder (proxy, transcript, plan, edit.json, storyboard, mixes) - scratch
 output/               full-quality renders: <name>.mp4 (+ <name>_nomusic.mp4) - not in git
 ```
@@ -62,17 +67,21 @@ output/               full-quality renders: <name>.mp4 (+ <name>_nomusic.mp4) - 
 brew install git-lfs && git lfs install        # once per machine, before cloning: videos are stored in Git LFS
 git clone https://github.com/imsks/video-editing.git ~/Documents/Codebase/Personal/video-editing
 cd ~/Documents/Codebase/Personal/video-editing
-tools/setup.sh                 # --no-voice skips the ~10 GB voice-clone engine, --no-agents skips skills/plugins
+tools/setup.sh                 # --no-voice skips the ~10 GB voice-clone engine, --no-clone the ~8 GB face/voice-training engines, --no-agents skips skills/plugins
+tools/clone_bundle.sh import ~/Downloads/theboringfounder-clone-*.tar   # private voice model + face library (AirDropped from the old Mac)
 python3 tools/preview.py demo --every 3 -o work/demo.jpg     # smoke test: component gallery stills
 ```
 
 The first clone downloads ~0.8 GB of reference and example videos (it grows with every saved sample). `tools/setup.sh` installs everything: Homebrew
 `ffmpeg`, `uv`, `node`, `git-lfs`; the Python tools venv (`.venv`: mlx-whisper, yt-dlp, ...); renderer deps
 (`renderer/node_modules` + headless Chrome); all assets (`tools/fetch_assets.py`); the voice engine
-(`tools/setup_voice.sh`, ~10 GB); and the agent setup (`tools/setup_agents.sh`: skill links + Ponytail for Claude
+(`tools/setup_voice.sh`, ~10 GB); the face lip-sync + voice-training engines (`tools/setup_clone.sh`, ~8 GB:
+LatentSync 1.5 pinned + `tools/patches/latentsync-mps.patch`, Applio pinned + base models); and the agent setup (`tools/setup_agents.sh`: skill links + Ponytail for Claude
 Code, Copilot CLI/VS Code, Cursor and Codex - whichever are installed). This ffmpeg build has **no drawtext/subtitles
-filters** - all text is rendered by Remotion. The private voice profile is not in git: rebuild it (§6) or AirDrop
-`assets/voice/` from the old Mac. What is and isn't in git: [§10](#10-whats-in-git).
+filters** - all text is rendered by Remotion. The private voice profile, trained voice model and face library are not
+in git: `tools/clone_bundle.sh export` on the old Mac, AirDrop the tar, `tools/clone_bundle.sh import <tar>` here (or
+rebuild them, §6). Homebrew installs run with `HOMEBREW_NO_INSTALL_UPGRADE=1` so an outdated Command Line Tools
+install doesn't block them. What is and isn't in git: [§10](#10-whats-in-git).
 
 ## 4. Talking-head workflow
 
@@ -132,6 +141,34 @@ python3 tools/render.py work/$P --name <final-name> --approved
 - Worked example: `work/aipm_demo/` → `examples/aipm-cloned-voice-demo.mp4`.
 - Stop the server when done (Ctrl-C / kill its PID) — it holds several GB of unified memory.
 
+### With the creator's face (no filming): `paper-face-split`
+
+The creator's lip-synced face fills the bottom of a split screen for the whole reel. Worked example: `work/jensen_v2/`
+→ `examples/jensen-returns-nvidia-face.mp4`.
+
+```bash
+# voice, best first: (a) the creator's own recording  (b) the cloned voice (ZONOS3 + trained RVC model)
+.venv/bin/python tools/voice_import.py ~/Downloads/vo.m4a --name $P --prompt "<Devanagari hint>" [--train]
+.venv/bin/python tools/voiceover.py --script work/$P/script.txt -o work/$P/voice.wav --best-of 3   # server running
+# face: one clean, consistently framed clip per sentence from the face library, then lip-sync each (resumable)
+.venv/bin/python tools/face_drive.py work/$P --only Dejlz-mRK9v --zoom 1.9 --eye 0.5 --exclude Dejlz-mRK9v@7.0 Dejlz-mRK9v@10.0
+open work/$P/drive/sheet.jpg            # check: forehead in frame, no burned-in captions/handle, no hands over the mouth
+nohup caffeinate -dims tools/face_lipsync.sh work/$P 1.5 > work/$P/lipsync.log 2>&1 &   # ~6 min per 10 s on M-series
+# plan.json: "preset": "paper-face-split", "voice": "work/$P/voice.wav",
+#   "source": {"video": "work/$P/face_lipsync.mp4"}, "sourceDuration": <voice length>; then storyboard -> yes -> render
+```
+
+- `face_drive.py` cuts sentence windows from `voice.segments.json` (voiceover.py and voice_import.py both write it),
+  gives louder lines livelier footage, never repeats a stretch while fresh footage is left, and crops every clip to
+  the same framing. `--only <reel>` keeps one outfit/room; `--eye` (eye line height) frames burned-in captions out.
+- `face_lipsync.sh` trims every lip-synced sentence to its exact frame count before joining (LatentSync pads a few
+  frames; without the trim the lips drift ~0.1 s per sentence).
+- **One GPU job at a time.** Lip-sync and voice training together need more than 48 GB and both stall in swap.
+  LatentSync 1.6 (512 px mouth) needs more memory than a 48 GB Mac even with the attention patch - use 1.5.
+- Keep long-job logs in the repo (`work/<p>/lipsync.log`, `vendor/applio/logs/`): a restart clears `/tmp`.
+- After approval, a different voice with the same timing (e.g. the raw ZONOS3 take) only needs
+  `render.py work/$P --name <other-name> --audio-only --approved` - the lip-sync matches both.
+
 ## 6. Voice profile
 
 - Built by `tools/voice_capture.py --name theboringfounder --src MEDIA[:words.json] ...` from the creator's own
@@ -143,6 +180,21 @@ python3 tools/render.py work/$P --name <final-name> --approved
 - Improve it by recording 2–3 minutes of clean, energetic Hinglish (same mic, quiet room) and re-running
   `voice_capture.py` with it as an extra `--src`.
 - Engine: Zyphra ZONOS3-Mini (Apache-2.0, 43 languages incl. Hindi), local MLX server. The voice never leaves the Mac.
+- Current profile (2026-11-27): built from the Demucs vocals of 5 reels (`assets/creator/<name>/vocals/`, music
+  removed - never feed a mixed track), tuned by `tools/voice_tune.py` (ref_long.wav, CFG 1.3; CFG 1.6 returns empty
+  takes with this reference). Raw ZONOS3 ≈ 0.745 vs the real voice.
+- **Trained voice model (RVC).** `tools/voice_train.sh <name> 300` trains Applio on `rvc_dataset/` (~4.7 min of real
+  speech; ~23 s/epoch on MPS; resumable from the last 50-epoch checkpoint) and writes `rvc/<name>_<E>e_<S>s.pth` +
+  `rvc/<name>.index` + a `"rvc"` entry in `profile.json`. `tools/voiceover.py` then re-voices every take with it
+  (`--no-rvc` to skip): 0.882 vs the real voice at epoch 150, 0.902 at epoch 300 (real-vs-real ≈ 0.88). Mid-training export:
+  `cd vendor/applio && .venv/bin/python ../../tools/rvc_export.py <name> G_<step>.pth`.
+- It still sounds generated (prosody comes from ZONOS3). Most natural: the creator's own recording via
+  `tools/voice_import.py`; `--train` also adds the take to `rvc_dataset/` - 10-15 min of clean speech makes the
+  trained model clearly better (then `rm vendor/applio/logs/<name>/filelist.txt && tools/voice_train.sh <name> 300`).
+- Face library: `cd vendor/latentsync && .venv/bin/python ../../tools/face_library.py --name <name>` indexes clean
+  stretches (one confident face, no zoom cut or reframe, ≤4-frame detection gaps bridged) of `raw/*.mp4` into
+  `face_library.json`. Add a reel to `raw/` (and its Demucs vocals to `vocals/htdemucs/<id>/`) and re-run.
+- Moving all of it to another Mac: `tools/clone_bundle.sh export` → AirDrop → `tools/clone_bundle.sh import <tar>`.
 
 ## 7. Tools reference
 
@@ -162,7 +214,13 @@ python3 tools/render.py work/$P --name <final-name> --approved
 | `tools/samples.py` | `add <url>`: Instagram/YouTube/TikTok/X reel → `samples/<name>.mp4` + sheet + catalog row (yt-dlp); `rename` |
 | `tools/contact_sheet.py` | timestamped frame grid of any video (references, sources, outputs) |
 | `tools/voice_capture.py` | creator footage → voice profile in `assets/voice/<name>/` |
-| `tools/voiceover.py` | text/script → cloned-voice wav + segments + aligned words (`--best-of`, `--check`) |
+| `tools/voiceover.py` | text/script → cloned-voice wav + segments + aligned words (`--best-of`, `--check`); re-voiced with the profile's trained RVC model (`--no-rvc`) |
+| `tools/voice_tune.py` | picks the profile reference + speaker CFG that clone closest to real recordings → `profile.json` |
+| `tools/voice_train.sh`, `tools/rvc_export.py` | train the creator's RVC voice model with Applio (resumable) / export a model from any checkpoint |
+| `tools/voice_import.py` | the creator's own recorded voiceover → `voice.wav` + words + sentence `voice.segments.json` (`--train` adds it to the training set) |
+| `tools/face_library.py` | creator reels → `face_library.json` of clean talking-face stretches |
+| `tools/face_drive.py`, `tools/face_lipsync.sh` | one framed face clip per sentence → LatentSync lip-sync per sentence → frame-exact `face_lipsync.mp4` |
+| `tools/setup_clone.sh`, `tools/clone_bundle.sh` | install LatentSync + Applio (pinned, patched) / export + import the private clone data |
 | `tools/align_vo.py` | script-first word timings for a generated voiceover |
 | `tools/fetch_assets.py` | (re)download fonts, SFX, music, emoji, logos, textures; writes `assets/manifest.json` |
 | `tools/setup.sh`, `tools/setup_voice.sh`, `tools/voice_server.sh` | environment + voice engine |
@@ -193,6 +251,8 @@ defaults, and list it in the readme's Styles table and in samples/README.md.
 
 See `assets/LICENSES.md`. Fonts OFL/Apache, SFX + music Mixkit free licenses, Fluent emoji MIT, textures CC0,
 Remotion free for individuals/small teams (remotion.dev/license), ZONOS3-Mini Apache-2.0, whisper MIT, yt-dlp Unlicense.
+Clone engines: Applio MIT (code + base models), Demucs MIT, LatentSync Apache-2.0 code / CreativeML OpenRAIL++ weights -
+but its face detector uses **InsightFace models (non-commercial research licence)**: check before monetised posts.
 
 ## 10. What's in git
 
@@ -212,7 +272,9 @@ Everything below is either re-created by one command or private:
 | `assets/models/hf/` | mlx-whisper large-v3-turbo (~1.6 GB) | downloads automatically on the first `tools/transcribe.py` run |
 | `assets/models/whisper/` | optional whisper.cpp models for quick `whisper-cli` checks | `curl -L -o assets/models/whisper/ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin` |
 | `vendor/zonos3/` | voice-clone engine + ~9 GB GGUF weights | `tools/setup_voice.sh` |
-| `assets/voice/<name>/` | the creator's **private** voice profile | never uploaded. Rebuild it (§6) or AirDrop it between your Macs |
+| `vendor/latentsync/`, `vendor/applio/` | lip-sync engine (+ local patch) and voice-model trainer, ~8 GB with weights | `tools/setup_clone.sh` |
+| `assets/voice/<name>/` | the creator's **private** voice profile + trained RVC model (`rvc/`) | never uploaded. `tools/clone_bundle.sh export` / `import` (AirDrop), or rebuild it (§6) |
+| `assets/creator/<name>/` | the creator's **private** clone training data: reels, Demucs vocals, RVC dataset, face library | in the same bundle; or re-download the reels (`yt-dlp`) and re-run Demucs + `tools/face_library.py` (§6) |
 | `output/` | full-quality masters (~190 MB per 100 s) | `python3 tools/render.py work/<project> --name <name> --approved`; the compact copy is in `examples/` |
 | `work/<project>/` media (`video.mp4`, `voice.wav`, `audio16k.wav`, mixes, `render_video.mp4`, `edit.json`, `storyboard.jpg`) | per-project intermediates | talking head: `python3 tools/prepare.py <raw.mp4> --name <project>`; faceless: `tools/voiceover.py --script work/<project>/script.txt -o work/<project>/voice.wav`. `edit.json` comes from `tools/build_edit.py` |
 | raw footage | the creator's unedited takes (e.g. `Edits_1_20261119_102449.mp4` for `edits_1`) | stays on the Mac it was shot/downloaded to; only needed to re-render an old project |

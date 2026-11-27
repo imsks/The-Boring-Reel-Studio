@@ -20,6 +20,9 @@ Works on a Mac with Apple Silicon (M1 or newer), with GitHub Copilot (VS Code or
 | Edit it like a reel I like | `Edit ~/Downloads/my-video.mp4 like samples/photo-row-serif-title.mp4` |
 | Save a reel I like (Instagram, YouTube, TikTok) | `Save https://www.instagram.com/reel/... to samples` |
 | Make a reel without filming, in my voice | `Make an AI PM reel in my voice from this script: ...` |
+| Make a reel with my face and voice, without filming | `Make a reel like the Jensen one about <topic>` |
+| Use my own recorded voiceover (sounds most natural) | `Use my voiceover ~/Downloads/vo.m4a for a reel about <topic>` |
+| Teach the cloned voice more of my real voice | `Add ~/Downloads/vo.m4a to my voice training and retrain` |
 | Approve the preview | `yes` |
 | Change the preview | `Change: captions smaller, drop the sticker at 40 s` |
 | Change only the music | `Same edit, music quieter` |
@@ -29,6 +32,7 @@ Works on a Mac with Apple Silicon (M1 or newer), with GitHub Copilot (VS Code or
 | Try one more model | `Run the eval with gpt-6.2-sol` (or `make eval MODEL=gpt-6.2-sol`) |
 | See which model edits best for the money | `Show the eval report` |
 | Set up a new Mac | `Set up this repo on this Mac` |
+| Move my cloned voice + face to another Mac | `Export my clone bundle` (then AirDrop it and say `Import my clone bundle`) |
 
 Tip: start a **new chat for every video** - it is faster and uses far less AI.
 
@@ -38,6 +42,7 @@ Tip: start a **new chat for every video** - it is faster and uses far less AI.
 |---|---|
 | **My usual style** (default) | big bold captions, cards and logos above my head, zooms, a "SAVE THIS" ending · [preview](edited/tech-talking-head.jpg) |
 | **Faceless, in my voice** | no camera needed: animated slides with my cloned voice · [preview](edited/aipm-faceless.jpg) |
+| **My face, no filming** | paper explainer on top, my lip-synced face below, karaoke captions; my recorded or cloned voice · [preview](examples/jensen-returns-nvidia-face.jpg) |
 | **Quote card** | small captions over a picture with one key line · [preview](samples/quote-card-small-captions.jpg) |
 | **Photo row + quote** | three photos and a quote at the top, tiny captions · [preview](samples/photo-row-serif-title.jpg) |
 | **Plain captions** | just small, clean captions · [preview](samples/plain-centered-captions.jpg) |
@@ -65,8 +70,12 @@ git clone https://github.com/imsks/video-editing.git ~/Documents/Codebase/Person
 cd ~/Documents/Codebase/Personal/video-editing && tools/setup.sh
 ```
 
-The first setup downloads about 15 GB (mostly the voice-cloning engine) and takes a while. Or just ask your AI
+The first setup downloads about 23 GB (mostly the voice-cloning and lip-sync engines) and takes a while. Or just ask your AI
 assistant: *"Set up this repo on this Mac"*.
+
+Your cloned voice and face are private, so they are not on GitHub. On your old Mac say *"Export my clone bundle"*,
+AirDrop the file it makes in Documents, and on the new Mac say *"Import my clone bundle"*. Never put that file in
+OneDrive, Google Drive or any other cloud.
 
 ## Where your files are
 

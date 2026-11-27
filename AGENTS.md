@@ -49,6 +49,7 @@ not thin out plans: overlay density follows docs/STYLE.md.
 
 ## Never
 
-- Upload the voice profile (`assets/voice/`) anywhere, or footage anywhere except this private GitHub repo.
+- Upload the voice profile (`assets/voice/`) or clone data (`assets/creator/`, clone bundles) anywhere, or footage
+  anywhere except this private GitHub repo. Moving them between Macs: `tools/clone_bundle.sh` + AirDrop/USB only.
 - Recreate the Instagram watermark / IG-logo outro seen in samples; put text over the face or in IG safe zones.
 - Commit `output/` masters, raw footage, `assets/*` (licences), models, `.venv`, `vendor/`.
