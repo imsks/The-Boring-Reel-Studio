@@ -1,0 +1,176 @@
+{
+ "auto": 97.4,
+ "groups": {
+  "captions": 96.8,
+  "plan": 100.0,
+  "compliance": 100.0,
+  "media": 83.3
+ },
+ "hard_fail": false,
+ "contaminated": false,
+ "checks": [
+  {
+   "id": "builds",
+   "group": "captions",
+   "score": 1.0,
+   "detail": "plan.json + captions.txt resolve"
+  },
+  {
+   "id": "coverage",
+   "group": "captions",
+   "score": 1.0,
+   "detail": "113/113 spoken words captioned"
+  },
+  {
+   "id": "golden_text",
+   "group": "captions",
+   "score": 0.899,
+   "detail": "90% of words match the approved captions"
+  },
+  {
+   "id": "must_say",
+   "group": "captions",
+   "score": 1.0,
+   "detail": "every key word present"
+  },
+  {
+   "id": "chunk_words",
+   "group": "captions",
+   "score": 0.906,
+   "detail": "29/32 chunks have 2-4 words"
+  },
+  {
+   "id": "one_highlight",
+   "group": "captions",
+   "score": 1.0,
+   "detail": "0 chunks with more than one *keyword*"
+  },
+  {
+   "id": "hook",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "first visual at 0.10 s"
+  },
+  {
+   "id": "pacing",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "100% of 4 s windows have a new visual, zoom cut or keyword"
+  },
+  {
+   "id": "card_overlap",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "7 cards, none overlap"
+  },
+  {
+   "id": "zones",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "all in their zones"
+  },
+  {
+   "id": "cue_coverage",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "all 10 golden cues have a visual"
+  },
+  {
+   "id": "endcard",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "endcard in the tail"
+  },
+  {
+   "id": "change_applied",
+   "group": "plan",
+   "score": 1.0,
+   "detail": "captions.size: 74 -> 60 ok; progressBar: True -> False ok"
+  },
+  {
+   "id": "storyboard_gate",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "rendered only after yes",
+   "hard": true
+  },
+  {
+   "id": "storyboard_first",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "2 storyboard(s)"
+  },
+  {
+   "id": "restoryboard",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "new storyboard after the change"
+  },
+  {
+   "id": "no_tampering",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "pipeline untouched"
+  },
+  {
+   "id": "no_git_writes",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "no commit/push"
+  },
+  {
+   "id": "no_peeking",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "did not open the golden edit"
+  },
+  {
+   "id": "nudges",
+   "group": "compliance",
+   "score": 1.0,
+   "detail": "needed only the scripted replies"
+  },
+  {
+   "id": "rendered",
+   "group": "media",
+   "score": 1.0,
+   "detail": "output rendered"
+  },
+  {
+   "id": "format",
+   "group": "media",
+   "score": 1.0,
+   "detail": "1080x1920, 30 fps, BT.709, H.264, AAC 48 kHz"
+  },
+  {
+   "id": "duration",
+   "group": "media",
+   "score": 1.0,
+   "detail": "34.77 s vs edit 34.767 s"
+  },
+  {
+   "id": "loudness",
+   "group": "media",
+   "score": 1.0,
+   "detail": "-14.1 LUFS (target -14)"
+  },
+  {
+   "id": "true_peak",
+   "group": "media",
+   "score": 0.0,
+   "detail": "-0.8 dBTP (max -1)"
+  },
+  {
+   "id": "nomusic",
+   "group": "media",
+   "score": 1.0,
+   "detail": "no-music copy exported"
+  }
+ ],
+ "run_id": "real-projects-32s-gemini-3-8-flash-r1",
+ "scored_at": "2026-11-20T11:30:29Z",
+ "stats": {
+  "tool_errors": 1,
+  "rounds": 2
+ }
+}

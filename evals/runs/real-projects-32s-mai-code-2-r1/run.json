@@ -1,0 +1,22 @@
+{
+ "run_id": "real-projects-32s-mai-code-2-r1",
+ "case": "real-projects-32s",
+ "model": "mai-code-2",
+ "effort": null,
+ "agent": "copilot-cli",
+ "mode": "unattended",
+ "session_id": "246c7df0-2d9c-438f-b5a6-b98d7f057eb5",
+ "project": "eval_real_projects_32s_mai_code_2_r1",
+ "status": "started",
+ "started_at": "2026-11-20T11:30:30Z",
+ "git": {
+  "sha": "655c8f6",
+  "dirty": true,
+  "dirty_files": {}
+ },
+ "input": {
+  "path": "evals/inputs/real-projects-32s.mp4",
+  "sha256": "0f4bbcb6a7a2a9b3e60ea4ffa9b4eaa071f9111ae8317c2132026db37700cbd4"
+ },
+ "copilot_version": "1.0.114"
+}

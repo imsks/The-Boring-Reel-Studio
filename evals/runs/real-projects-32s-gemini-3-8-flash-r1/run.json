@@ -2,12 +2,12 @@
  "run_id": "real-projects-32s-gemini-3-8-flash-r1",
  "case": "real-projects-32s",
  "model": "gemini-3.8-flash",
- "effort": null,
+ "effort": "medium",
  "agent": "copilot-cli",
  "mode": "unattended",
  "session_id": "83ff274d-b948-4119-8d63-38e5eb61163f",
  "project": "eval_real_projects_32s_gemini_3_8_flash_r1",
- "status": "started",
+ "status": "complete",
  "started_at": "2026-11-20T11:23:14Z",
  "git": {
   "sha": "1d70695",
@@ -36,5 +36,155 @@
   "path": "evals/inputs/real-projects-32s.mp4",
   "sha256": "0f4bbcb6a7a2a9b3e60ea4ffa9b4eaa071f9111ae8317c2132026db37700cbd4"
  },
- "copilot_version": "1.0.114"
+ "copilot_version": "1.0.114",
+ "collected_at": "2026-11-20T11:30:29Z",
+ "client": "github/cli",
+ "models_used": [
+  "gemini-3.8-flash"
+ ],
+ "first_event": "2026-11-20T11:23:17.999Z",
+ "last_event": "2026-11-20T11:30:19.206Z",
+ "wall_s": 421,
+ "seconds": 34.767,
+ "totals": {
+  "input": 2041440,
+  "cached": 1845984,
+  "written": 0,
+  "output": 25982,
+  "reasoning": 20737,
+  "calls": 44,
+  "usd": 0.38247330000000007,
+  "unpriced": 0,
+  "peak": 70754,
+  "median": 47957,
+  "limit": 200000,
+  "src": "copilot"
+ },
+ "phases": {
+  "setup": {
+   "input": 45204,
+   "cached": 19906,
+   "written": 0,
+   "output": 1029,
+   "reasoning": 904,
+   "calls": 2,
+   "usd": 0.0243252,
+   "unpriced": 0,
+   "peak": 23505,
+   "median": 22602,
+   "limit": 200000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 24403,
+   "cached": 21655,
+   "written": 0,
+   "output": 303,
+   "reasoning": 136,
+   "calls": 1,
+   "usd": 0.004821375,
+   "unpriced": 0,
+   "peak": 24403,
+   "median": 24403,
+   "limit": 200000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 1288804,
+   "cached": 1209656,
+   "written": 0,
+   "output": 21499,
+   "reasoning": 18235,
+   "calls": 29,
+   "usd": 0.23070645,
+   "unpriced": 0,
+   "peak": 68905,
+   "median": 42874,
+   "limit": 200000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 248181,
+   "cached": 237443,
+   "written": 0,
+   "output": 1519,
+   "reasoning": 885,
+   "calls": 4,
+   "usd": 0.031557974999999995,
+   "unpriced": 0,
+   "peak": 70754,
+   "median": 62044,
+   "limit": 200000,
+   "src": "copilot"
+  },
+  "iterate": {
+   "input": 157284,
+   "cached": 121530,
+   "written": 0,
+   "output": 931,
+   "reasoning": 577,
+   "calls": 3,
+   "usd": 0.0394215,
+   "unpriced": 0,
+   "peak": 52920,
+   "median": 52585,
+   "limit": 200000,
+   "src": "copilot"
+  },
+  "render": {
+   "input": 54278,
+   "cached": 22216,
+   "written": 0,
+   "output": 83,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 0.02602395,
+   "unpriced": 0,
+   "peak": 54278,
+   "median": 54278,
+   "limit": 200000,
+   "src": "copilot"
+  },
+  "qa": {
+   "input": 223286,
+   "cached": 213578,
+   "written": 0,
+   "output": 618,
+   "reasoning": 0,
+   "calls": 4,
+   "usd": 0.02561685,
+   "unpriced": 0,
+   "peak": 57118,
+   "median": 55712,
+   "limit": 200000,
+   "src": "copilot"
+  }
+ },
+ "by_model": {
+  "gemini-3.8-flash": {
+   "input": 2041440,
+   "cached": 1845984,
+   "written": 0,
+   "output": 25982,
+   "reasoning": 20737,
+   "calls": 44,
+   "usd": 0.38247330000000007,
+   "unpriced": 0,
+   "peak": 70754,
+   "median": 47957,
+   "limit": 200000,
+   "src": "copilot"
+  }
+ },
+ "user_messages": 3,
+ "compactions": 0,
+ "round_times": {
+  "1": "2026-11-20T11:27:34.458396+00:00",
+  "2": "2026-11-20T11:28:31.829698+00:00"
+ },
+ "output": "real-projects-32s-gemini-3-8-flash-r1",
+ "warnings": [
+  "files changed outside the eval project: .gitignore, AGENTS.md, Makefile, docs/TECHNICAL.md, logs/token_usage.csv, readme.md, renderer/package-lock.json, skills/edit-reel/SKILL.md ..."
+ ],
+ "prices": "copilot 2026-11-20T11:06Z (sha 530a0f3e0ad3)"
 }

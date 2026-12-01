@@ -1,0 +1,33 @@
+# captions.txt for work/eval_real_projects_32s_gemini_3_8_flash_r1
+0-3 | 30 *lakh* engineers
+4-6 | is desh mein
+7-10 | har saal *nikalte* hain
+11-13 | *99%* logon ko
+14-18 | bataya jata hai ki
+19-21 | tum *DSA* aur
+22-25 | *system design* ke aage
+26-27 | mat *dekho*
+28-30 | but *resume* mein
+31-34 | tumhare *real world* projects
+35-36 | dikhne *chahiye*
+37-40 | aur tumhe *nahi pata*
+41-43 | kaise *banate* hain
+44-47 | kyunki tumko koi
+48-51 | batata hi *nahi* hai
+52-54 | is video mein
+55-58 | tumko *sikhata* hoon ki
+59-62 | tum *real world* project
+63-64 | kaise *banaoge*
+65-67 | in *5 steps*
+68-70 | *step 1*
+71-75 | ek *real world* project idea
+76-77 | choose *karo*
+78-81 | agar tumhara *khud* ka
+82-84 | *original* idea ho
+85-87 | bahut hi *achha*
+88-93 | phir uspar thodi *research* karo
+94-97 | ki is *product* ko
+98-100 | kaun *use* karega
+101-105 | kya wo *chote bacche* honge
+106-109 | kya wo *55 saal*
+110-112 | ke uncle *honge*
