@@ -13,9 +13,9 @@ Any `s`, `e`, `at`, `t` may be a number (seconds) or a **word reference** from `
 | key | example | notes |
 |---|---|---|
 | `preset` | `"photo-row-serif-title"` | fills every key the plan doesn't set from `styles/<name>.json` → `plan` (dicts like `captions` merge key by key) |
-| `theme` | `"tech"` | `tech`, `aipm`, `minimal`, `explainer` (teal accent) |
+| `theme` | `"tech"` | `tech`, `aipm`, `minimal`, `explainer` (teal accent), `paper` (white cards, ink text, crimson accent - for paper backdrops) |
 | `fps` | `30` | |
-| `source` | `{"video": "work/p/video.mp4", "anchorY": 0.52}` | talking head; `anchorY` = zoom origin (eye line). Omit for faceless. Split screen: `"split": 0.45` puts the camera below that line (eye line at 42% of it) and a `"panel"` (`paper` `dark` or CSS) above it |
+| `source` | `{"video": "work/p/video.mp4", "anchorY": 0.52}` | talking head; `anchorY` = zoom origin (eye line). Omit for faceless. Split screen: `"split": 0.45` puts the camera below that line (eye line at 42% of it) and a `"panel"` (`paper` `dark` or CSS) above it. Framed: `"frame": {"keys": [{"t": 0, "x": 0.5, "y": 0.53, "w": 880, "h": 1060, "rot": -1.5, "zoom": 1}, {"t": "@29", "y": 0.4, "w": 640, "h": 740}], "border": 14, "radius": 30, "tape": true, "eye": 0.42}` puts the camera in a photo-print card on a full-frame `panel` (default `linen`); each key eases in over `ease` (0.6 s) from its `t`, unset fields carry over; `zoom` crops tighter on the face, `eye` = eye-line height in the card |
 | `background` | `"grid"` | faceless only: `grid`, `dark` |
 | `voice` | `"work/p/voice.wav"` | voice track (from prepare.py or voiceover.py); faceless duration comes from it |
 | `tail` | `3.0` | seconds after the source/voice ends (end card) |
@@ -40,7 +40,7 @@ Text fields accept `*accent*` markup (lime). Long titles auto-shrink to fit.
 | type | key props (defaults) | default y / enter / sfx |
 |---|---|---|
 | `hook` | `kicker`, `lines[]`, `accent[]` (line idx), `size` 88, `plate` true, `sub` | .20 / fade / whoosh |
-| `title` | `text` (`\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `"Instrument Serif"`), `upper` (default only for display), `weight`, `color`, `maxWidth` 900, `mark` (`underline`: *keyword* keeps the text colour, accent underline), `shadow` (false on paper) | .20 / pop / pop_whoosh |
+| `title` | `text` (`\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `"Instrument Serif"`), `upper` (default only for display), `italic`, `weight`, `color`, `maxWidth` 900, `mark` (`underline`: *keyword* keeps the text colour, accent underline · `highlight`: yellow marker sweeps behind *keyword* at `at`, colour `markColor`), `shadow` (false on paper) | .20 / pop / pop_whoosh |
 | `chip` | `label`, `step`, `steps` (progress rail), `num`, `icon` (Lucide, when no step) | .115 / slide-down / swoosh_soft |
 | `stat` | `value` ("30 LAKH", "99%", "1,00,000" count up), `label`, `sub`, `kicker`, `emoji`, `color` (accent/white/danger), `countUp` | .22 / pop / impact + riser |
 | `news` | `masthead`, `date`, `place`, `section`, `headline`, `highlight` (substring), `dek`, `credit`, `body` or `bars`, `image`, `w` 860 | .24 / drop / paper_slide |
@@ -57,10 +57,12 @@ Text fields accept `*accent*` markup (lime). Long titles auto-shrink to fit.
 | `callout` | `text`, `arrow` (down/down-left/down-right/up/left/right), `size` 72 | .30 / fade / scribble |
 | `framework` | `letters` ("CIRCLES"), `active` (index), `title`, `sub` | .20 / fade / swoosh_tech |
 | `pills` | `kicker`, `kickerIcon`, `title`, `items[{text, icon, at}]`, `flow` (arrows) | .45 / none / pop per item |
+| `flow` | `items[{label, icon (Lucide) \| logo \| emoji, at}]`, `join` (`arrow` `plus` `none`), `tile` 128, `size` 28 (label px); one row of tiles popping on their words, the newest outlined in the accent (paper theme = line art) | .70 / fade / pop per item |
+| `comment` | `text` ("LINK", typed from `at`, `cps` 8), `reply{text, at}` (accent pill), `placeholder`, `button`, `w` 780; comment-to-DM CTA | .70 / slide-up / pop_whoosh + typing + pop_message |
 | `flash` | `color`, `peak` .85, `len` .22 | full screen / impact |
 | `endcard` | `kicker`, `items[]`, `title` ("SAVE THIS."), `tagline`; use `z: 100` | full screen / whoosh + impact |
 | `broll` | `src`, `title`, `zoomFrom`, `zoomTo`, `darken` | full screen / whoosh |
-| `scene` | `bg` (`paper` warm-grey paper · `kraft` brown paper, history · `notebook` ruled paper · `dark` near-black blue · `binary` 0/1 columns · any CSS background), `h` (1 = full frame; `0.45` = only the split-screen panel, face stays visible); hides the camera, always drawn under the overlays that share its time | full screen / none (hard cut) / swoosh_quick |
+| `scene` | `bg` (`paper` warm-grey paper · `linen` flat off-white · `kraft` brown paper, history · `notebook` ruled paper · `dark` near-black blue · `binary` 0/1 columns · any CSS background), `h` (1 = full frame; `0.45` = only the split-screen panel, face stays visible); hides the camera, always drawn under the overlays that share its time. With a framed camera (`source.frame`) it swaps the page *behind* the card instead | full screen / none (hard cut) / swoosh_quick |
 | `tag` | `text`, `color` (`dark` `teal` `light` `ice` `red` `purple`, or `plain` = no box, accent text for kickers), `size` 30, `fg`, `bg` | .30 / pop / click_ui |
 
 Assets: names for `sticker`/`emoji`, `sfx`, `music` are listed in `assets/manifest.json`; Lucide icon names at

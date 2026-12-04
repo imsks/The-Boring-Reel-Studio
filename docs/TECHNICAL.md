@@ -31,6 +31,7 @@ Looks (`"preset"` in plan.json; each reference video has a same-name `.jpg` cont
 | `plain-centered-captions` | [samples/plain-centered-captions.mp4](../samples/plain-centered-captions.mp4) · [sheet](../samples/plain-centered-captions.jpg) | only small plain captions, nothing else |
 | `split-screen-explainer` | [samples/split-screen-explainer.mp4](../samples/split-screen-explainer.mp4) · [sheet](../samples/split-screen-explainer.jpg) · [2nd reference](../samples/split-screen-explainer-binary.jpg) | tech explainer: paper panel with Anton titles + mono tags on top, face below, full-screen paper/dark diagram scenes, no captions |
 | `paper-face-split` | [samples/paper-diagram-explainer.mp4](../samples/paper-diagram-explainer.mp4) · [sheet](../samples/paper-diagram-explainer.jpg) · [example](../examples/jensen-returns-nvidia-face.jpg) | no filming: linen-paper panel (serif titles, tags, stats, checklists, highlighted clippings) on top, the creator's lip-synced cloned face below, karaoke pills on the seam (§5) |
+| `paper-diagram-explainer` | [samples/paper-diagram-explainer.mp4](../samples/paper-diagram-explainer.mp4) · [sheet](../samples/paper-diagram-explainer.jpg) · plans `work/workshop_ad/` (+ bold `work/workshop_ad_v2/`) | filmed face in a taped photo-print card on linen paper that glides between layouts (`source.frame`), italic serif key phrases with a yellow highlighter, ink karaoke line on top, white paper tags / `flow` diagrams below the card, `comment` CTA |
 
 More samples: [samples/README.md](../samples/README.md). Finished reels: [examples/README.md](../examples/README.md).
 
@@ -100,7 +101,10 @@ python3 tools/contact_sheet.py output/<final-name>.mp4 -o work/$P/final.jpg --ev
 
 1. **Classify** the video and pick the preset: house default `tech-talking-head`; "like samples/X" -> `X`
    (`styles/X.json`). Open the reference's same-name `.jpg` only when the preset text isn't enough.
-2. **Prepare.** Add `--tighten 0.45` only for raw, unedited takes (removes long pauses). Default 30 fps.
+2. **Prepare.** Add `--tighten 0.45` only for raw, unedited takes (removes long pauses). Default 30 fps. Several
+   retakes of a line: prepare once, read `words.txt`, then re-run with `--keep A-B,C-D,...` (source seconds, ascending)
+   to keep only the best take of each - cut inside silences (check the `voice.wav` level, ASR word edges drift ~0.1 s);
+   `meta.json` `cuts` maps the first pass's timeline back to source seconds. Then transcribe again.
 3. **Transcribe.** Prompt must be in **Devanagari** for Hindi (a Latin prompt makes whisper translate to English).
    Audio is decoded in ≤12 s chunks (long windows truncate code-mixed speech). Read `words.txt`; re-run once if a
    chunk looks dropped/translated.
@@ -200,7 +204,7 @@ nohup caffeinate -dims tools/face_lipsync.sh work/$P 1.5 > work/$P/lipsync.log 2
 
 | tool | purpose |
 |---|---|
-| `tools/prepare.py` | raw video → `work/<p>/` proxy (H.264, BT.709 limited, CFR), cleaned `voice.wav`, `audio16k.wav`, `meta.json` |
+| `tools/prepare.py` | raw video → `work/<p>/` proxy (H.264, BT.709 limited, CFR), cleaned `voice.wav`, `audio16k.wav`, `meta.json`; `--tighten` cuts pauses, `--keep` keeps only chosen source ranges (best takes) |
 | `tools/transcribe.py` | mlx-whisper large-v3-turbo word timestamps → `words.json`, `words.txt` |
 | `tools/build_edit.py` | `plan.json` (+ `styles/<preset>.json`) + `captions.txt` + `words.json` → `edit.json` (resolves `@refs`, default SFX, auto zooms) |
 | `tools/storyboard.py` | approval gate: build + frames every 3 s and per overlay → `work/<p>/storyboard.jpg` + overlay timeline |

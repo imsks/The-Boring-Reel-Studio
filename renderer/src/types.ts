@@ -39,16 +39,24 @@ export type OverlayBase = {
   [k: string]: unknown;
 };
 
+// One camera-card layout: centre x/y (0..1), outer size w/h (px), tilt (deg), zoom (>= 1 crops tighter on the face).
+// From `t` the card eases into this layout over `ease` s; unset fields keep the previous key's values.
+export type FrameKey = {t?: number; x?: number; y?: number; w?: number; h?: number; rot?: number; zoom?: number; ease?: number};
+// Framed camera: the video sits in a photo-print card on a full-frame `panel` backdrop (scene overlays swap that
+// backdrop behind the card). border/color = print margin, eye = eye-line height inside the card, tape = corner strips.
+export type CameraFrame = {keys: FrameKey[]; border?: number; radius?: number; color?: string; eye?: number; tape?: boolean};
+
 export type Edit = {
   meta?: {title?: string; handle?: string; notes?: string};
   fps: number;
   width: number;
   height: number;
   duration: number;
-  theme?: 'tech' | 'aipm' | 'minimal' | 'explainer';
+  theme?: 'tech' | 'aipm' | 'minimal' | 'explainer' | 'paper';
   // split (0..1): camera only below this line, `panel` (paper | dark | CSS) above it - split-screen explainer layout
   // fit 'panel': split-screen camera video is fitted to the bottom panel (square face crops) instead of a full frame
-  source?: {video: string; anchorY?: number; split?: number; panel?: string; fit?: 'panel'};
+  // frame: the camera in a card on a full-frame `panel` (default linen) instead of filling the frame
+  source?: {video: string; anchorY?: number; split?: number; panel?: string; fit?: 'panel'; frame?: CameraFrame};
   background?: 'dark' | 'grid' | 'none';
   // circular talking-head bubble (e.g. lip-synced clone), synced to t = 0; centre x/y (0..1), size px
   face?: {video: string; x?: number; y?: number; size?: number; ring?: string; hide?: {s: number; e: number}[]};

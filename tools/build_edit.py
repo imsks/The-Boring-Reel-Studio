@@ -28,6 +28,7 @@ SFX_DEFAULTS = {
     'fork': ('whoosh', 0.35), 'resume': ('paper_page', 0.55), 'week': ('swoosh_soft', 0.35), 'callout': ('scribble', 0.5),
     'flash': ('impact', 0.35), 'endcard': ('whoosh_cinematic', 0.5), 'broll': ('whoosh', 0.4),
     'framework': ('swoosh_tech', 0.4), 'pills': (None, 0), 'scene': ('swoosh_quick', 0.3), 'tag': ('click_ui', 0.3),
+    'flow': (None, 0), 'comment': ('pop_whoosh', 0.4),
 }
 
 
@@ -170,6 +171,13 @@ def default_sfx(o):
             out.append({'t': o['stamp']['at'], 'name': 'impact', 'gain': 0.5})
     if typ == 'pills':
         out += [{'t': it['at'], 'name': 'pop', 'gain': 0.4} for it in o.get('items', []) if 'at' in it]
+    if typ == 'flow':
+        out += [{'t': it['at'], 'name': 'pop', 'gain': 0.4} for it in o.get('items', []) if 'at' in it]
+    if typ == 'comment':
+        at = o.get('at', o['s'] + 0.3)
+        out.append({'t': at, 'name': 'typing', 'gain': 0.3, 'dur': round(len(o.get('text', 'LINK')) / o.get('cps', 8), 2)})
+        if 'at' in o.get('reply', {}):
+            out.append({'t': o['reply']['at'], 'name': 'pop_message', 'gain': 0.45})
     if typ == 'stat' and o.get('countUp', True):
         out.append({'t': o['s'] + 0.1, 'name': 'riser', 'gain': 0.18})
     if typ == 'endcard':
@@ -193,6 +201,8 @@ def main():
     duration = round(plan.get('duration') or (base or 0) + plan.get('tail', 0), 3)
 
     edit = {k: plan[k] for k in ('meta', 'theme', 'source', 'background', 'voice', 'progressBar', 'music') if k in plan}
+    if plan.get('source'):  # framed camera keys may be cued to words ("t": "@12")
+        edit['source'] = resolve_tree(plan['source'], res)
     if plan.get('face'):
         edit['face'] = resolve_tree(plan['face'], res)
     edit.update({'fps': fps, 'width': plan.get('width', 1080), 'height': plan.get('height', 1920), 'duration': duration})

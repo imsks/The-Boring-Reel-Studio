@@ -1,0 +1,24 @@
+{
+  "label": "Paper explainer with my filmed face in a photo frame",
+  "reference": "samples/paper-diagram-explainer.mp4",
+  "example": "work/workshop_ad/plan.json (V1) · work/workshop_ad_v2/plan.json (bold variant)",
+  "look": "Off-white linen paper page for the whole reel; the creator's real camera footage sits in a white photo-print card (rounded, soft shadow, slight tilt, tape strips) that glides between layouts: big and centred for hooks/promises, smaller and higher while diagrams fill the space below it, small at the top for the CTA. One key phrase per beat in big italic Instrument Serif with a yellow highlighter on the keyword; karaoke caption line in ink at the top (upcoming words greyed). Visuals are white paper prints (theme `paper`: white cards, ink text, crimson accent): mono tags, line-art `flow` diagrams (icon tiles + arrows lighting up on each word), role/name cards, stickers. No zooms, no progress bar.",
+  "captions": "Romanized Hinglish, 3-6 words per chunk (reads like a sentence), at most one *keyword* per chunk (crimson); ink text directly on the paper, karaoke, sentence case, y ~0.115 above the key phrase.",
+  "overlays": [
+    "Layouts (source.frame.keys, cue each move to the first word of its section): HERO {y 0.53, w 880, h 1060} for hook/promise, STACK {y 0.40, w 600, h 700, zoom 1.12} while visuals fill y 0.60-0.80, CTA {y 0.33, w 500, h 580, zoom 1.15} with the offer + `comment` below. Alternate the tilt (-1.5 / +1.2 deg) on each move; add a swoosh_soft / paper_slide sfx on the move.",
+    "Key phrase per beat: `title` font \"Instrument Serif\", italic true, plate false, shadow false, color \"#141414\", size 90-100, y 0.175-0.185 (above the card), mark \"highlight\" with `at` on the keyword's spoken word.",
+    "Nouns as paper prints below the card: lists -> `tag`s (bg #FFFFFF, fg #141414, size 30, +-2 deg) popping on each word in a 2-column grid; processes -> `flow` (icons, join arrow, tile 120); tools -> `flow` with logos (join none); job titles / offers -> serif `title` with plate (white card) + a red `tag` \"NEW\" pinned on its corner; numbers -> `stat` (scale ~0.6, tilted stamp beside the face).",
+    "Credibility lower third under the chin when the creator says he can help: dark `tag` name + red `tag` proof point (+ light `tag` role).",
+    "CTA: red `tag` kicker + serif `title` card with the date, then `comment` (types the keyword on its spoken word, reply pops on \"DM\"). Hold it through a 2-3 s tail.",
+    "Facts in titles/tags must come from the creator (video, portfolio) and be flagged for confirmation in the storyboard note."
+  ],
+  "plan": {
+    "theme": "paper",
+    "source": {"panel": "linen", "anchorY": 0.44},
+    "tail": 2.6,
+    "progressBar": false,
+    "zooms": [],
+    "music": {"name": "curiosity", "gain_db": -15},
+    "captions": {"style": "boxed", "bg": "rgba(0,0,0,0)", "font": "body", "weight": 700, "upper": false, "color": "#1A1A1A", "active": "karaoke", "y": 0.115, "size": 50}
+  }
+}

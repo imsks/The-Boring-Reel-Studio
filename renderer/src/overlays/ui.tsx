@@ -445,4 +445,155 @@ export const Week: React.FC<OverlayProps> = ({o, t, dur, theme}) => {
   );
 };
 
-export const uiOverlays = {checklist: Checklist, terminal: Terminal, post: SocialPost, choice: Choice, fork: Fork, resume: Resume, week: Week};
+type Step = {label?: string; icon?: string; logo?: string; emoji?: string; at?: number};
+
+// Icon tiles joined by arrows (calls -> interview -> offer -> negotiate): each tile pops in on its word, the newest
+// one is outlined in the accent. join: arrow | plus | none. Paper theme = line art on white prints.
+export const Flow: React.FC<OverlayProps> = ({o, T, theme}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const items = withAt((o.items as Item[]) ?? [], o.s, 0.4) as (Step & {at: number})[];
+  const tile = N(o.tile, 128);
+  const join = S(o.join, 'arrow');
+  const live = items.reduce((m, it, i) => (T >= it.at ? i : m), -1);
+  return (
+    <div style={{display: 'flex', alignItems: 'flex-start', gap: 8}}>
+      {items.map((it, i) => {
+        const k = pop(frame, fps, it.at - o.s, 220, 13);
+        const on = i === live;
+        return (
+          <React.Fragment key={i}>
+            {i > 0 && join !== 'none' ? (
+              <div style={{height: tile, display: 'flex', alignItems: 'center', opacity: clamp(k * 2)}}>
+                <Icon name={join === 'plus' ? 'plus' : 'arrow-right'} size={tile * 0.3} color={theme.muted} stroke={2.6} />
+              </div>
+            ) : null}
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 14,
+                width: tile + 44,
+                opacity: clamp(k * 2),
+                transform: `scale(${0.6 + 0.4 * k})`,
+              }}
+            >
+              <div
+                style={{
+                  width: tile,
+                  height: tile,
+                  boxSizing: 'border-box',
+                  borderRadius: tile * 0.26,
+                  background: theme.card,
+                  border: `${on ? 4 : 2}px solid ${on ? theme.accent : theme.line}`,
+                  boxShadow: theme.shadow,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {it.logo ? (
+                  <Logo name={it.logo} size={tile * 0.5} />
+                ) : it.emoji ? (
+                  <Emoji name={it.emoji} size={tile * 0.6} />
+                ) : (
+                  <Icon name={it.icon ?? 'circle'} size={tile * 0.46} color={on ? theme.accent : theme.text} stroke={2.2} />
+                )}
+              </div>
+              {it.label ? (
+                <div style={{fontFamily: theme.body, fontWeight: 700, fontSize: N(o.size, 28), color: theme.text, textAlign: 'center', lineHeight: 1.1}}>
+                  {it.label}
+                </div>
+              ) : null}
+            </div>
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+};
+
+// Comment-to-DM call to action: a comment bar types `text` ("LINK") from `at`, then `reply` {text, at} pops under it
+export const CommentCta: React.FC<OverlayProps> = ({o, T, theme}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const text = S(o.text, 'LINK');
+  const at = N(o.at, o.s + 0.3);
+  const cps = N(o.cps, 8);
+  const n = clamp(Math.floor((T - at) * cps), 0, text.length);
+  const done = n >= text.length;
+  const reply = o.reply as {text?: string; at?: number} | undefined;
+  const rk = reply ? pop(frame, fps, N(reply.at, at + 1.2) - o.s, 220, 13) : 0;
+  const caret = !done && Math.floor(T * 3) % 2 === 0;
+  return (
+    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 22, width: N(o.w, 780)}}>
+      <Card theme={theme} pad="20px 34px 20px 20px" style={{display: 'flex', alignItems: 'center', gap: 24, borderRadius: 999}}>
+        <div
+          style={{
+            width: 76,
+            height: 76,
+            borderRadius: 99,
+            flexShrink: 0,
+            background: 'linear-gradient(135deg, #F9CE34, #EE2A7B 55%, #6228D7)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name="user" size={40} color="#FFFFFF" stroke={2.4} />
+        </div>
+        <div
+          style={{
+            flex: 1,
+            fontFamily: theme.body,
+            fontWeight: n ? 800 : 500,
+            fontSize: n ? 50 : 36,
+            letterSpacing: n ? 3 : 0,
+            color: n ? theme.text : theme.muted,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {n ? text.slice(0, n) : S(o.placeholder, 'Add a comment…')}
+          <span style={{opacity: caret ? 1 : 0, color: theme.accent, fontWeight: 400}}>|</span>
+        </div>
+        <div style={{fontFamily: theme.body, fontWeight: 800, fontSize: 34, color: done ? '#3897F0' : theme.muted}}>{S(o.button, 'Post')}</div>
+      </Card>
+      {reply?.text ? (
+        <div style={{alignSelf: 'center', transform: `scale(${0.6 + 0.4 * rk})`, opacity: clamp(rk * 2)}}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 16,
+              background: theme.accent,
+              color: theme.accentInk,
+              borderRadius: 999,
+              padding: '18px 36px',
+              fontFamily: theme.body,
+              fontWeight: 800,
+              fontSize: 36,
+              boxShadow: theme.shadow,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Icon name="send" size={36} color={theme.accentInk} stroke={2.4} />
+            {reply.text}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+export const uiOverlays = {
+  checklist: Checklist,
+  terminal: Terminal,
+  post: SocialPost,
+  choice: Choice,
+  fork: Fork,
+  resume: Resume,
+  week: Week,
+  flow: Flow,
+  comment: CommentCta,
+};

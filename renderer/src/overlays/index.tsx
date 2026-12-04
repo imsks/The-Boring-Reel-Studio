@@ -38,6 +38,8 @@ export const DEFAULTS: Record<string, {x?: number; y?: number; enter?: Enter; ex
   tag: {y: 0.3, enter: 'pop'},
   framework: {y: 0.2, enter: 'fade'},
   pills: {y: 0.45, enter: 'none', exit: 'fade'},
+  flow: {y: 0.7, enter: 'fade'},
+  comment: {y: 0.7, enter: 'slide-up'},
 };
 
 const OUT = 0.22;

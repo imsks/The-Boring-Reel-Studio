@@ -77,13 +77,14 @@ export const Rich: React.FC<{text: string; accent: string; style?: React.CSSProp
 const PAPER = 'radial-gradient(ellipse 72% 72% at 50% 50%, #EBE5DA 0%, #E0D9CF 68%, #A29D96 92%, #8E8983 100%)';
 const BACKDROPS: Record<string, string> = {
   paper: PAPER,
+  linen: 'radial-gradient(ellipse 85% 75% at 50% 42%, #F3F1EC 0%, #EBE8E1 62%, #D9D5CC 100%)',
   kraft: 'radial-gradient(ellipse 72% 72% at 50% 50%, #B2926A 0%, #A78A64 68%, #7F6C51 100%)',
   notebook:
     'repeating-linear-gradient(180deg, transparent 0 76px, #64689A 76px 78px), radial-gradient(ellipse 72% 72% at 50% 50%, #F3F1F4 0%, #E6E3E8 68%, #A9A6AD 100%)',
   dark: 'radial-gradient(ellipse 95% 70% at 50% 40%, #13202A 0%, #0A1013 58%, #05080A 100%)',
   binary: '#070409',
 };
-const GRAIN = new Set(['paper', 'kraft', 'notebook']);
+const GRAIN = new Set(['paper', 'linen', 'kraft', 'notebook']);
 
 // columns of 0/1 in teal and grey, fading out towards the top (data / "how computers count" moments)
 const Binary: React.FC = () => (
@@ -108,7 +109,7 @@ const Binary: React.FC = () => (
   </div>
 );
 
-// Explainer backdrop: paper (warm grey) | kraft (brown, history) | notebook (ruled) | dark | binary | any CSS background
+// Explainer backdrop: paper (warm grey) | linen (flat off-white) | kraft (brown, history) | notebook (ruled) | dark | binary | any CSS background
 export const Backdrop: React.FC<{kind?: string}> = ({kind = 'paper'}) => (
   <AbsoluteFill style={{background: BACKDROPS[kind] ?? kind}}>
     {GRAIN.has(kind) ? (

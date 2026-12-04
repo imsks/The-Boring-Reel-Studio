@@ -1,12 +1,12 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {clamp, easeInOut, prog} from './anim';
+import {clamp, easeInOut, lerp, prog} from './anim';
 import {Captions} from './Captions';
 import {loadAllFonts} from './fonts';
 import {OverlayLayer} from './overlays';
 import {Backdrop} from './primitives';
 import {themeOf} from './theme';
-import type {Edit, Zoom} from './types';
+import type {CameraFrame, Edit, FrameKey, Zoom} from './types';
 
 loadAllFonts();
 
@@ -36,6 +36,107 @@ const Video: React.FC<{src: string; zooms?: Zoom[]; anchorY: number; split: numb
       <div style={{position: 'absolute', left: 0, right: 0, top: -shift, height: panel ? h : height, transform: `scale(${s})`, transformOrigin: `50% ${panel ? 42 : anchorY * 100}%`}}>
         <OffthreadVideo src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
       </div>
+    </div>
+  );
+};
+
+type Layout = Required<Omit<FrameKey, 'ease'>> & {ease: number};
+const mix = (a: Layout, b: Layout, k: number): Layout => ({
+  ...b,
+  x: lerp(a.x, b.x, k),
+  y: lerp(a.y, b.y, k),
+  w: lerp(a.w, b.w, k),
+  h: lerp(a.h, b.h, k),
+  rot: lerp(a.rot, b.rot, k),
+  zoom: lerp(a.zoom, b.zoom, k),
+});
+
+// card layout at time t: each key eases in from wherever the card was when it started (moves may overlap)
+export const frameAt = (t: number, keys: FrameKey[]): Layout => {
+  const full: Layout[] = [];
+  for (const k of keys) {
+    const prev = full[full.length - 1] ?? {t: 0, x: 0.5, y: 0.5, w: 900, h: 1100, rot: 0, zoom: 1, ease: 0.6};
+    full.push({...prev, ease: 0.6, ...k} as Layout);
+  }
+  full.sort((a, b) => a.t - b.t);
+  let from = full[0];
+  let to = full[0];
+  for (const k of full.slice(1)) {
+    if (k.t > t) break;
+    from = mix(from, to, easeInOut(prog(k.t, to.t, to.ease)));
+    to = k;
+  }
+  return mix(from, to, to === full[0] ? 1 : easeInOut(prog(t, to.t, to.ease)));
+};
+
+const FramedCamera: React.FC<{src: string; frame: CameraFrame; zooms?: Zoom[]; anchorY: number; srcFrames: number}> = ({
+  src,
+  frame,
+  zooms,
+  anchorY,
+  srcFrames,
+}) => {
+  const cur = useCurrentFrame();
+  const {fps, width, height, durationInFrames} = useVideoConfig();
+  const t = cur / fps;
+  const f = frameAt(t, frame.keys);
+  const b = frame.border ?? 12;
+  const r = frame.radius ?? 30;
+  const iw = f.w - 2 * b;
+  const ih = f.h - 2 * b;
+  // cover the card (camera video = composition size), eye line at `eye` of the card height, centred horizontally
+  const s = Math.max(iw / width, ih / height) * f.zoom * zoomAt(t, zooms);
+  const vw = width * s;
+  const vh = height * s;
+  const left = clamp(iw / 2 - vw / 2, iw - vw, 0);
+  const top = clamp((frame.eye ?? 0.42) * ih - anchorY * vh, ih - vh, 0);
+  const video = <OffthreadVideo src={staticFile(src)} muted style={{position: 'absolute', left, top, width: vw, height: vh}} />;
+  const tape = (side: 'left' | 'right') => (
+    <div
+      style={{
+        position: 'absolute',
+        top: -20,
+        [side]: Math.min(70, f.w * 0.09),
+        width: Math.min(170, f.w * 0.24),
+        height: 46,
+        background: 'rgba(238,230,208,0.78)',
+        boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
+        transform: `rotate(${side === 'left' ? -9 : 8}deg)`,
+      }}
+    />
+  );
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: f.x * width - f.w / 2,
+        top: f.y * height - f.h / 2,
+        width: f.w,
+        height: f.h,
+        padding: b,
+        boxSizing: 'border-box',
+        background: frame.color ?? '#FFFFFF',
+        borderRadius: r,
+        boxShadow: '0 34px 70px rgba(48,38,28,0.30), 0 10px 22px rgba(48,38,28,0.18)',
+        transform: `rotate(${f.rot}deg)`,
+      }}
+    >
+      <div style={{position: 'relative', width: iw, height: ih, overflow: 'hidden', borderRadius: Math.max(0, r - b * 0.7), background: '#111'}}>
+        <Sequence durationInFrames={Math.min(srcFrames, durationInFrames)} layout="none">
+          {video}
+        </Sequence>
+        {srcFrames < durationInFrames ? (
+          <Sequence from={srcFrames} layout="none">
+            <Freeze frame={srcFrames - 1}>{video}</Freeze>
+          </Sequence>
+        ) : null}
+      </div>
+      {frame.tape ? (
+        <>
+          {tape('left')}
+          {tape('right')}
+        </>
+      ) : null}
     </div>
   );
 };
@@ -87,7 +188,10 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
   const t = frame / fps;
   const theme = themeOf(edit.theme);
   const overlays = edit.overlays ?? [];
-  const under = overlays.filter((o) => (o.z ?? 0) < 100);
+  const framed = edit.source?.frame;
+  // framed camera: scenes are the page behind the card, every other overlay goes on top of it
+  const under = overlays.filter((o) => (o.z ?? 0) < 100 && !(framed && o.type === 'scene'));
+  const pages = framed ? overlays.filter((o) => (o.z ?? 0) < 100 && o.type === 'scene') : [];
   const over = overlays.filter((o) => (o.z ?? 0) >= 100);
   const srcFrames = edit.sourceDuration ? Math.floor(edit.sourceDuration * fps) - 1 : durationInFrames;
   const split = edit.source?.split ?? 0;
@@ -100,7 +204,15 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
   return (
     <AbsoluteFill style={{backgroundColor: theme.ink}}>
       {edit.background && edit.background !== 'none' ? <Background kind={edit.background} ink={theme.ink} /> : null}
-      {edit.source ? (
+      {edit.source && framed ? (
+        <>
+          <Backdrop kind={edit.source.panel ?? 'linen'} />
+          {pages.map((o, i) => (
+            <OverlayLayer key={`p${i}`} o={o} theme={theme} />
+          ))}
+          <FramedCamera src={edit.source.video} frame={framed} zooms={edit.zooms} anchorY={anchorY} srcFrames={srcFrames} />
+        </>
+      ) : edit.source ? (
         <>
           <Sequence durationInFrames={Math.min(srcFrames, durationInFrames)} layout="none">
             <Video src={edit.source.video} zooms={edit.zooms} anchorY={anchorY} split={split} fit={edit.source.fit} />

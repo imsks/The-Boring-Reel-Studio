@@ -43,6 +43,18 @@ export const THEMES: Record<string, Theme> = {
   aipm: base,
   minimal: {...base, accent: '#FFFFFF', accentInk: '#0E0E0E'},
   explainer: {...base, accent: '#22A2A5', accentInk: '#031314'},
+  // light cards on paper: every card component renders as a white print with ink text and a crimson accent
+  paper: {
+    ...base,
+    accent: '#D7263D',
+    accentInk: '#FFFFFF',
+    card: '#FFFFFF',
+    cardSolid: '#FFFFFF',
+    line: 'rgba(20,20,20,0.10)',
+    text: '#141414',
+    muted: 'rgba(20,20,20,0.55)',
+    shadow: '0 18px 44px rgba(60,48,36,0.20), 0 4px 12px rgba(60,48,36,0.14)',
+  },
 };
 
 export const themeOf = (name?: string): Theme => THEMES[name ?? 'tech'] ?? base;

@@ -57,24 +57,40 @@ export const Hook: React.FC<OverlayProps> = ({o, t, theme}) => {
   return plate ? <Card theme={theme} pad="36px 52px 40px">{body}</Card> : body;
 };
 
-// Big kinetic word(s): "IN *5 STEPS*". Quote titles: font serif|body|hand (or a family name), upper false, "\n" = new line
-export const Title: React.FC<OverlayProps> = ({o, theme}) => {
+// Big kinetic word(s): "IN *5 STEPS*". Quote titles: font serif|body|hand (or a family name), upper false, "\n" = new line,
+// italic true. mark "underline" | "highlight" (yellow marker sweeps behind *keyword* at `at`, colour `markColor`)
+export const Title: React.FC<OverlayProps> = ({o, T, theme}) => {
   const font = S(o.font, 'display');
   const upper = o.upper !== undefined ? Boolean(o.upper) : font === 'display';
   const lines = S(o.text).split('\n');
   const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), '');
-  const size = fitSize(longest, N(o.size, 120), N(o.maxWidth, 900));
+  // emWidth measures heavy uppercase Montserrat; mixed-case text is narrower (Instrument Serif ~0.6 of it)
+  const narrow = upper ? 1 : /instrument/i.test(font) ? 0.62 : 0.75;
+  const size = fitSize(longest, N(o.size, 120), N(o.maxWidth, 900) / narrow);
   const display = font === 'display';
+  const mk = easeOut(prog(T, N(o.at, o.s + 0.2), 0.4));
+  const marker = S(o.markColor, 'rgba(255,221,64,0.92)');
   // mark "underline": *keyword* keeps the text colour and gets an accent underline (explainer titles)
   const accentStyle: React.CSSProperties | undefined =
     o.mark === 'underline'
       ? {color: 'inherit', textDecoration: 'underline', textDecorationColor: theme.accent, textDecorationThickness: '0.075em', textUnderlineOffset: '0.12em'}
-      : undefined;
+      : o.mark === 'highlight'
+        ? {
+            color: 'inherit',
+            backgroundImage: `linear-gradient(${marker}, ${marker})`,
+            backgroundRepeat: 'no-repeat',
+            backgroundSize: `${mk * 100}% 58%`,
+            backgroundPosition: '0 82%',
+            padding: '0 0.1em',
+            margin: '0 -0.04em',
+          }
+        : undefined;
   const txt = (
     <div
       style={{
         fontFamily: (theme as unknown as Record<string, string>)[font] ?? font,
         fontWeight: N(o.weight, display ? 900 : font === 'serif' ? 500 : 700),
+        fontStyle: o.italic ? 'italic' : 'normal',
         fontSize: size,
         lineHeight: display ? 1 : 1.12,
         letterSpacing: display ? -size * 0.03 : 0,

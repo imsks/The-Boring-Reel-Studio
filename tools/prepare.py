@@ -2,6 +2,7 @@
 """Step 1 of every edit: normalise the raw video into a project folder.
 
   python3 tools/prepare.py ~/Downloads/raw.mp4 --name my_reel [--fps 30] [--tighten 0.45] [--start 0 --end 0]
+                           [--keep 0-37.4,52.1-55.3]
 
 Creates work/<name>/:
   video.mp4    H.264 1080x1920, constant fps, BT.709 limited range, no audio (renderer input)
@@ -9,6 +10,7 @@ Creates work/<name>/:
   audio16k.wav 16 kHz mono for transcription
   meta.json    {source, duration, fps, cuts}
 --tighten S  removes pauses longer than S seconds (keeps 0.12 s of air each side) - use on raw, unedited takes.
+--keep A-B,C-D  keeps only these source ranges, in order (picks the best of several retakes; cut in silences).
 """
 import argparse
 import json
@@ -49,6 +51,7 @@ def main():
     ap.add_argument('--start', type=float, default=0.0)
     ap.add_argument('--end', type=float, default=0.0, help='0 = until the end')
     ap.add_argument('--tighten', type=float, default=0.0, help='cut pauses longer than this (s); 0 = off')
+    ap.add_argument('--keep', default='', help='only these source ranges, e.g. "0-37.4,52.1-55.3" (best takes)')
     ap.add_argument('--crf', type=int, default=14)
     a = ap.parse_args()
 
@@ -63,8 +66,9 @@ def main():
 
     scale = (f"scale=1080:1920:force_original_aspect_ratio=increase:in_range={'full' if full_range else 'limited'}"
              ":out_range=limited:out_color_matrix=bt709,crop=1080:1920")
-    if a.tighten > 0:
-        segs = keep_segments(src, a.start, end, a.tighten)
+    ranges = [tuple(float(v) for v in r.split('-')) for r in a.keep.split(',')] if a.keep else [(a.start, end)]
+    if a.tighten > 0 or a.keep:
+        segs = [g for s, e in ranges for g in (keep_segments(src, s, e, a.tighten) if a.tighten > 0 else [(s, e)])]
         expr = '+'.join(f'between(t,{s},{e})' for s, e in segs)
         vf = f"select='{expr}',setpts=N/FRAME_RATE/TB,{scale},fps={a.fps},format=yuv420p"
         af = f"aselect='{expr}',asetpts=N/SR/TB"
@@ -86,10 +90,12 @@ def main():
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(out / 'voice.wav'), '-ar', '16000',
                     '-ac', '1', str(out / 'audio16k.wav')], check=True)
     dur = float(probe(out / 'video.mp4')['format']['duration'])
-    meta = {'source': str(src), 'duration': round(dur, 3), 'fps': a.fps, 'cuts': segs if a.tighten > 0 else []}
+    meta = {'source': str(src), 'duration': round(dur, 3), 'fps': a.fps, 'cuts': segs if a.tighten > 0 or a.keep else []}
     (out / 'meta.json').write_text(json.dumps(meta, indent=1))
-    removed = (end - a.start) - dur
-    print(f'work/{a.name}: video.mp4 {dur:.2f}s @ {a.fps}fps' + (f' (tightened, removed {removed:.2f}s)' if a.tighten else '')
+    removed = sum(e - s for s, e in ranges) - dur
+    note = [f'{len(ranges)} kept ranges'] if a.keep else []
+    note += [f'tightened, removed {removed:.2f}s'] if a.tighten else []
+    print(f'work/{a.name}: video.mp4 {dur:.2f}s @ {a.fps}fps' + (f' ({", ".join(note)})' if note else '')
           + ', voice.wav, audio16k.wav, meta.json')
 
 

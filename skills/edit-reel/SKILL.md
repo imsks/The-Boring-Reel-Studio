@@ -13,7 +13,7 @@ Read `docs/STYLE.md` + `docs/COMPONENTS.md` before writing a plan; `docs/TECHNIC
 
 ```bash
 P=<short_snake_name>
-python3 tools/prepare.py <video> --name $P            # add --tighten 0.45 for raw, unedited takes
+python3 tools/prepare.py <video> --name $P            # add --tighten 0.45 for raw, unedited takes; --keep A-B,C-D = best of retakes
 .venv/bin/python tools/transcribe.py work/$P/audio16k.wav --lang hi --prompt "<Devanagari sentence + jargon>"
 python3 tools/contact_sheet.py work/$P/video.mp4 -o work/$P/sheet.jpg --every 4 --cols 9 --width 180
 # write work/$P/captions.txt + work/$P/plan.json
