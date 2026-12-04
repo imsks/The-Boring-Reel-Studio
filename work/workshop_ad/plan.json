@@ -1,0 +1,629 @@
+{
+ "preset": "paper-diagram-explainer",
+ "meta": {
+  "title": "Workshop ad V1 - Editorial Paper",
+  "handle": "@theboringfounder",
+  "notes": "source: ADADAB1D-80DA-4447-9784-147E5A496403.mp4, best takes via prepare.py --keep (retakes of the promise + CTA dropped). Credentials from imsks.github.io assets/js/data.js - creator to confirm."
+ },
+ "fps": 30,
+ "source": {
+  "video": "work/workshop_ad/video.mp4",
+  "panel": "linen",
+  "anchorY": 0.44,
+  "frame": {
+   "border": 14,
+   "radius": 30,
+   "tape": true,
+   "eye": 0.42,
+   "keys": [
+    {
+     "t": 0,
+     "x": 0.5,
+     "y": 0.53,
+     "w": 880,
+     "h": 1060,
+     "rot": -1.5,
+     "zoom": 1
+    },
+    {
+     "t": "@29",
+     "y": 0.401,
+     "w": 640,
+     "h": 740,
+     "rot": 1.2,
+     "zoom": 1.1
+    },
+    {
+     "t": "@116",
+     "y": 0.525,
+     "w": 860,
+     "h": 1030,
+     "rot": -1.2,
+     "zoom": 1
+    },
+    {
+     "t": "@146",
+     "y": 0.335,
+     "w": 560,
+     "h": 640,
+     "rot": -2,
+     "zoom": 1.12
+    }
+   ]
+  }
+ },
+ "voice": "work/workshop_ad/voice.wav",
+ "sfx": [
+  {
+   "t": "@29",
+   "name": "swoosh_soft",
+   "gain": 0.35
+  },
+  {
+   "t": "@116",
+   "name": "swoosh_soft",
+   "gain": 0.35
+  },
+  {
+   "t": "@146",
+   "name": "paper_slide",
+   "gain": 0.45
+  }
+ ],
+ "overlays": [
+  {
+   "type": "title",
+   "s": 0,
+   "e": "@11",
+   "text": "The next *4 months*",
+   "at": "@1",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 120,
+   "maxWidth": 960,
+   "enter": "none"
+  },
+  {
+   "type": "title",
+   "s": "@11",
+   "e": "@23",
+   "text": "Crack *any job*",
+   "at": "@13",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 120,
+   "maxWidth": 960
+  },
+  {
+   "type": "title",
+   "s": "@23",
+   "e": "@29",
+   "text": "I can *help.*",
+   "at": "@25",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 120,
+   "maxWidth": 960
+  },
+  {
+   "type": "tag",
+   "s": "@7",
+   "e": "@29",
+   "text": "India",
+   "size": 32,
+   "x": 0.25,
+   "y": 0.262,
+   "rotate": -5,
+   "color": "dark"
+  },
+  {
+   "type": "tag",
+   "s": "@10",
+   "e": "@29",
+   "text": "International",
+   "size": 32,
+   "x": 0.73,
+   "y": 0.262,
+   "rotate": 4,
+   "color": "dark"
+  },
+  {
+   "type": "tag",
+   "s": "@18",
+   "e": "@29",
+   "text": "Sachin Shukla",
+   "size": 44,
+   "x": 0.5,
+   "y": 0.735,
+   "rotate": -2,
+   "color": "dark"
+  },
+  {
+   "type": "tag",
+   "s": "@20",
+   "e": "@29",
+   "text": "1,000+ engineers mentored",
+   "size": 30,
+   "x": 0.5,
+   "y": 0.774,
+   "rotate": -2,
+   "color": "red"
+  },
+  {
+   "type": "tag",
+   "s": "@22",
+   "e": "@29",
+   "text": "Co-founder · The Boring Education",
+   "size": 24,
+   "x": 0.5,
+   "y": 0.806,
+   "rotate": -2,
+   "color": "light"
+  },
+  {
+   "type": "title",
+   "s": "@29",
+   "e": "@51",
+   "text": "Prep for *any domain*",
+   "at": "@48",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "tag",
+   "s": "@35",
+   "e": "@51",
+   "text": "Frontend",
+   "size": 36,
+   "x": 0.3,
+   "y": 0.625,
+   "rotate": -2,
+   "bg": "#FFFFFF",
+   "fg": "#141414"
+  },
+  {
+   "type": "tag",
+   "s": "@37",
+   "e": "@51",
+   "text": "Backend",
+   "size": 36,
+   "x": 0.7,
+   "y": 0.625,
+   "rotate": 2,
+   "bg": "#FFFFFF",
+   "fg": "#141414"
+  },
+  {
+   "type": "tag",
+   "s": "@39",
+   "e": "@51",
+   "text": "System design",
+   "size": 36,
+   "x": 0.3,
+   "y": 0.685,
+   "rotate": 1.5,
+   "bg": "#FFFFFF",
+   "fg": "#141414"
+  },
+  {
+   "type": "tag",
+   "s": "@41",
+   "e": "@51",
+   "text": "DSA",
+   "size": 36,
+   "x": 0.7,
+   "y": 0.685,
+   "rotate": -2,
+   "color": "red"
+  },
+  {
+   "type": "tag",
+   "s": "@42",
+   "e": "@51",
+   "text": "Data analysis",
+   "size": 36,
+   "x": 0.3,
+   "y": 0.745,
+   "rotate": -1.5,
+   "bg": "#FFFFFF",
+   "fg": "#141414"
+  },
+  {
+   "type": "tag",
+   "s": "@44",
+   "e": "@51",
+   "text": "Data engineering",
+   "size": 36,
+   "x": 0.7,
+   "y": 0.745,
+   "rotate": 2,
+   "bg": "#FFFFFF",
+   "fg": "#141414"
+  },
+  {
+   "type": "title",
+   "s": "@51",
+   "e": "@60",
+   "text": "*AI* in your stack",
+   "at": "@56",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "flow",
+   "s": "@54",
+   "e": "@60",
+   "join": "none",
+   "tile": 140,
+   "size": 28,
+   "y": 0.715,
+   "items": [
+    {
+     "logo": "openai_light",
+     "label": "ChatGPT",
+     "at": "@56"
+    },
+    {
+     "logo": "claude",
+     "label": "Claude",
+     "at": "@56+0.15"
+    },
+    {
+     "logo": "googlegemini",
+     "label": "Gemini",
+     "at": "@56+0.3"
+    },
+    {
+     "logo": "cursor",
+     "label": "Cursor",
+     "at": "@58"
+    },
+    {
+     "logo": "githubcopilot",
+     "label": "Copilot",
+     "at": "@58+0.15"
+    }
+   ]
+  },
+  {
+   "type": "title",
+   "s": "@60",
+   "e": "@73",
+   "text": "The *new* AI roles",
+   "at": "@62",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "title",
+   "s": "@66",
+   "e": "@73",
+   "text": "GTM Engineer",
+   "font": "Instrument Serif",
+   "size": 72,
+   "y": 0.655,
+   "rotate": -1.5
+  },
+  {
+   "type": "tag",
+   "s": "@66+0.25",
+   "e": "@73",
+   "text": "New",
+   "size": 28,
+   "x": 0.31,
+   "y": 0.627,
+   "rotate": -8,
+   "color": "red"
+  },
+  {
+   "type": "title",
+   "s": "@68",
+   "e": "@73",
+   "text": "Forward Deployed Engineer",
+   "font": "Instrument Serif",
+   "size": 72,
+   "y": 0.757,
+   "rotate": 1
+  },
+  {
+   "type": "tag",
+   "s": "@68+0.25",
+   "e": "@73",
+   "text": "New",
+   "size": 28,
+   "x": 0.13,
+   "y": 0.728,
+   "rotate": -8,
+   "color": "red"
+  },
+  {
+   "type": "title",
+   "s": "@73",
+   "e": "@78",
+   "text": "A *personal* roadmap",
+   "at": "@74",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "flow",
+   "s": "@73",
+   "e": "@78",
+   "tile": 140,
+   "size": 28,
+   "y": 0.715,
+   "items": [
+    {
+     "icon": "map-pin",
+     "label": "You today",
+     "at": "@73"
+    },
+    {
+     "icon": "route",
+     "label": "Your roadmap",
+     "at": "@74"
+    },
+    {
+     "icon": "flag",
+     "label": "Your goal",
+     "at": "@75"
+    }
+   ]
+  },
+  {
+   "type": "title",
+   "s": "@78",
+   "e": "@106",
+   "text": "From calls to *offer*",
+   "at": "@97",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "flow",
+   "s": "@78",
+   "e": "@106",
+   "tile": 136,
+   "size": 28,
+   "y": 0.715,
+   "items": [
+    {
+     "icon": "phone-call",
+     "label": "Get calls",
+     "at": "@80"
+    },
+    {
+     "icon": "target",
+     "label": "Crack it",
+     "at": "@93"
+    },
+    {
+     "icon": "file-check",
+     "label": "Offer",
+     "at": "@97"
+    },
+    {
+     "icon": "handshake",
+     "label": "Negotiate",
+     "at": "@103"
+    }
+   ]
+  },
+  {
+   "type": "sticker",
+   "s": "@84",
+   "e": "@88",
+   "name": "magnifying_glass_tilted_left",
+   "size": 150,
+   "x": 0.87,
+   "y": 0.47,
+   "anim": "wiggle"
+  },
+  {
+   "type": "title",
+   "s": "@106",
+   "e": "@110",
+   "text": "*Remote* jobs too",
+   "at": "@106",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "sticker",
+   "s": "@106",
+   "e": "@110",
+   "name": "globe_with_meridians",
+   "size": 220,
+   "y": 0.715,
+   "anim": "float"
+  },
+  {
+   "type": "title",
+   "s": "@110",
+   "e": "@116",
+   "text": "Even a *career gap*",
+   "at": "@110",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.178,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "sticker",
+   "s": "@110",
+   "e": "@116",
+   "name": "puzzle_piece",
+   "size": 210,
+   "y": 0.715,
+   "anim": "wiggle"
+  },
+  {
+   "type": "title",
+   "s": "@116",
+   "e": "@126",
+   "text": "All of it in *90 min*",
+   "at": "@121",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.18,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "stat",
+   "s": "@121",
+   "e": "@146",
+   "kicker": "Live",
+   "value": "90",
+   "label": "minutes",
+   "scale": 0.62,
+   "x": 0.79,
+   "y": 0.7,
+   "rotate": -6
+  },
+  {
+   "type": "title",
+   "s": "@126",
+   "e": "@141",
+   "text": "Use it *everywhere*",
+   "at": "@132",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.18,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "title",
+   "s": "@141",
+   "e": "@146",
+   "text": "A playbook for *life*",
+   "at": "@142",
+   "font": "Instrument Serif",
+   "italic": true,
+   "plate": false,
+   "shadow": false,
+   "color": "#141414",
+   "mark": "highlight",
+   "y": 0.18,
+   "size": 100,
+   "maxWidth": 960
+  },
+  {
+   "type": "sticker",
+   "s": "@142",
+   "e": "@146",
+   "name": "infinity",
+   "size": 170,
+   "x": 0.21,
+   "y": 0.7,
+   "anim": "pulse"
+  },
+  {
+   "type": "tag",
+   "s": "@146",
+   "e": 54.3,
+   "text": "Live workshop",
+   "size": 34,
+   "x": 0.5,
+   "y": 0.535,
+   "rotate": -2,
+   "color": "red"
+  },
+  {
+   "type": "title",
+   "s": "@148",
+   "e": 54.3,
+   "text": "This *Sunday* · 90 min",
+   "at": "@151",
+   "font": "Instrument Serif",
+   "italic": true,
+   "mark": "highlight",
+   "size": 88,
+   "y": 0.6,
+   "rotate": 1
+  },
+  {
+   "type": "comment",
+   "s": "@153",
+   "e": 54.3,
+   "text": "LINK",
+   "at": "@161",
+   "reply": {
+    "text": "Link sent to your DM",
+    "at": "@164"
+   },
+   "y": 0.72
+  }
+ ]
+}

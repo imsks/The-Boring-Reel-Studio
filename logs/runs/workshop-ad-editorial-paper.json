@@ -1,0 +1,108 @@
+{
+ "video": "workshop-ad-editorial-paper",
+ "project": "workshop_ad",
+ "seconds": 54.3,
+ "totals": {
+  "input": 9808744,
+  "cached": 9523986,
+  "written": 284644,
+  "output": 145451,
+  "reasoning": 106913,
+  "calls": 55,
+  "usd": 6.2374931999999985,
+  "unpriced": 0,
+  "peak": 284646,
+  "median": 173631,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 9808744,
+   "cached": 9523986,
+   "written": 284644,
+   "output": 145451,
+   "reasoning": 106913,
+   "calls": 55,
+   "usd": 6.2374931999999985,
+   "unpriced": 0,
+   "peak": 284646,
+   "median": 173631,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 481968,
+   "cached": 393058,
+   "written": 88892,
+   "output": 4135,
+   "reasoning": 1984,
+   "calls": 7,
+   "usd": 0.6058436,
+   "unpriced": 0,
+   "peak": 88894,
+   "median": 71838,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 565701,
+   "cached": 547316,
+   "written": 18375,
+   "output": 3497,
+   "reasoning": 2018,
+   "calls": 5,
+   "usd": 0.2713182,
+   "unpriced": 0,
+   "peak": 171791,
+   "median": 102581,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 4527097,
+   "cached": 4433669,
+   "written": 93384,
+   "output": 74784,
+   "reasoning": 52616,
+   "calls": 22,
+   "usd": 2.8495097999999994,
+   "unpriced": 0,
+   "peak": 261237,
+   "median": 229823,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 3257710,
+   "cached": 3194049,
+   "written": 63631,
+   "output": 49852,
+   "reasoning": 41904,
+   "calls": 15,
+   "usd": 1.9541248000000002,
+   "unpriced": 0,
+   "peak": 284646,
+   "median": 266260,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "qa": {
+   "input": 976268,
+   "cached": 955894,
+   "written": 20362,
+   "output": 13183,
+   "reasoning": 8391,
+   "calls": 6,
+   "usd": 0.5566968,
+   "unpriced": 0,
+   "peak": 170761,
+   "median": 162716,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}

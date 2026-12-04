@@ -1,0 +1,80 @@
+{
+ "video": "workshop-ad-bold-brand",
+ "project": "workshop_ad_v2",
+ "seconds": 54.3,
+ "totals": {
+  "input": 6214954,
+  "cached": 5818333,
+  "written": 396583,
+  "output": 30430,
+  "reasoning": 13748,
+  "calls": 19,
+  "usd": 3.7553336,
+  "unpriced": 0,
+  "peak": 350492,
+  "median": 328833,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 6214954,
+   "cached": 5818333,
+   "written": 396583,
+   "output": 30430,
+   "reasoning": 13748,
+   "calls": 19,
+   "usd": 3.7553336,
+   "unpriced": 0,
+   "peak": 350492,
+   "median": 328833,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 906758,
+   "cached": 886775,
+   "written": 19977,
+   "output": 8241,
+   "reasoning": 3518,
+   "calls": 3,
+   "usd": 0.44208400000000003,
+   "unpriced": 0,
+   "peak": 304623,
+   "median": 303346,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 3264216,
+   "cached": 2900465,
+   "written": 363731,
+   "output": 14903,
+   "reasoning": 5604,
+   "calls": 10,
+   "usd": 2.696888,
+   "unpriced": 0,
+   "peak": 350492,
+   "median": 326256,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "qa": {
+   "input": 2043980,
+   "cached": 2031093,
+   "written": 12875,
+   "output": 7286,
+   "reasoning": 4626,
+   "calls": 6,
+   "usd": 0.6163616000000001,
+   "unpriced": 0,
+   "peak": 346697,
+   "median": 340877,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}
