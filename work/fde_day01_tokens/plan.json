@@ -1,0 +1,113 @@
+{
+  "meta": {"title": "Till I crack FDE - Day 01: tokens + context window (faceless, cloned voice)"},
+  "preset": "cinematic-3d-documentary",
+  "fps": 30,
+  "voice": "work/fde_day01_tokens/voice.wav",
+  "sfx": [
+    {"t": "@181", "name": "riser_synth", "gain": 0.2}
+  ],
+  "overlays": [
+    {"type": "ctitle", "s": "@0", "e": "@21e+0.1", "y": 0.14, "kicker": "till i crack fde · day 01", "text": "THE *STRAWBERRY* PROBLEM", "size": 64, "sfx": "whoosh_cinematic", "sfxGain": 0.45},
+    {"type": "sticker", "s": "@0", "e": "@27e", "y": 0.33, "name": "strawberry", "size": 300, "anim": "float", "sfx": null},
+    {"type": "chat", "s": "@0", "e": "@31e+0.2", "y": 0.58, "title": "chatgpt · aug 2024 · via techcrunch",
+     "msgs": [
+       {"from": "user", "text": "How many r's are in strawberry?", "at": "@0+0.2", "cps": 24},
+       {"from": "ai", "text": "There are *2* r's in \"strawberry\".", "at": "@22", "badAt": "@28"}
+     ]},
+    {"type": "spell", "s": "@28", "e": "@36e+0.2", "y": 0.33, "text": "STRAWBERRY", "kicker": "how many r's?", "countLabel": "r count",
+     "marks": [{"i": 2, "at": "@28+0.15"}, {"i": 7, "at": "@29+0.1"}, {"i": 8, "at": "@31"}]},
+    {"type": "ctitle", "s": "@37", "e": "@43e+0.3", "y": 0.36, "text": "NOT ~WORDS~", "size": 110, "flat": false},
+    {"type": "ctitle", "s": "@41", "e": "@43e+0.3", "y": 0.47, "text": "*TOKENS*", "size": 150, "sfx": "impact_deep", "sfxGain": 0.45},
+    {"type": "flash", "s": "@41", "e": "@41+0.25", "peak": 0.3, "sfx": null},
+
+    {"type": "globe", "s": "@44", "e": "@51e+0.35", "y": 0.6, "r": 250, "phase": 0.6, "sfx": null},
+    {"type": "ctitle", "s": "@44", "e": "@51e+0.35", "y": 0.16, "kicker": "till i crack an fde job", "text": "DAY 01", "outline": true, "size": 150, "sub": "tokens + context window", "sfx": "whoosh_cinematic", "sfxGain": 0.45},
+
+    {"type": "ctitle", "s": "@52", "e": "@70e+0.2", "y": 0.15, "kicker": "concept 01", "text": "WHAT IS A *TOKEN*?", "size": 72},
+    {"type": "tokens", "s": "@52", "e": "@75e+0.1", "y": 0.44, "kicker": "gpt-4o tokenizer · real ids",
+     "items": [
+       {"text": "How", "id": 5299, "at": "@56"}, {"text": " many", "id": 1991, "at": "@56+0.1"}, {"text": " r", "id": 428, "at": "@56+0.2"},
+       {"text": "'s", "id": 885, "at": "@56+0.3"}, {"text": " are", "id": 553, "at": "@56+0.4"}, {"text": " in", "id": 306, "at": "@56+0.5"},
+       {"text": " strawberry", "id": 101830, "at": "@56+0.6"}, {"text": "?", "id": 30, "at": "@56+0.7"}
+     ],
+     "idsAt": "@67", "count": "*8* TOKENS", "countAt": "@61", "hl": [6], "hlAt": "@74"},
+    {"type": "cnum", "s": "@76", "e": "@86e+0.3", "y": 0.4, "kicker": "'strawberry' =", "value": "101830", "scramble": true, "countDur": 0.9, "label": "ONE TOKEN", "sub": "a number · not letters"},
+    {"type": "ctitle", "s": "@80", "e": "@86e+0.3", "y": 0.64, "text": "~0~ R'S VISIBLE", "size": 60, "sfx": "error", "sfxGain": 0.3},
+
+    {"type": "ctitle", "s": "@87", "e": "@101e+0.2", "y": 0.15, "kicker": "the hindi token tax", "text": "HINDI = ~3.3×~ TOKENS", "size": 64},
+    {"type": "bars", "s": "@87", "e": "@101e+0.2", "y": 0.47, "kicker": "same sentence · gpt-4 tokenizer", "blocks": true, "max": 92,
+     "items": [
+       {"label": "ENGLISH", "value": 27, "text": "27", "color": "white", "at": "@89"},
+       {"label": "HINDI", "value": 90, "text": "90", "color": "red", "at": "@94", "sub": "source: openai · hello gpt-4o · may 2024"}
+     ]},
+
+    {"type": "news", "s": "@102", "e": "@112e", "y": 0.4, "w": 900, "masthead": "DD News", "date": "26 Nov 2026", "place": "", "section": "IndiaAI Mission",
+     "headline": "IndiaAI Mission-supported Chariot-1 Foundation Models Launched to Boost Indigenous AI Capabilities", "highlight": "Chariot-1",
+     "markColor": "rgba(244,196,95,0.85)", "size": 50, "bars": 4,
+     "dek": "The Ministry of Electronics and Information Technology (MeitY) on Thursday launched the Chariot-1 Foundation Models, developed by Chariot Artificial Intelligence Pvt. Ltd. under the IndiaAI Mission…",
+     "credit": "ddnews.gov.in · 26 Nov 2026"},
+    {"type": "cnum", "s": "@113", "e": "@122e+0.35", "y": 0.42, "kicker": "chariot-1 claims up to", "value": "2.5×", "label": "FEWER TOKENS", "sub": "indian-language text · vs openai's gpt tokeniser"},
+
+    {"type": "window", "s": "@123", "e": "@156e+0.3", "y": 0.49, "title": "CONTEXT WINDOW", "cols": 12, "rows": 6, "cell": 56, "fullLabel": "window full",
+     "segs": [
+       {"n": 18, "color": "white", "label": "prompt", "at": "@132"},
+       {"n": 30, "color": "alt", "label": "chat history", "at": "@133"},
+       {"n": 24, "color": "gold", "label": "answer", "at": "@136"}
+     ],
+     "scroll": {"at": "@146", "rows": 2, "color": "gold", "label": "oldest tokens → dropped", "dur": 1.4}},
+    {"type": "ctitle", "s": "@126", "e": "@142e", "y": 0.14, "kicker": "concept 02", "text": "AI'S *SHORT-TERM MEMORY*", "size": 56},
+    {"type": "ctitle", "s": "@149", "e": "@156e+0.3", "y": 0.14, "kicker": "why long chats go wrong", "text": "OLD MESSAGES → ~FORGOTTEN~", "size": 56},
+
+    {"type": "ctitle", "s": "@157", "e": "@182e+0.4", "y": 0.15, "kicker": "concept 03 · why long prompts cost more", "text": "INPUT + OUTPUT = *BILL*", "size": 66},
+    {"type": "turns", "s": "@167", "e": "@182e+0.4", "y": 0.5, "kicker": "every message re-sends the whole chat", "per": 500, "unit": "tokens billed after 5 messages",
+     "items": [{"at": "@167"}, {"at": "@170"}, {"at": "@172"}, {"at": "@174"}, {"at": "@178"}]},
+    {"type": "sticker", "s": "@180", "e": "@182e+0.4", "x": 0.84, "y": 0.62, "name": "money_with_wings", "size": 130, "anim": "float"},
+
+    {"type": "flash", "s": "@183", "e": "@183+0.25", "peak": 0.45},
+    {"type": "ctitle", "s": "@183", "e": "@196e+0.2", "y": 0.15, "kicker": "fde interview · question 01", "text": "FIT A *300-PAGE* CONTRACT\nINTO A MODEL?", "size": 64, "sfx": "whoosh_cinematic", "sfxGain": 0.45},
+    {"type": "pages", "s": "@187", "e": "@201e", "y": 0.52, "title": "MASTER SERVICES AGREEMENT"},
+    {"type": "cnum", "s": "@197", "e": "@211e+0.2", "y": 0.17, "kicker": "300 pages ≈", "value": "2,00,000", "label": "TOKENS", "size": 150, "sub": "~500 words a page · 100 tokens ≈ 75 words"},
+    {"type": "bars", "s": "@202", "e": "@211e+0.3", "y": 0.52, "kicker": "many models: 128k-token window (e.g. llama 3.3)",
+     "items": [{"label": "CONTRACT", "value": 200000, "text": "2,00,000", "color": "gold", "at": "@202+0.3", "sub": "300 pages"}],
+     "limit": {"value": 128000, "label": "128k window", "at": "@202"}},
+
+    {"type": "ctitle", "s": "@212", "e": "@217e+0.2", "y": 0.17, "kicker": "frontier models · ~1m tokens (nov 2026)", "text": "BIGGER WINDOW? *IT FITS.*", "size": 60},
+    {"type": "bars", "s": "@212", "e": "@217e+0.2", "y": 0.5,
+     "items": [{"label": "CONTRACT", "value": 200000, "text": "2,00,000", "color": "gold", "at": "@213", "sub": "fits · but…"}],
+     "limit": {"value": 1000000, "label": "1m window", "at": "@212"}},
+    {"type": "cnum", "s": "@218", "e": "@225e", "y": 0.42, "kicker": "every single question =", "value": "2,00,000", "label": "TOKENS BILLED", "color": "red", "sub": "the whole contract, re-sent each time"},
+    {"type": "curve", "s": "@226", "e": "@233e+0.4", "y": 0.45, "drawDur": 0.9, "kicker": "accuracy vs. where the answer sits", "yLabel": "accuracy",
+     "xLabels": ["start", "middle", "end"], "band": {"from": 0.3, "to": 0.7, "at": "@229", "label": "LOST IN THE MIDDLE"}, "source": "liu et al. · stanford · tacl 2024"},
+
+    {"type": "ctitle", "s": "@234", "e": "@242e+0.2", "y": 0.15, "kicker": "the fde answer · step 1", "text": "*CHUNKING*", "size": 90},
+    {"type": "chunks", "s": "@236", "e": "@245e", "y": 0.47,
+     "labels": ["§1.1", "§2.4", "§3.2", "§4.1", "§5.3", "§6.2", "§7.1", "§8.5", "§9.1", "§10.2", "§11.4", "§12.1"]},
+    {"type": "sticker", "s": "@240", "e": "@245e", "x": 0.85, "y": 0.29, "name": "scissors", "size": 130, "anim": "wiggle"},
+    {"type": "ctitle", "s": "@243", "e": "@247e+0.2", "y": 0.15, "kicker": "step 2", "text": "*EMBEDDINGS*", "size": 90},
+    {"type": "globe", "s": "@246", "e": "@261e+0.4", "x": 0.4, "y": 0.48, "mode": "cloud", "r": 380, "labelX": 1.0,
+     "query": {"at": "@250", "k": 5, "labels": ["§14.2", "§9.1", "§3.4", "§22.1", "§7.3"]}},
+    {"type": "ctitle", "s": "@248", "e": "@257e+0.2", "y": 0.15, "kicker": "step 3", "text": "RETRIEVE *TOP 5*", "size": 80},
+    {"type": "ctitle", "s": "@258", "e": "@261e+0.45", "y": 0.15, "kicker": "this is", "text": "*RAG*", "size": 160, "sub": "retrieval-augmented generation", "sfx": "impact_deep", "sfxGain": 0.45},
+    {"type": "flash", "s": "@261", "e": "@261+0.25", "peak": 0.3, "sfx": null},
+
+    {"type": "ctitle", "s": "@262", "e": "@274e+0.3", "y": 0.15, "kicker": "need the full summary?", "text": "*MAP-REDUCE*", "size": 96},
+    {"type": "tree", "s": "@265", "e": "@274e+0.3", "y": 0.52,
+     "levels": [
+       {"n": 8, "label": "sections", "at": "@265"},
+       {"n": 4, "label": "section summaries", "at": "@268"},
+       {"n": 1, "text": "FINAL SUMMARY", "at": "@271"}
+     ]},
+
+    {"type": "ctitle", "s": "@278", "e": "@287e+0.4", "y": 0.15, "kicker": "step 4", "text": "ALWAYS *CITE THE CLAUSE*", "size": 56},
+    {"type": "chat", "s": "@275", "e": "@287e+0.4", "y": 0.47, "title": "contract copilot · example",
+     "msgs": [
+       {"from": "user", "text": "What's the notice period for termination?", "at": "@275", "cps": 30},
+       {"from": "ai", "text": "*90 days'* written notice.", "at": "@277", "cite": "§14.2 · page 187", "citeAt": "@281"}
+     ]},
+    {"type": "sticker", "s": "@284", "e": "@287e+0.4", "x": 0.83, "y": 0.29, "name": "balance_scale", "size": 150, "anim": "float"},
+
+    {"type": "cend", "s": "@288", "e": "@298e+2.95", "kicker": "till i crack fde", "big": "DAY 01", "status": "complete",
+     "items": ["token = text ka *tukda*", "context window = *short-term memory*", "more tokens = more *bill*", "300 pages → *chunk + RAG*"],
+     "title": "FOLLOW FOR *DAY 02*", "tagline": "save this for your fde interview"}
+  ]
+}

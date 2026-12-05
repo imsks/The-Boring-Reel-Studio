@@ -13,3 +13,4 @@ Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its t
 | [jensen-returns-nvidia-face-zonos.mp4](jensen-returns-nvidia-face-zonos.mp4) · [sheet](jensen-returns-nvidia-face-zonos.jpg) | split-screen-explainer | 50 s | - | [work/jensen_v2](../work/jensen_v2/plan.json) |
 | [workshop-ad-editorial-paper.mp4](workshop-ad-editorial-paper.mp4) · [sheet](workshop-ad-editorial-paper.jpg) | paper-diagram-explainer | 54 s | 15.8M | [work/workshop_ad](../work/workshop_ad/plan.json) |
 | [workshop-ad-bold-brand.mp4](workshop-ad-bold-brand.mp4) · [sheet](workshop-ad-bold-brand.jpg) | paper-diagram-explainer | 54 s | 13.8M | [work/workshop_ad_v2](../work/workshop_ad_v2/plan.json) |
+| [fde-day01-tokens-context-window.mp4](fde-day01-tokens-context-window.mp4) · [sheet](fde-day01-tokens-context-window.jpg) | cinematic-3d-documentary | 103 s | 18.8M | [work/fde_day01_tokens](../work/fde_day01_tokens/plan.json) |

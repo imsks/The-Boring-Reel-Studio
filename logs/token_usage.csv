@@ -6,3 +6,4 @@ date,video,project,agents,models,calls,input_tokens,cached_tokens,cache_write_to
 2026-11-27,jensen-returns-nvidia-face-zonos,jensen_v2,,,0,0,0,0,0,0,0,,50.2,,,no local session logs found (agent without token logs?)
 2026-12-04,workshop-ad-bold-brand,workshop_ad_v2,copilot,claude-opus-5.5,19,6214954,5818333,396583,30430,13748,6245384,350492,54.3,3.755,copilot,same session as workshop-ad-editorial-paper; calls from the V2 folder creation on
 2026-12-04,workshop-ad-editorial-paper,workshop_ad,copilot,claude-opus-5.5,55,9808744,9523986,284644,145451,106913,9954195,284646,54.3,6.237,copilot,V1+V2 made in one session; split at work/workshop_ad_v2 creation
+2026-12-05,fde-day01-tokens-context-window,fde_day01_tokens,copilot,claude-opus-5.5 + claude-sonnet-5.5,55,18600074,18134386,465576,177020,92077,18777094,433460,102.8,9.150,copilot,
