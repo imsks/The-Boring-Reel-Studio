@@ -26,6 +26,7 @@ Looks (`"preset"` in plan.json; each reference video has a same-name `.jpg` cont
 |---|---|---|
 | `tech-talking-head` (default) | [edited/tech-talking-head.mp4](../edited/tech-talking-head.mp4) · [sheet](../edited/tech-talking-head.jpg) | bold-caps Hinglish captions, hook + step chips, cards/logos/clippings above the head, zoom cuts, SAVE THIS end card |
 | `aipm-faceless` | [edited/aipm-faceless.mp4](../edited/aipm-faceless.mp4) · [sheet](../edited/aipm-faceless.jpg) | no face, grid background, framework/pills screens, cloned voiceover |
+| `cinematic-3d-documentary` | [samples/cinematic-3d-documentary.mp4](../samples/cinematic-3d-documentary.mp4) · [sheet](../samples/cinematic-3d-documentary.jpg) · [example](../examples/fde-day01-tokens-context-window.jpg) · plan `work/fde_day01_tokens/` | faceless: `space` backdrop with film grain + vignette, extended letter-spaced titles that track in, metallic gold numbers, red failures, violet mono kickers; hand-projected 3D (`globe` planet / embedding cloud, `pages`) and data graphics (`tokens`, `window`, `bars`, `turns`, `chunks`, `tree`, `curve`), `cine` captions, cloned voiceover (§5) |
 | `quote-card-small-captions` | [samples/quote-card-small-captions.mp4](../samples/quote-card-small-captions.mp4) · [sheet](../samples/quote-card-small-captions.jpg) | small sentence-case captions above a quote image card |
 | `photo-row-serif-title` | [samples/photo-row-serif-title.mp4](../samples/photo-row-serif-title.mp4) · [sheet](../samples/photo-row-serif-title.jpg) | row of 3 photos + serif quote title on top, tiny pill captions |
 | `plain-centered-captions` | [samples/plain-centered-captions.mp4](../samples/plain-centered-captions.mp4) · [sheet](../samples/plain-centered-captions.jpg) | only small plain captions, nothing else |
@@ -142,6 +143,11 @@ python3 tools/render.py work/$P --name <final-name> --approved
 
 - Script tips: 1–2 sentences per line; `[pause=0.5]` at a line end for a longer beat; spell numbers as words when the
   phrasing matters ("बीस से ज़्यादा"). `--best-of 2..3` picks the take with the best voice similarity × clarity.
+- The take scores miss dropped and slurred words: run whisper on each `voice.segments.json` slice and compare with the
+  script. Lines ending in an English word + "." ("window.", "Day two.") tend to lose that word - end lines on a Hindi
+  word + "।"; give short English-heavy lines more Hindi context ("और ChatGPT का जवाब था: दो।"); write lone letters and
+  awkward names in Devanagari ("आर", "रैग", "स्ट्रॉबेरी"). Re-voice only the bad lines, splice them in at their segment
+  boundaries, then `tools/align_vo.py` (worked example: `work/fde_day01_tokens/`, sped up 1.1× with `atempo`).
 - Worked example: `work/aipm_demo/` → `examples/aipm-cloned-voice-demo.mp4`.
 - Stop the server when done (Ctrl-C / kill its PID) — it holds several GB of unified memory.
 

@@ -5,7 +5,8 @@ component: `docs/refs/component_gallery.jpg` (source: `renderer/src/demo-edit.js
 
 ## Time values
 
-Any `s`, `e`, `at`, `t` may be a number (seconds) or a **word reference** from `words.txt`:
+Any `s`, `e`, `at`, `t` (and any key ending in `At`: `hlAt`, `idsAt`, `countAt`, `badAt`, `citeAt`) may be a number
+(seconds) or a **word reference** from `words.txt`:
 `"@12"` = start of word 12 · `"@12e"` = end of word 12 · `"@12+0.3"` / `"@12e-0.1"` = with offset.
 
 ## Edit-level keys
@@ -13,13 +14,13 @@ Any `s`, `e`, `at`, `t` may be a number (seconds) or a **word reference** from `
 | key | example | notes |
 |---|---|---|
 | `preset` | `"photo-row-serif-title"` | fills every key the plan doesn't set from `styles/<name>.json` → `plan` (dicts like `captions` merge key by key) |
-| `theme` | `"tech"` | `tech`, `aipm`, `minimal`, `explainer` (teal accent), `paper` (white cards, ink text, crimson accent - for paper backdrops) |
+| `theme` | `"tech"` | `tech`, `aipm`, `minimal`, `explainer` (teal accent), `paper` (white cards, ink text, crimson accent - for paper backdrops), `cinema` (gold accent, red danger, violet `alt`, Archivo Expanded titles - cinematic look) |
 | `fps` | `30` | |
 | `source` | `{"video": "work/p/video.mp4", "anchorY": 0.52}` | talking head; `anchorY` = zoom origin (eye line). Omit for faceless. Split screen: `"split": 0.45` puts the camera below that line (eye line at 42% of it) and a `"panel"` (`paper` `dark` or CSS) above it. Framed: `"frame": {"keys": [{"t": 0, "x": 0.5, "y": 0.53, "w": 880, "h": 1060, "rot": -1.5, "zoom": 1}, {"t": "@29", "y": 0.4, "w": 640, "h": 740}], "border": 14, "radius": 30, "tape": true, "eye": 0.42}` puts the camera in a photo-print card on a full-frame `panel` (default `linen`); each key eases in over `ease` (0.6 s) from its `t`, unset fields carry over; `zoom` crops tighter on the face, `eye` = eye-line height in the card |
-| `background` | `"grid"` | faceless only: `grid`, `dark` |
+| `background` | `"grid"` | faceless only: `grid`, `dark`, `space` (starfield + nebula drift, with film grain + vignette over the whole frame) |
 | `voice` | `"work/p/voice.wav"` | voice track (from prepare.py or voiceover.py); faceless duration comes from it |
 | `tail` | `3.0` | seconds after the source/voice ends (end card) |
-| `captions` | `{"file": "captions.txt", "style": "bold-caps", "y": 0.78, "size": 74, "active": "bump"}` | styles `bold-caps`, `minimal`, `boxed`; active `bump`, `karaoke`, `none`; optional `font` (`display` `body` `serif` `hand` or a family from `renderer/src/fonts.ts`), `upper`, `weight`, `color`, `bg` (boxed pill colour) |
+| `captions` | `{"file": "captions.txt", "style": "bold-caps", "y": 0.78, "size": 74, "active": "bump"}` | styles `bold-caps`, `minimal`, `boxed`, `cine` (extended caps, soft dark halo); active `bump`, `karaoke`, `none`; optional `font` (`display` `body` `serif` `hand` or a family from `renderer/src/fonts.ts`), `upper`, `weight`, `color`, `bg` (boxed pill colour) |
 | `zooms` | `"auto"` or `[{"s":"@0","e":"@20","scale":1.1,"mode":"cut"}]` | modes `cut`, `smooth`, `push`; `zoomScale` for auto (1.1) |
 | `scrim` | `[{"s":0,"e":4,"strength":0.55}]` | top dark gradient for text over bright frames |
 | `progressBar` | `true` | |
@@ -64,6 +65,29 @@ Text fields accept `*accent*` markup (lime). Long titles auto-shrink to fit.
 | `broll` | `src`, `title`, `zoomFrom`, `zoomTo`, `darken` | full screen / whoosh |
 | `scene` | `bg` (`paper` warm-grey paper · `linen` flat off-white · `kraft` brown paper, history · `notebook` ruled paper · `dark` near-black blue · `binary` 0/1 columns · any CSS background), `h` (1 = full frame; `0.45` = only the split-screen panel, face stays visible); hides the camera, always drawn under the overlays that share its time. With a framed camera (`source.frame`) it swaps the page *behind* the card instead | full screen / none (hard cut) / swoosh_quick |
 | `tag` | `text`, `color` (`dark` `teal` `light` `ice` `red` `purple`, or `plain` = no box, accent text for kickers), `size` 30, `fg`, `bg` | .30 / pop / click_ui |
+
+### Cinematic components (`renderer/src/overlays/cinema.tsx`, theme `cinema`)
+
+Text markup: `*gold*` `~red~` `^violet^`. Colours by name: `gold` `red` `alt` (violet) `muted` `ok` `white` or CSS.
+They animate themselves in (layer `enter` none) and drift slowly; the layer fades them out. Gallery (demo 43–82 s, any
+theme works): `docs/refs/component_gallery_cinema.jpg`.
+
+| type | key props (defaults) | default y / sfx |
+|---|---|---|
+| `ctitle` | `text` (`\n` lines), `kicker` (violet mono), `sub` (muted mono), `size` 84, `color`, `outline` (hollow), `tracking` .05, `align`, `flat` (no metal) | .20 / swoosh_soft |
+| `cnum` | `value` (count-up "2,00,000", "2.5×"), `scramble` (digits roll then settle - ids), `countUp`, `kicker`, `label`, `sub`, `color` gold, `outline`, `size` 230 | .45 / impact_deep + riser (glitch_quick when scramble) |
+| `spell` | `text`, `marks[{i, at}]` (letter index lights gold), `count` (running count), `countLabel`, `kicker`, `dim` | .42 / click_ui per mark |
+| `globe` | `mode` `planet` (city-lights night side, atmosphere, `rings[{r, tilt, yaw, speed, sats}]`) or `cloud` (`clusters` 6, `query{at, k, labels}` = query point + beams to the k nearest, labels in a column at `labelX`), `r` 300, `spin` .2, `tilt` 14, `phase`, `n`, `seed` | .45 / sweep_scifi (+ sparkle_whoosh at query) |
+| `tokens` | `items[{text, id, at}]` chips (keep leading spaces), `kicker`, `idsAt` (ids fade in), `count` + `countAt`, `hl` (indices) + `hlAt` (spotlight, others dim), `size` 54, `stagger` | .45 / click per chip, ding at hlAt |
+| `chat` | `title`, `msgs[{from: user/ai, text, at, cps, badAt (red verdict + ✕), cite + citeAt (source chip)}]`, `think` .45, `w` 940, `size` 46 | .42 / typing, pop_message, error |
+| `window` | context-window grid: `title`, `cols` 12, `rows` 7, `cell` 56, `segs[{n, color, label, at, dur}]` fill in order, `fullLabel`, `scroll{at, rows, color, label, dur}` pushes old rows out the top in red | .46 / swoosh_tech, click_ui per seg, glitch at scroll |
+| `bars` | `items[{label, value, text, color, at, sub}]`, `limit{value, label, at}` (dashed line; the part past it turns red hatched), `blocks` (one block per unit), `max`, `w` 900 | .48 / swoosh_tech, swoosh_short per bar, error on overflow |
+| `turns` | chat re-send staircase: `items[{at, label}]` (row n = n blocks), `per` 500 tokens per message, `unit`, `kicker` | .48 / coins per row |
+| `pages` | 3D page stack dropping in and turning: `title` (top sheet), `n` 30, `w` 420, `h` 560, `rx` 56, `rz` -36, `turn` 10, `tint` + `tintAt` | .45 / paper_page |
+| `chunks` | clause cards flying out of the centre into a grid: `n` 12, `cols` 4, `labels`, `hl{at, idx}` | .47 / paper_slide, ding at hl |
+| `tree` | map-reduce pyramid: `levels[{n, label, at, text}]` bottom → top, links draw upward | .50 / swoosh_tech, pop per level |
+| `curve` | self-drawing line chart: `pts` (0..1), `xLabels`, `yLabel`, `band{from, to, at, label}` (red region), `source`, `drawDur` 1.4 | .47 / swoosh_tech |
+| `cend` | full-screen series outro: `kicker`, `big` ("DAY 01", hollow), `status`, `items[]`, `title` ("FOLLOW FOR *DAY 02*"), `tagline`, `emoji` | full screen / whoosh_cinematic |
 
 Assets: names for `sticker`/`emoji`, `sfx`, `music` are listed in `assets/manifest.json`; Lucide icon names at
 lucide.dev (kebab-case); logo slugs at simpleicons.org plus `assets/logos/*.svg` (aws, linkedin, openai, twitter…).

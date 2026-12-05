@@ -1,0 +1,22 @@
+{
+  "label": "Cinematic 3D documentary (faceless)",
+  "reference": "samples/cinematic-3d-documentary.mp4",
+  "look": "Faceless documentary on near-black space (starfield, slow nebula drift, film grain, vignette): extended letter-spaced titles (Archivo Expanded) that track in out of a blur, metallic gold numbers, red for failures and limits, violet mono kickers and dates. Hero visuals are hand-projected 3D and data graphics instead of supplied renders: a night-side city-lights planet with orbit rings and satellites, embedding point clouds with retrieval beams, a 3D page stack, token chips with real ids, a context-window grid, bars with a limit line, a re-send staircase, a map-reduce tree, curves. Cloned voiceover, cinematic captions low on screen, slow drift on every shot. Example: work/fde_day01_tokens/ (FDE series, day 1).",
+  "captions": "Romanized Hinglish, 2-4 words per chunk, at most one *keyword* (gold) per chunk; style cine (extended caps with a soft dark halo, no outline) at y 0.8.",
+  "overlays": [
+    "Hook (0-3 s): the claim as a real moment - chat (user question types in, AI answer with badAt = red verdict) or a spell/cnum reveal - visible within 0.2 s.",
+    "Chapter cards: ctitle with a violet mono kicker ('TILL I CRACK FDE - DAY 01', 'FDE INTERVIEW - Q1') and a muted mono sub; outline: true for a big hollow 'DAY 01' over the planet.",
+    "One hero visual per beat in the middle (y 0.40-0.55): globe (planet | cloud + query), tokens, window, bars, turns, pages, chunks, tree, curve; a ctitle or cnum above it (y 0.13-0.22), never two heroes at once; captions-only breathing room every ~15 s.",
+    "Numbers: cnum in gold (count-up; scramble for ids); failures and limits in red (~text~, color red, bars limit overflow); dates and sources as violet or muted mono lines.",
+    "Real news: ctitle/cnum with outlet + date as the mono kicker and the exact claim as the sub - verified like a clipping (docs/STYLE.md section 8).",
+    "End: cend (series kicker, hollow 'DAY NN', status, numbered recap, 'FOLLOW FOR *DAY NN+1*') in the tail, z 100."
+  ],
+  "plan": {
+    "theme": "cinema",
+    "background": "space",
+    "tail": 3.0,
+    "progressBar": true,
+    "music": {"name": "curiosity", "gain_db": -13},
+    "captions": {"style": "cine", "y": 0.8, "size": 46}
+  }
+}

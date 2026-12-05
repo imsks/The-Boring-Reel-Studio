@@ -29,6 +29,11 @@ SFX_DEFAULTS = {
     'flash': ('impact', 0.35), 'endcard': ('whoosh_cinematic', 0.5), 'broll': ('whoosh', 0.4),
     'framework': ('swoosh_tech', 0.4), 'pills': (None, 0), 'scene': ('swoosh_quick', 0.3), 'tag': ('click_ui', 0.3),
     'flow': (None, 0), 'comment': ('pop_whoosh', 0.4),
+    # cinematic look (renderer/src/overlays/cinema.tsx)
+    'ctitle': ('swoosh_soft', 0.3), 'cnum': ('impact_deep', 0.45), 'spell': (None, 0), 'globe': ('sweep_scifi', 0.3),
+    'tokens': (None, 0), 'chat': (None, 0), 'window': ('swoosh_tech', 0.35), 'bars': ('swoosh_tech', 0.3),
+    'turns': (None, 0), 'pages': ('paper_page', 0.5), 'chunks': ('paper_slide', 0.45), 'tree': ('swoosh_tech', 0.3),
+    'curve': ('swoosh_tech', 0.3), 'cend': ('whoosh_cinematic', 0.5),
 }
 
 
@@ -74,8 +79,9 @@ def resolver(words):
 
 
 def resolve_tree(node, res):
-    if isinstance(node, dict):
-        return {k: (res(v) if k in ('s', 'e', 'at', 't') and isinstance(v, (str, int, float)) else resolve_tree(v, res))
+    if isinstance(node, dict):  # time keys: s, e, at, t and any camelCase "...At" (hlAt, citeAt, ...)
+        return {k: (res(v) if (k in ('s', 'e', 'at', 't') or k.endswith('At')) and isinstance(v, (str, int, float))
+                    else resolve_tree(v, res))
                 for k, v in node.items()}
     if isinstance(node, list):
         return [resolve_tree(x, res) for x in node]
@@ -180,6 +186,47 @@ def default_sfx(o):
             out.append({'t': o['reply']['at'], 'name': 'pop_message', 'gain': 0.45})
     if typ == 'stat' and o.get('countUp', True):
         out.append({'t': o['s'] + 0.1, 'name': 'riser', 'gain': 0.18})
+    if typ == 'cnum' and not o.get('scramble') and o.get('countUp', True):
+        out.append({'t': o['s'] + 0.1, 'name': 'riser', 'gain': 0.16})
+    if typ == 'cnum' and o.get('scramble'):
+        out.append({'t': o['s'] + 0.1, 'name': 'glitch_quick', 'gain': 0.3})
+    if typ == 'spell':
+        out += [{'t': m['at'], 'name': 'click_ui', 'gain': 0.45} for m in o.get('marks', []) if 'at' in m]
+    if typ == 'tokens':
+        for i, it in enumerate(o.get('items', [])):
+            out.append({'t': it.get('at', o['s'] + 0.15 + i * o.get('stagger', 0.1)), 'name': 'click', 'gain': 0.28})
+        if 'hlAt' in o:
+            out.append({'t': o['hlAt'], 'name': 'ding', 'gain': 0.35})
+    if typ == 'chat':
+        for m in o.get('msgs', []):
+            if m.get('from') == 'ai':
+                out.append({'t': m['at'] + o.get('think', 0.45), 'name': 'pop_message', 'gain': 0.4})
+            else:
+                text = m['text'].replace('*', '')
+                out.append({'t': m['at'], 'name': 'typing', 'gain': 0.3, 'dur': round(len(text) / m.get('cps', 26), 2)})
+            if 'badAt' in m:
+                out.append({'t': m['badAt'], 'name': 'error', 'gain': 0.45})
+            if 'cite' in m and 'citeAt' in m:
+                out.append({'t': m['citeAt'], 'name': 'click_check', 'gain': 0.4})
+    if typ == 'window':
+        out += [{'t': sg['at'], 'name': 'click_ui', 'gain': 0.3} for sg in o.get('segs', []) if 'at' in sg]
+        if 'at' in o.get('scroll', {}):
+            out.append({'t': o['scroll']['at'], 'name': 'glitch', 'gain': 0.3})
+    if typ == 'bars':
+        out += [{'t': it['at'], 'name': 'swoosh_short', 'gain': 0.3} for it in o.get('items', []) if 'at' in it]
+        lim = o.get('limit')
+        if lim:
+            for it in o.get('items', []):
+                if 'at' in it and it['value'] > lim['value']:
+                    out.append({'t': round(it['at'] + 0.55 * o.get('fillDur', 1.1), 3), 'name': 'error', 'gain': 0.4})
+    if typ == 'turns':
+        out += [{'t': it['at'], 'name': 'coins', 'gain': 0.28} for it in o.get('items', []) if 'at' in it]
+    if typ == 'chunks' and 'at' in o.get('hl', {}):
+        out.append({'t': o['hl']['at'], 'name': 'ding', 'gain': 0.35})
+    if typ == 'tree':
+        out += [{'t': lv['at'], 'name': 'pop', 'gain': 0.35} for lv in o.get('levels', []) if 'at' in lv]
+    if typ == 'globe' and 'at' in o.get('query', {}):
+        out.append({'t': o['query']['at'], 'name': 'sparkle_whoosh', 'gain': 0.35})
     if typ == 'endcard':
         out.append({'t': o['s'] + 0.25 + 0.12 * len(o.get('items', [])), 'name': 'impact_intro', 'gain': 0.4})
     return out

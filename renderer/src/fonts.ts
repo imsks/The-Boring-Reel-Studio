@@ -1,7 +1,7 @@
 import {loadFont} from '@remotion/fonts';
 import {staticFile} from 'remotion';
 
-const FONTS: {family: string; file: string; weight?: string; style?: string}[] = [
+const FONTS: {family: string; file: string; weight?: string; style?: string; stretch?: string}[] = [
   {family: 'Montserrat', file: 'Montserrat.ttf', weight: '100 900'},
   {family: 'Montserrat', file: 'Montserrat-Italic.ttf', weight: '100 900', style: 'italic'},
   {family: 'Inter', file: 'Inter.ttf', weight: '100 900'},
@@ -23,6 +23,9 @@ const FONTS: {family: string; file: string; weight?: string; style?: string}[] =
   {family: 'JetBrains Mono', file: 'JetBrainsMono.ttf', weight: '100 800'},
   {family: 'Noto Sans Devanagari', file: 'NotoSansDevanagari.ttf', weight: '100 900'},
   {family: 'Space Grotesk', file: 'SpaceGrotesk.ttf', weight: '300 700'},
+  {family: 'Archivo', file: 'Archivo.ttf', weight: '100 900', stretch: '62% 125%'},
+  // same variable file pinned to its widest cut: the cinematic look's extended documentary titles
+  {family: 'Archivo Expanded', file: 'Archivo.ttf', weight: '100 900', stretch: '125%'},
 ];
 
 let started = false;
@@ -32,7 +35,13 @@ export const loadAllFonts = () => {
   if (started) return;
   started = true;
   for (const f of FONTS) {
-    loadFont({family: f.family, url: staticFile(`assets/fonts/${f.file}`), weight: f.weight ?? '400', style: f.style ?? 'normal'}).catch(
+    loadFont({
+      family: f.family,
+      url: staticFile(`assets/fonts/${f.file}`),
+      weight: f.weight ?? '400',
+      style: f.style ?? 'normal',
+      ...(f.stretch ? {stretch: f.stretch} : {}),
+    }).catch(
       (e) => console.error(`font ${f.file} failed`, e),
     );
   }

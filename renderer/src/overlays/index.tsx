@@ -4,14 +4,15 @@ import {clamp, easeOut, lerp, prog} from '../anim';
 import type {Theme} from '../theme';
 import type {Enter, Exit, OverlayBase} from '../types';
 import {mediaOverlays} from './media';
+import {cinemaOverlays} from './cinema';
 import {pmOverlays} from './pm';
 import {textOverlays} from './text';
 import type {OverlayProps} from './types';
 import {uiOverlays} from './ui';
 
-export const REGISTRY: Record<string, React.FC<OverlayProps>> = {...textOverlays, ...mediaOverlays, ...uiOverlays, ...pmOverlays};
+export const REGISTRY: Record<string, React.FC<OverlayProps>> = {...textOverlays, ...mediaOverlays, ...uiOverlays, ...pmOverlays, ...cinemaOverlays};
 
-const FULLSCREEN = new Set(['flash', 'endcard', 'broll', 'scene']);
+const FULLSCREEN = new Set(['flash', 'endcard', 'broll', 'scene', 'cend']);
 
 // default centre position + entrance per type (overlay zone for talking heads is the top third)
 export const DEFAULTS: Record<string, {x?: number; y?: number; enter?: Enter; exit?: Exit}> = {
@@ -40,6 +41,21 @@ export const DEFAULTS: Record<string, {x?: number; y?: number; enter?: Enter; ex
   pills: {y: 0.45, enter: 'none', exit: 'fade'},
   flow: {y: 0.7, enter: 'fade'},
   comment: {y: 0.7, enter: 'slide-up'},
+  // cinematic components animate themselves in; the layer only fades them out
+  ctitle: {y: 0.2, enter: 'none'},
+  cnum: {y: 0.45, enter: 'none'},
+  spell: {y: 0.42, enter: 'none'},
+  globe: {y: 0.45, enter: 'none'},
+  tokens: {y: 0.45, enter: 'none'},
+  chat: {y: 0.42, enter: 'fade'},
+  window: {y: 0.46, enter: 'none'},
+  bars: {y: 0.48, enter: 'fade'},
+  turns: {y: 0.48, enter: 'fade'},
+  pages: {y: 0.45, enter: 'none'},
+  chunks: {y: 0.47, enter: 'none'},
+  tree: {y: 0.5, enter: 'fade'},
+  curve: {y: 0.47, enter: 'none'},
+  cend: {enter: 'none', exit: 'none'},
 };
 
 const OUT = 0.22;

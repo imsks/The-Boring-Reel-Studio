@@ -4,6 +4,7 @@ import {clamp, easeInOut, lerp, prog} from './anim';
 import {Captions} from './Captions';
 import {loadAllFonts} from './fonts';
 import {OverlayLayer} from './overlays';
+import {Space, SpaceTop} from './overlays/cinema';
 import {Backdrop} from './primitives';
 import {themeOf} from './theme';
 import type {CameraFrame, Edit, FrameKey, Zoom} from './types';
@@ -203,7 +204,7 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
 
   return (
     <AbsoluteFill style={{backgroundColor: theme.ink}}>
-      {edit.background && edit.background !== 'none' ? <Background kind={edit.background} ink={theme.ink} /> : null}
+      {edit.background === 'space' ? <Space /> : edit.background && edit.background !== 'none' ? <Background kind={edit.background} ink={theme.ink} /> : null}
       {edit.source && framed ? (
         <>
           <Backdrop kind={edit.source.panel ?? 'linen'} />
@@ -245,6 +246,7 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
       {over.map((o, i) => (
         <OverlayLayer key={`o${i}`} o={o} theme={theme} />
       ))}
+      {edit.background === 'space' ? <SpaceTop /> : null}
       {edit.progressBar ? (
         <div style={{position: 'absolute', left: 0, top: 0, height: 7, width: `${(frame / Math.max(1, durationInFrames - 1)) * 100}%`, background: theme.accent}} />
       ) : null}

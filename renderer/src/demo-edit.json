@@ -5,7 +5,7 @@
  "fps": 30,
  "width": 1080,
  "height": 1920,
- "duration": 43.0,
+ "duration": 82.0,
  "theme": "aipm",
  "background": "grid",
  "progressBar": true,
@@ -436,6 +436,333 @@
    "text": "scene binary",
    "color": "teal",
    "y": 0.8
+  },
+  {
+   "type": "ctitle",
+   "s": 43.0,
+   "e": 46.0,
+   "y": 0.2,
+   "kicker": "cinematic · ctitle",
+   "text": "AI DOESN'T READ\n*WORDS*",
+   "sub": "it reads tokens",
+   "size": 90
+  },
+  {
+   "type": "cnum",
+   "s": 43.0,
+   "e": 46.0,
+   "y": 0.56,
+   "kicker": "300 pages ≈",
+   "value": "2,00,000",
+   "label": "TOKENS",
+   "size": 170
+  },
+  {
+   "type": "spell",
+   "s": 46.0,
+   "e": 49.0,
+   "y": 0.28,
+   "text": "STRAWBERRY",
+   "countLabel": "r count",
+   "marks": [
+    {
+     "i": 2,
+     "at": 46.4
+    },
+    {
+     "i": 7,
+     "at": 46.8
+    },
+    {
+     "i": 8,
+     "at": 47.2
+    }
+   ]
+  },
+  {
+   "type": "chat",
+   "s": 46.0,
+   "e": 49.0,
+   "y": 0.64,
+   "title": "chat",
+   "msgs": [
+    {
+     "from": "user",
+     "text": "How many r's are in strawberry?",
+     "at": 46.1,
+     "cps": 40
+    },
+    {
+     "from": "ai",
+     "text": "There are *2* r's.",
+     "at": 47.0,
+     "badAt": 47.9
+    }
+   ]
+  },
+  {
+   "type": "globe",
+   "s": 49.0,
+   "e": 52.0,
+   "y": 0.52,
+   "r": 260
+  },
+  {
+   "type": "ctitle",
+   "s": 49.0,
+   "e": 52.0,
+   "y": 0.12,
+   "text": "DAY 01",
+   "outline": true,
+   "size": 140,
+   "kicker": "globe · planet"
+  },
+  {
+   "type": "tokens",
+   "s": 52.0,
+   "e": 55.0,
+   "y": 0.45,
+   "kicker": "tokens",
+   "items": [
+    {
+     "text": "How",
+     "id": 5299
+    },
+    {
+     "text": " many",
+     "id": 1991
+    },
+    {
+     "text": " r",
+     "id": 428
+    },
+    {
+     "text": "'s",
+     "id": 885
+    },
+    {
+     "text": " are",
+     "id": 553
+    },
+    {
+     "text": " in",
+     "id": 306
+    },
+    {
+     "text": " strawberry",
+     "id": 101830
+    },
+    {
+     "text": "?",
+     "id": 30
+    }
+   ],
+   "count": "*8* TOKENS",
+   "hl": [
+    6
+   ],
+   "hlAt": 53.6
+  },
+  {
+   "type": "window",
+   "s": 55.0,
+   "e": 58.0,
+   "y": 0.45,
+   "title": "CONTEXT WINDOW",
+   "rows": 6,
+   "fullLabel": "window full",
+   "segs": [
+    {
+     "n": 18,
+     "color": "white",
+     "label": "prompt",
+     "at": 55.2,
+     "dur": 0.4
+    },
+    {
+     "n": 30,
+     "color": "alt",
+     "label": "history",
+     "at": 55.6,
+     "dur": 0.4
+    },
+    {
+     "n": 24,
+     "color": "gold",
+     "label": "answer",
+     "at": 56.0,
+     "dur": 0.4
+    }
+   ],
+   "scroll": {
+    "at": 56.6,
+    "rows": 2,
+    "label": "oldest tokens → dropped",
+    "dur": 0.8
+   }
+  },
+  {
+   "type": "bars",
+   "s": 58.0,
+   "e": 61.0,
+   "y": 0.3,
+   "kicker": "bars · blocks",
+   "blocks": true,
+   "max": 92,
+   "items": [
+    {
+     "label": "ENGLISH",
+     "value": 27,
+     "text": "27",
+     "color": "white",
+     "at": 58.1
+    },
+    {
+     "label": "HINDI",
+     "value": 90,
+     "text": "90",
+     "color": "red",
+     "at": 58.4
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "s": 58.0,
+   "e": 61.0,
+   "y": 0.66,
+   "kicker": "bars · limit",
+   "items": [
+    {
+     "label": "CONTRACT",
+     "value": 200000,
+     "text": "2,00,000",
+     "color": "gold",
+     "at": 58.3
+    }
+   ],
+   "limit": {
+    "value": 128000,
+    "label": "128k window",
+    "at": 58.1
+   }
+  },
+  {
+   "type": "turns",
+   "s": 61.0,
+   "e": 64.0,
+   "y": 0.45,
+   "kicker": "turns",
+   "items": [
+    {
+     "at": 61.1
+    },
+    {
+     "at": 61.4
+    },
+    {
+     "at": 61.7
+    },
+    {
+     "at": 62.0
+    },
+    {
+     "at": 62.300000000000004
+    }
+   ]
+  },
+  {
+   "type": "pages",
+   "s": 64.0,
+   "e": 67.0,
+   "y": 0.45
+  },
+  {
+   "type": "chunks",
+   "s": 67.0,
+   "e": 70.0,
+   "y": 0.45,
+   "hl": {
+    "at": 68.4,
+    "idx": [
+     1,
+     6,
+     9
+    ]
+   }
+  },
+  {
+   "type": "globe",
+   "s": 70.0,
+   "e": 73.0,
+   "x": 0.42,
+   "y": 0.45,
+   "mode": "cloud",
+   "r": 360,
+   "query": {
+    "at": 70.6,
+    "k": 5,
+    "labels": [
+     "§14.2",
+     "§9.1",
+     "§3.4",
+     "§22.1",
+     "§7.3"
+    ]
+   }
+  },
+  {
+   "type": "tree",
+   "s": 73.0,
+   "e": 76.0,
+   "y": 0.45,
+   "levels": [
+    {
+     "n": 8,
+     "label": "sections",
+     "at": 73.1
+    },
+    {
+     "n": 4,
+     "label": "summaries",
+     "at": 73.6
+    },
+    {
+     "n": 1,
+     "at": 74.1
+    }
+   ]
+  },
+  {
+   "type": "curve",
+   "s": 76.0,
+   "e": 79.0,
+   "y": 0.45,
+   "kicker": "curve",
+   "xLabels": [
+    "start",
+    "middle",
+    "end"
+   ],
+   "drawDur": 0.9,
+   "band": {
+    "from": 0.3,
+    "to": 0.7,
+    "at": 77.2,
+    "label": "LOST IN THE MIDDLE"
+   }
+  },
+  {
+   "type": "cend",
+   "s": 79.0,
+   "e": 82.0,
+   "big": "DAY 01",
+   "status": "complete",
+   "items": [
+    "token = text ka *tukda*",
+    "more tokens = more *bill*"
+   ],
+   "title": "FOLLOW FOR *DAY 02*"
   }
  ],
  "sfx": []

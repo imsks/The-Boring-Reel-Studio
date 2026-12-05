@@ -8,6 +8,8 @@ const STYLE = {
   'bold-caps': {size: 78, weight: 900, upper: true, stroke: 14, family: 'display' as const, track: -1},
   minimal: {size: 52, weight: 600, upper: false, stroke: 0, family: 'body' as const, track: 0},
   boxed: {size: 68, weight: 900, upper: true, stroke: 0, family: 'display' as const, track: -0.5},
+  // cinematic: extended caps with a soft dark halo instead of an outline
+  cine: {size: 46, weight: 800, upper: true, stroke: 0, family: 'display' as const, track: 1.5},
 };
 
 const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: CaptionsData; layer: 'stroke' | 'fill'}> = ({
@@ -90,7 +92,12 @@ export const Captions: React.FC<{cap: CaptionsData; theme: Theme}> = ({cap, them
           background: boxed ? cap.bg ?? 'rgba(14,14,14,0.9)' : 'transparent',
           borderRadius: boxed ? size * 0.32 : 0,
           padding: boxed ? `${size * 0.15}px ${size * 0.38}px ${size * 0.2}px` : 0,
-          textShadow: st === 'minimal' ? '0 3px 14px rgba(0,0,0,0.75)' : undefined,
+          textShadow:
+            st === 'minimal'
+              ? '0 3px 14px rgba(0,0,0,0.75)'
+              : st === 'cine'
+                ? '0 2px 4px rgba(0,0,0,0.9), 0 6px 26px rgba(0,0,0,0.95)'
+                : undefined,
         }}
       >
         {st === 'bold-caps' ? (

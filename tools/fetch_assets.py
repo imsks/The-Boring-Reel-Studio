@@ -44,6 +44,7 @@ FONTS = {  # local file name -> google/fonts repo path (all OFL / Apache-2.0)
     'PermanentMarker.ttf': 'apache/permanentmarker/PermanentMarker-Regular.ttf',
     'JetBrainsMono.ttf': 'ofl/jetbrainsmono/JetBrainsMono[wght].ttf',
     'NotoSansDevanagari.ttf': 'ofl/notosansdevanagari/NotoSansDevanagari[wdth,wght].ttf',
+    'Archivo.ttf': 'ofl/archivo/Archivo[wdth,wght].ttf',  # wdth 125 = the cinematic look's extended titles
 }
 
 MIXKIT_SFX = {  # name -> Mixkit SFX id (Mixkit Sound Effects Free License: free for video use, no attribution)
@@ -90,6 +91,7 @@ FLUENT = [  # Microsoft Fluent Emoji 3D (MIT). Names are the repo folder names.
     'Stop sign', 'No entry', 'Prohibited', 'Red question mark', 'Red exclamation mark', 'Double exclamation mark',
     'Information', 'Up arrow', 'Down arrow', 'Right arrow', 'Counterclockwise arrows button', 'Infinity',
     'Green circle', 'Red circle', 'Yellow circle', 'Light bulb',
+    'Strawberry', 'Page facing up', 'Balance scale', 'Scissors', 'Money with wings',
 ]
 
 SVGL = {  # brand logos simple-icons lacks (svgl.app); simple-icons covers the rest at render time

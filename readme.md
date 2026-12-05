@@ -42,6 +42,7 @@ Tip: start a **new chat for every video** - it is faster and uses far less AI.
 |---|---|
 | **My usual style** (default) | big bold captions, cards and logos above my head, zooms, a "SAVE THIS" ending · [preview](edited/tech-talking-head.jpg) |
 | **Faceless, in my voice** | no camera needed: animated slides with my cloned voice · [preview](edited/aipm-faceless.jpg) |
+| **Cinematic documentary, faceless** | dark space, a glowing night-side planet, 3D page stacks and point clouds, wide gold titles and numbers, film grain; my cloned voice · [reference](samples/cinematic-3d-documentary.jpg) · [example](examples/fde-day01-tokens-context-window.jpg) |
 | **My face, no filming** | paper explainer on top, my lip-synced face below, karaoke captions; my recorded or cloned voice · [preview](examples/jensen-returns-nvidia-face.jpg) |
 | **Paper explainer, my face in a frame** | my video in a photo frame on a paper page that moves to make room for diagrams, big serif key phrases with a highlighter, captions that light up as I speak · [reference](samples/paper-diagram-explainer.jpg) |
 | **Quote card** | small captions over a picture with one key line · [preview](samples/quote-card-small-captions.jpg) |

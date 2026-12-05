@@ -9,6 +9,7 @@ export type Theme = {
   muted: string;
   danger: string;
   ok: string;
+  alt: string; // secondary accent: dates, mono kickers, "other" data
   paper: string;
   display: string;
   body: string;
@@ -29,6 +30,7 @@ const base: Theme = {
   muted: 'rgba(255,255,255,0.62)',
   danger: '#FF4D4F',
   ok: '#2BD576',
+  alt: '#A68AFA',
   paper: '#F3EEE2',
   display: 'Montserrat',
   body: 'Inter',
@@ -54,6 +56,23 @@ export const THEMES: Record<string, Theme> = {
     text: '#141414',
     muted: 'rgba(20,20,20,0.55)',
     shadow: '0 18px 44px rgba(60,48,36,0.20), 0 4px 12px rgba(60,48,36,0.14)',
+  },
+  // cinematic 3D documentary: near-black space, gold numbers, red failures, violet mono dates, extended titles
+  cinema: {
+    ...base,
+    accent: '#F4C45F',
+    accentInk: '#140E02',
+    ink: '#020306',
+    card: 'rgba(10,13,20,0.82)',
+    cardSolid: '#0A0D14',
+    line: 'rgba(255,255,255,0.14)',
+    text: '#F3F4F6',
+    muted: 'rgba(214,222,235,0.58)',
+    danger: '#FF3B30',
+    ok: '#3DDC97',
+    alt: '#9D8CFF',
+    display: 'Archivo Expanded',
+    shadow: '0 30px 80px rgba(0,0,0,0.6), 0 8px 20px rgba(0,0,0,0.4)',
   },
 };
 

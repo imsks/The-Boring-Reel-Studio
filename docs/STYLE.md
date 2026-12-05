@@ -13,6 +13,7 @@ video. Each look is also a preset (`styles/<name>.json`, `"preset": "<name>"` in
 |---|---|---|
 | Creator on camera, tech/career advice (default) | **Tech talking-head** | `edited/tech-talking-head.jpg`, `examples/real-world-projects.jpg` · `tech-talking-head` |
 | AI PM interview / product case, no face | **AI PM faceless** (motion graphics + cloned voiceover) | `edited/aipm-faceless.jpg`, `examples/aipm-cloned-voice-demo.jpg` · `aipm-faceless` |
+| Faceless tech concept / FDE series episode (or "like samples/cinematic-3d-documentary") | **Cinematic 3D documentary** (space backdrop, 3D planet / point clouds / page stacks, gold numbers, cloned voiceover) | `samples/cinematic-3d-documentary.jpg`, `examples/fde-day01-tokens-context-window.jpg` · `cinematic-3d-documentary` (§11) |
 | Tech explainer: how a technology works / its history (or "like samples/split-screen-explainer") | **Split-screen explainer** (paper panel on top, face below, full-screen diagram scenes) | `samples/split-screen-explainer.jpg`, `samples/split-screen-explainer-binary.jpg` · `split-screen-explainer` |
 | Explainer or offer/ad on camera (or "like samples/paper-diagram-explainer") | **Paper explainer, face in a frame** (camera in a photo-print card on paper, serif key phrases, line-art diagrams) | `samples/paper-diagram-explainer.jpg` · `paper-diagram-explainer` |
 | Quote / motivational / non-tech | **Minimal** (small captions, image card or serif top title) | `samples/*.jpg` · `quote-card-small-captions`, `photo-row-serif-title`, `plain-centered-captions` |
@@ -92,3 +93,23 @@ video. Each look is also a preset (`styles/<name>.json`, `"preset": "<name>"` in
   face band, so move them to fit the new footage (never cover the face).
 - Photos/images: the creator's own stills, user-supplied images, CC0 (`assets/textures`) or brand logos — never random
   web photos.
+
+## 11. Cinematic 3D documentary (faceless)
+
+Preset `cinematic-3d-documentary` (`styles/cinematic-3d-documentary.json`), components in
+`renderer/src/overlays/cinema.tsx`. Worked example: `work/fde_day01_tokens/` → `examples/fde-day01-tokens-context-window.jpg`.
+
+- Theme `cinema`: near-black space (`background: "space"`, film grain + vignette over everything), gold `#F4C45F`
+  metallic numbers and keywords, red `#FF3B30` for failures/limits, violet `#9D8CFF` mono kickers and dates.
+  Titles in **Archivo Expanded** 800–900 caps with tracking; kickers/sources in JetBrains Mono. Markup: `*gold*`
+  `~red~` `^violet^`.
+- Layout: title band (`ctitle` / `cnum` kicker + line) at y .13–.22, one hero visual at y .40–.55, captions (`cine`)
+  at y .80. Never two heroes at once; the title band changes with each step ("STEP 1 · CHUNKING").
+- Grammar: hook = a real moment (chat with a red verdict, letters lighting up, a scrambled id resolving); chapter
+  cards = kicker + big title (hollow `outline` for "DAY 01") over the `globe` planet; numbers = `cnum` count-up (red
+  for costs/failures); claims about the world = a verified `news` clipping, then the number as a "claims up to" `cnum`;
+  concepts = data graphics (`tokens`, `window`, `bars` with `limit`, `turns`, `chunks`, `globe` cloud + `query`, `tree`,
+  `curve`); end = `cend` (series kicker, hollow DAY NN, recap, "FOLLOW FOR *DAY NN+1*").
+- Everything drifts slowly (each component pushes in ~3–5 % over its life); flashes only on chapter starts.
+- Sound: whoosh_cinematic on chapter cards, impact_deep on reveals, riser into the interview question, music
+  `curiosity` at −13 dB.
