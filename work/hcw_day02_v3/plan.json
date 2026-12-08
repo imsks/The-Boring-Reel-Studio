@@ -1,0 +1,344 @@
+{
+ "meta": {
+  "title": "30 Days of How Computers Work - Day 2 (V3 minimal micro-animations)",
+  "handle": "@theboringfounder",
+  "notes": "Same cut/voice as work/hcw_day02. Scenes = renderer/src/overlays/micro.tsx."
+ },
+ "theme": "minimal",
+ "fps": 30,
+ "tail": 2.5,
+ "source": {
+  "video": "work/hcw_day02/video.mp4",
+  "panel": "dark",
+  "anchorY": 0.5,
+  "frame": {
+   "border": 0,
+   "radius": 24,
+   "tape": false,
+   "eye": 0.5,
+   "keys": [
+    {
+     "t": 0,
+     "x": 0.5,
+     "y": 0.33,
+     "w": 1000,
+     "h": 563,
+     "rot": 0,
+     "zoom": 1
+    }
+   ]
+  }
+ },
+ "voice": "work/hcw_day02/voice.wav",
+ "zooms": [],
+ "progressBar": false,
+ "sfxDefaults": false,
+ "music": {
+  "name": "lofi_sweet_september",
+  "gain_db": -17
+ },
+ "captions": {
+  "file": "captions.txt",
+  "style": "minimal",
+  "y": 0.515,
+  "size": 42,
+  "active": "none",
+  "color": "#FFFFFF"
+ },
+ "sfx": [
+  {
+   "t": "@112",
+   "name": "click_ui",
+   "gain": 0.25
+  },
+  {
+   "t": "@114",
+   "name": "click_ui",
+   "gain": 0.25
+  },
+  {
+   "t": "@122",
+   "name": "click_ui",
+   "gain": 0.25
+  },
+  {
+   "t": "@150",
+   "name": "pop_dry",
+   "gain": 0.25
+  },
+  {
+   "t": "@300",
+   "name": "click",
+   "gain": 0.25
+  },
+  {
+   "t": "@303",
+   "name": "click",
+   "gain": 0.25
+  }
+ ],
+ "overlays": [
+  {
+   "type": "title",
+   "s": 0,
+   "e": 106.5,
+   "text": "30 Days of How Computers Work",
+   "font": "body",
+   "upper": false,
+   "weight": 700,
+   "size": 52,
+   "plate": false,
+   "y": 0.098,
+   "enter": "fade",
+   "exit": "none"
+  },
+  {
+   "type": "tag",
+   "s": 0,
+   "e": 106.5,
+   "text": "Day 2",
+   "y": 0.141,
+   "size": 28,
+   "bg": "rgba(255,255,255,0.12)",
+   "fg": "#FFFFFF",
+   "enter": "fade",
+   "exit": "none"
+  },
+  {
+   "type": "micro",
+   "scene": "stack",
+   "s": 0,
+   "e": "@25",
+   "steps": [
+    {
+     "at": 0.1
+    },
+    {
+     "at": "@12"
+    },
+    {
+     "at": "@18"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "three",
+   "s": "@25",
+   "e": "@33",
+   "steps": [],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "conductor",
+   "s": "@33",
+   "e": "@57",
+   "steps": [
+    {
+     "at": "@45"
+    },
+    {
+     "at": "@51"
+    },
+    {
+     "at": "@53"
+    },
+    {
+     "at": "@55"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "insulator",
+   "s": "@57",
+   "e": "@80",
+   "steps": [
+    {
+     "at": "@64"
+    },
+    {
+     "at": "@73"
+    },
+    {
+     "at": "@76",
+     "text": "glass"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "spectrum",
+   "s": "@80",
+   "e": "@105",
+   "steps": [
+    {
+     "at": "@88"
+    },
+    {
+     "at": "@90"
+    },
+    {
+     "at": "@91"
+    },
+    {
+     "at": "@99",
+     "text": "the whole electronics industry runs on this"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "direction",
+   "s": "@105",
+   "e": "@125",
+   "steps": [
+    {
+     "at": "@112"
+    },
+    {
+     "at": "@114"
+    },
+    {
+     "at": "@118",
+     "text": "an outside push decides"
+    },
+    {
+     "at": "@122"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "silicon",
+   "s": "@125",
+   "e": "@159",
+   "steps": [
+    {
+     "at": "@134"
+    },
+    {
+     "at": "@140"
+    },
+    {
+     "at": "@150"
+    },
+    {
+     "at": "@157"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "types",
+   "s": "@159",
+   "e": "@183",
+   "steps": [
+    {
+     "at": "@169"
+    },
+    {
+     "at": "@174"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "doping",
+   "s": "@183",
+   "e": "@231",
+   "steps": [
+    {
+     "at": "@186"
+    },
+    {
+     "at": "@201"
+    },
+    {
+     "at": "@209"
+    },
+    {
+     "at": "@216"
+    },
+    {
+     "at": "@221"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "junction",
+   "s": "@231",
+   "e": "@297",
+   "steps": [
+    {
+     "at": "@233"
+    },
+    {
+     "at": "@253"
+    },
+    {
+     "at": "@266"
+    },
+    {
+     "at": "@288"
+    },
+    {
+     "at": "@290"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "micro",
+   "scene": "gate",
+   "s": "@297",
+   "e": "@316",
+   "steps": [
+    {
+     "at": "@300"
+    },
+    {
+     "at": "@303"
+    },
+    {
+     "at": "@308"
+    }
+   ],
+   "scale": 1.06,
+   "y": 0.668
+  },
+  {
+   "type": "title",
+   "s": "@316",
+   "e": 106.5,
+   "text": "Next: Logic gates",
+   "font": "body",
+   "upper": false,
+   "weight": 700,
+   "size": 56,
+   "plate": false,
+   "y": 0.665,
+   "enter": "fade"
+  }
+ ]
+}

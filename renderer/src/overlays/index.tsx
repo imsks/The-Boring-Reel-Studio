@@ -5,12 +5,13 @@ import type {Theme} from '../theme';
 import type {Enter, Exit, OverlayBase} from '../types';
 import {mediaOverlays} from './media';
 import {cinemaOverlays} from './cinema';
+import {microOverlays} from './micro';
 import {pmOverlays} from './pm';
 import {textOverlays} from './text';
 import type {OverlayProps} from './types';
 import {uiOverlays} from './ui';
 
-export const REGISTRY: Record<string, React.FC<OverlayProps>> = {...textOverlays, ...mediaOverlays, ...uiOverlays, ...pmOverlays, ...cinemaOverlays};
+export const REGISTRY: Record<string, React.FC<OverlayProps>> = {...textOverlays, ...mediaOverlays, ...uiOverlays, ...pmOverlays, ...cinemaOverlays, ...microOverlays};
 
 const FULLSCREEN = new Set(['flash', 'endcard', 'broll', 'scene', 'cend']);
 
@@ -56,6 +57,7 @@ export const DEFAULTS: Record<string, {x?: number; y?: number; enter?: Enter; ex
   tree: {y: 0.5, enter: 'fade'},
   curve: {y: 0.47, enter: 'none'},
   cend: {enter: 'none', exit: 'none'},
+  micro: {y: 0.66, enter: 'fade'},
 };
 
 const OUT = 0.22;

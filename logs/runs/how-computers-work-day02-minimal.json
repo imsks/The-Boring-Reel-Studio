@@ -1,0 +1,80 @@
+{
+ "video": "how-computers-work-day02-minimal",
+ "project": "hcw_day02_v3",
+ "seconds": 106.5,
+ "totals": {
+  "input": 2940507,
+  "cached": 2751885,
+  "written": 188582,
+  "output": 32309,
+  "reasoning": 15126,
+  "calls": 17,
+  "usd": 2.1396269999999995,
+  "unpriced": 0,
+  "peak": 184244,
+  "median": 176196,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 2940507,
+   "cached": 2751885,
+   "written": 188582,
+   "output": 32309,
+   "reasoning": 15126,
+   "calls": 17,
+   "usd": 2.1396269999999995,
+   "unpriced": 0,
+   "peak": 184244,
+   "median": 176196,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 975218,
+   "cached": 803443,
+   "written": 171759,
+   "output": 27506,
+   "reasoning": 13667,
+   "calls": 6,
+   "usd": 1.5696675999999998,
+   "unpriced": 0,
+   "peak": 172649,
+   "median": 166580,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 1781045,
+   "cached": 1765225,
+   "written": 15800,
+   "output": 4616,
+   "reasoning": 1459,
+   "calls": 10,
+   "usd": 0.524445,
+   "unpriced": 0,
+   "peak": 183219,
+   "median": 177900,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "render": {
+   "input": 184244,
+   "cached": 183217,
+   "written": 1023,
+   "output": 187,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 0.0455144,
+   "unpriced": 0,
+   "peak": 184244,
+   "median": 184244,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}
