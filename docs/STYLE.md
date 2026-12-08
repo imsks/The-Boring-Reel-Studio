@@ -16,6 +16,7 @@ video. Each look is also a preset (`styles/<name>.json`, `"preset": "<name>"` in
 | Faceless tech concept / FDE series episode (or "like samples/cinematic-3d-documentary") | **Cinematic 3D documentary** (space backdrop, 3D planet / point clouds / page stacks, gold numbers, cloned voiceover) | `samples/cinematic-3d-documentary.jpg`, `examples/fde-day01-tokens-context-window.jpg` · `cinematic-3d-documentary` (§11) |
 | Tech explainer: how a technology works / its history (or "like samples/split-screen-explainer") | **Split-screen explainer** (paper panel on top, face below, full-screen diagram scenes) | `samples/split-screen-explainer.jpg`, `samples/split-screen-explainer-binary.jpg` · `split-screen-explainer` |
 | Explainer or offer/ad on camera (or "like samples/paper-diagram-explainer") | **Paper explainer, face in a frame** (camera in a photo-print card on paper, serif key phrases, line-art diagrams) | `samples/paper-diagram-explainer.jpg` · `paper-diagram-explainer` |
+| Calm on-camera concept series, "keep it simple" (or "like samples/title-face-micro-animations") | **Calm explainer series** (title on top, face card, plain captions, line-art micro-animations below, almost no SFX) | `samples/title-face-micro-animations.jpg`, `examples/how-computers-work-day02-minimal.jpg` · `title-face-micro-animations` |
 | Quote / motivational / non-tech | **Minimal** (small captions, image card or serif top title) | `samples/*.jpg` · `quote-card-small-captions`, `photo-row-serif-title`, `plain-centered-captions` |
 
 ## 2. Brand tokens (theme `tech` / `aipm`)

@@ -1,0 +1,26 @@
+{
+  "label": "Title on top, face in the middle, calm micro-animations below",
+  "reference": "samples/title-face-micro-animations.mp4",
+  "look": "Calm series explainer (first made for '30 Days of How Computers Work - Day 2'). Plain dark page: series title in white Inter bold sentence case at the very top with a small grey 'Day N' pill under it, the camera as a rounded 16:9 card in the upper half, plain white sentence-case captions under the card, and one line-art micro-interaction scene at a time in the bottom section: thin white circles and boxes, soft blue electrons/dots, soft red only for 'no', soft green for 'flows'. Every move is cued to the word that names it (a switch flips, dots start gliding, a gap shrinks). No highlighted keywords, no zooms, no progress bar, no per-overlay sounds, quiet lo-fi bed, ends on a one-line 'Next: <topic>' teaser. Example plan: work/hcw_day02_v3/plan.json.",
+  "captions": "Sentence case, no *keywords*, 2-5 words per chunk; same chunking rules as docs/STYLE.md section 4 otherwise (English or romanized Hinglish as spoken).",
+  "overlays": [
+    "Header for the whole reel: `title` (text = series name, font body, upper false, weight 700, size 52, plate false, y 0.098, enter fade, exit none) + `tag` 'Day N' (y 0.141, size 28, bg rgba(255,255,255,0.12), fg #FFFFFF, exit none).",
+    "Bottom section: exactly one `micro` at a time (y 0.668, scale 1.06), back to back, one per idea. `steps[{at, text}]` = the words it reacts to, in order; `text` shows as a small grey line under the drawing. Existing scenes live in renderer/src/overlays/micro.tsx; for a new topic add a new scene there in the same calm language (circles, boxes, dots, toggles; 0.4-0.9 s eases, no bounces or flashes).",
+    "Sounds: `sfxDefaults` false; add 3-6 quiet `sfx` (gain 0.25) only where something physically clicks or snaps (click_ui on a toggle, click on a switch, pop_dry when something breaks free).",
+    "End: a `title` 'Next: <next episode topic>' (font body, size 56, y 0.665) from the last sentence to the end of the 2.5 s tail.",
+    "Source: footage is letterboxed or landscape? Keep the 1000x563 card; vertical footage: make the card taller (e.g. w 760, h 760) and move captions/micro down so they still clear the bottom ~340 px."
+  ],
+  "example_overlays": [
+    {"type": "micro", "scene": "direction", "s": "@105", "e": "@125", "steps": [{"at": "@112"}, {"at": "@114"}, {"at": "@118", "text": "an outside push decides"}, {"at": "@122"}], "y": 0.668, "scale": 1.06}
+  ],
+  "plan": {
+    "theme": "minimal",
+    "tail": 2.5,
+    "source": {"panel": "dark", "anchorY": 0.5, "frame": {"border": 0, "radius": 24, "tape": false, "eye": 0.5, "keys": [{"t": 0, "x": 0.5, "y": 0.33, "w": 1000, "h": 563, "rot": 0, "zoom": 1}]}},
+    "zooms": [],
+    "progressBar": false,
+    "sfxDefaults": false,
+    "music": {"name": "lofi_sweet_september", "gain_db": -17},
+    "captions": {"file": "captions.txt", "style": "minimal", "y": 0.515, "size": 42, "active": "none", "color": "#FFFFFF"}
+  }
+}

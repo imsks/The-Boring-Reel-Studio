@@ -49,6 +49,7 @@ Tip: start a **new chat for every video** - it is faster and uses far less AI.
 | **Photo row + quote** | three photos and a quote at the top, tiny captions · [preview](samples/photo-row-serif-title.jpg) |
 | **Plain captions** | just small, clean captions · [preview](samples/plain-centered-captions.jpg) |
 | **Split-screen explainer** (tech) | graphics and labels on top, me below, full-screen diagrams for the deep dives · [preview](samples/split-screen-explainer.jpg) · [preview 2](samples/split-screen-explainer-binary.jpg) |
+| **Calm explainer series** ("30 days of …") | series title on top, me in a rounded frame in the middle, plain captions, and simple animations below (circles, boxes, moving dots) that move as I explain; almost no sound effects · [preview](samples/title-face-micro-animations.jpg) |
 
 Like a reel you saw? Send its link and say *"save it to samples"* - it becomes a style you can ask for.
 All saved styles: [samples](samples/README.md) · reels made so far: [examples](examples/README.md).
