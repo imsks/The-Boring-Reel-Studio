@@ -1,0 +1,302 @@
+{
+ "preset": "title-face-micro-animations",
+ "meta": {
+  "title": "Do I hate Striver or DSA? (my honest take)",
+  "handle": "@theboringfounder"
+ },
+ "source": {
+  "video": "work/reel_5551/video.mp4",
+  "anchorY": 0.33,
+  "frame": {
+   "border": 0,
+   "radius": 24,
+   "tape": false,
+   "eye": 0.46,
+   "keys": [
+    {
+     "t": 0,
+     "x": 0.5,
+     "y": 0.359,
+     "w": 900,
+     "h": 760,
+     "rot": 0,
+     "zoom": 1
+    }
+   ]
+  }
+ },
+ "voice": "work/reel_5551/voice.wav",
+ "captions": {
+  "y": 0.585
+ },
+ "sfx": [
+  {
+   "t": "@19",
+   "name": "click",
+   "gain": 0.25
+  },
+  {
+   "t": "@301",
+   "name": "pop_dry",
+   "gain": 0.25
+  },
+  {
+   "t": "@513",
+   "name": "click",
+   "gain": 0.25
+  }
+ ],
+ "overlays": [
+  {
+   "type": "title",
+   "s": 0,
+   "e": 148.6,
+   "text": "Do I hate Striver or DSA?",
+   "font": "body",
+   "upper": false,
+   "weight": 700,
+   "size": 52,
+   "plate": false,
+   "y": 0.098,
+   "enter": "fade",
+   "exit": "none"
+  },
+  {
+   "type": "tag",
+   "s": 0,
+   "e": 148.6,
+   "text": "My honest take",
+   "y": 0.141,
+   "size": 26,
+   "bg": "rgba(255,255,255,0.12)",
+   "fg": "#FFFFFF",
+   "enter": "fade",
+   "exit": "none"
+  },
+  {
+   "type": "micro",
+   "scene": "verdict",
+   "s": 0,
+   "e": "@42",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@2"
+    },
+    {
+     "at": "@19"
+    },
+    {
+     "at": "@40",
+     "text": "it's about the herd"
+    }
+   ]
+  },
+  {
+   "type": "micro",
+   "scene": "crowd",
+   "s": "@42",
+   "e": "@117",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@42+0.3"
+    },
+    {
+     "at": "@69"
+    },
+    {
+     "at": "@104"
+    },
+    {
+     "at": "@54",
+     "text": "youngest country on earth"
+    },
+    {
+     "at": "@111",
+     "text": "a crowd with no mind of its own"
+    }
+   ]
+  },
+  {
+   "type": "micro",
+   "scene": "paths",
+   "s": "@117",
+   "e": "@200",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@117+0.3"
+    },
+    {
+     "at": "@138"
+    },
+    {
+     "at": "@142"
+    },
+    {
+     "at": "@156"
+    },
+    {
+     "at": "@169"
+    }
+   ]
+  },
+  {
+   "type": "micro",
+   "scene": "count",
+   "s": "@200",
+   "e": "@305",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@201"
+    },
+    {
+     "at": "@233"
+    },
+    {
+     "at": "@254"
+    },
+    {
+     "at": "@301"
+    }
+   ]
+  },
+  {
+   "type": "micro",
+   "scene": "crowd",
+   "s": "@305",
+   "e": "@379",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@305"
+    },
+    {
+     "at": "@347"
+    },
+    {
+     "at": "@305+0.6"
+    },
+    {
+     "at": "@313",
+     "text": "win the race, still a rat"
+    },
+    {
+     "at": "@365",
+     "text": "and the rest just follow"
+    }
+   ]
+  },
+  {
+   "type": "micro",
+   "scene": "day",
+   "s": "@379",
+   "e": "@425",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@386"
+    },
+    {
+     "at": "@393"
+    }
+   ]
+  },
+  {
+   "type": "micro",
+   "scene": "free",
+   "s": "@425",
+   "e": "@443",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@425+0.2"
+    },
+    {
+     "at": "@429"
+    },
+    {
+     "at": "@432"
+    },
+    {
+     "at": "@436"
+    }
+   ]
+  },
+  {
+   "type": "micro",
+   "scene": "day",
+   "s": "@443",
+   "e": "@516",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@443"
+    },
+    {
+     "at": 9999
+    },
+    {
+     "at": "@463"
+    },
+    {
+     "at": "@472"
+    },
+    {
+     "at": "@482"
+    },
+    {
+     "at": "@485"
+    },
+    {
+     "at": "@501"
+    },
+    {
+     "at": "@513"
+    }
+   ]
+  },
+  {
+   "type": "micro",
+   "scene": "mission",
+   "s": "@528",
+   "e": "@563",
+   "y": 0.72,
+   "scale": 0.95,
+   "steps": [
+    {
+     "at": "@528"
+    },
+    {
+     "at": "@536"
+    },
+    {
+     "at": "@555"
+    }
+   ]
+  },
+  {
+   "type": "title",
+   "s": "@563",
+   "e": 148.6,
+   "text": "Get a balance.",
+   "font": "body",
+   "upper": false,
+   "weight": 700,
+   "size": 56,
+   "plate": false,
+   "y": 0.72,
+   "enter": "fade"
+  }
+ ]
+}

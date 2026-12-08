@@ -18,3 +18,4 @@ Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its t
 | [how-computers-work-day02-minimal.mp4](how-computers-work-day02-minimal.mp4) · [sheet](how-computers-work-day02-minimal.jpg) | minimal | 107 s | 3.0M | [work/hcw_day02_v3](../work/hcw_day02_v3/plan.json) |
 | [do-i-give-fake-interviews.mp4](do-i-give-fake-interviews.mp4) · [sheet](do-i-give-fake-interviews.jpg) | title-face-micro-animations | 110 s | 3.9M | [work/fake_interviews_reply](../work/fake_interviews_reply/plan.json) |
 | [good-vs-bad-influencer.mp4](good-vs-bad-influencer.mp4) · [sheet](good-vs-bad-influencer.jpg) | title-face-micro-animations | 96 s | 2.5M | [work/reel_5548](../work/reel_5548/plan.json) |
+| [do-i-hate-striver-or-dsa.mp4](do-i-hate-striver-or-dsa.mp4) · [sheet](do-i-hate-striver-or-dsa.jpg) | title-face-micro-animations | 149 s | 8.2M | [work/reel_5551](../work/reel_5551/plan.json) |
