@@ -1,0 +1,81 @@
+# English take; ASR fixes: 43 cell->shell, 171-172 "Type 1"->"one", 235-236 semi-connectors->semiconductors, 259-262 ASR duplicate (skipped)
+0-3 | To become a good
+4-5 | *software engineer*
+6-10 | you'll have to learn
+11-13 | how *computers* work
+14-18 | they run on *electricity*
+19-24 | and talking about electricity
+25-28 | there are *three* things
+29-32 | you need to know
+33-36 | first one: *conductor*
+37-40 | where an electron
+41-43 | in their *outer shell*
+44-46 | will move and
+47-49 | electricity will *conduct*
+50-51 | like *copper*
+52-53 | like *aluminium*
+54-55 | like *iron*
+56-61 | and there's something called *insulator*
+62-65 | where you try everything
+66-69 | to move the electrons
+70-74 | but they'll *never* move
+75-76 | like *glass*
+77-80 | but there are some
+81-82 | *semiconductor* devices
+83-87 | which have the property
+88-91 | of insulator and conductor *both*
+92-96 | into them, and that is
+97-101 | what the entire *electronic industry*
+102-104 | is built on
+105-107 | semiconductors are devices
+108-111 | where electrons will move
+112-114 | *forward* or backward
+115-119 | depending on external *factor*
+120-124 | that a human can provide
+125-127 | the best material
+128-130 | for a semiconductor
+131-132 | is *silicon*
+133 | *why?*
+134-137 | because one electron
+138-140 | is getting *shared*
+141-143 | by *four* atoms
+144-148 | now if you try
+149-154 | to move this electron *out*
+155-158 | you can conduct *electricity*
+159-162 | and then we create
+163-166 | *two* types of semiconductors
+167-170 | one is *N-type*
+171-175 | one is *P-type*
+176-180 | and the process we follow
+181-183 | is called *doping*
+184-189 | where you add an *extra* atom
+190-193 | and it creates a
+194-198 | positive *extra* charge of electron
+199-202 | that becomes *N-type*
+203-205 | that is *phosphorus*
+206-211 | and if you remove that electron
+212-217 | and you add a *boron* atom
+218-222 | then it becomes *P-type*
+223-226 | because electrons got removed
+227-230 | and *positive* charge increased
+231-234 | then you bring both
+235-239 | semiconductors at *one* place
+240-243 | one side is *negative*
+244-247 | one side is *positive*
+248-252 | and there's something called
+253-254 | *depletion layer*
+255-258 | if you try to
+263-268 | move electron from *left to right*
+269-271 | this depletion layer
+272-277 | will *shrink* and electron will move
+278-282 | but if you try
+283-285 | to do it *opposite*
+286-288 | this will *expand*
+289-292 | and *nothing* will move
+293-296 | and this entire concept
+297-301 | of ability to *move* electron
+302-304 | and *stop* electron
+305-309 | is what this *logic gate*
+310-315 | and entire electronics is built on
+316-320 | and we'll talk about that
+321-324 | in the *next video*

@@ -1,0 +1,122 @@
+{
+ "video": "how-computers-work-day02-semiconductors",
+ "project": "hcw_day02",
+ "seconds": 107.0,
+ "totals": {
+  "input": 5397340,
+  "cached": 5233607,
+  "written": 163629,
+  "output": 59466,
+  "reasoning": 27458,
+  "calls": 49,
+  "usd": 3.0546024000000007,
+  "unpriced": 0,
+  "peak": 163631,
+  "median": 105534,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 5397340,
+   "cached": 5233607,
+   "written": 163629,
+   "output": 59466,
+   "reasoning": 27458,
+   "calls": 49,
+   "usd": 3.0546024000000007,
+   "unpriced": 0,
+   "peak": 163631,
+   "median": 105534,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 261782,
+   "cached": 197427,
+   "written": 64341,
+   "output": 1195,
+   "reasoning": 429,
+   "calls": 5,
+   "usd": 0.38514639999999994,
+   "unpriced": 0,
+   "peak": 64343,
+   "median": 51341,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 944291,
+   "cached": 926573,
+   "written": 17696,
+   "output": 5270,
+   "reasoning": 1770,
+   "calls": 11,
+   "usd": 0.3792826,
+   "unpriced": 0,
+   "peak": 94856,
+   "median": 88880,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 384168,
+   "cached": 371341,
+   "written": 12817,
+   "output": 4147,
+   "reasoning": 3008,
+   "calls": 5,
+   "usd": 0.2213332,
+   "unpriced": 0,
+   "peak": 82178,
+   "median": 76273,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 3158829,
+   "cached": 3094181,
+   "written": 64600,
+   "output": 46913,
+   "reasoning": 21518,
+   "calls": 24,
+   "usd": 1.8802881999999996,
+   "unpriced": 0,
+   "peak": 159456,
+   "median": 129783,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "iterate": {
+   "input": 160786,
+   "cached": 159454,
+   "written": 1328,
+   "output": 315,
+   "reasoning": 86,
+   "calls": 1,
+   "usd": 0.0448468,
+   "unpriced": 0,
+   "peak": 160786,
+   "median": 160786,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "qa": {
+   "input": 487484,
+   "cached": 484631,
+   "written": 2847,
+   "output": 1626,
+   "reasoning": 647,
+   "calls": 3,
+   "usd": 0.1437052,
+   "unpriced": 0,
+   "peak": 163631,
+   "median": 162172,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}

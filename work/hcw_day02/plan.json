@@ -1,0 +1,603 @@
+{
+ "preset": "tech-talking-head",
+ "meta": {
+  "title": "30 Days of How Computers Work - Day 2 (V1 overlay)",
+  "handle": "@theboringfounder"
+ },
+ "source": {
+  "video": "work/hcw_day02/video.mp4",
+  "panel": "dark",
+  "anchorY": 0.5,
+  "frame": {
+   "border": 0,
+   "radius": 28,
+   "tape": false,
+   "eye": 0.5,
+   "keys": [
+    {
+     "t": 0,
+     "x": 0.5,
+     "y": 0.615,
+     "w": 1040,
+     "h": 585,
+     "rot": 0,
+     "zoom": 1
+    }
+   ]
+  }
+ },
+ "voice": "work/hcw_day02/voice.wav",
+ "zooms": [],
+ "progressBar": true,
+ "music": {
+  "name": "lofi_sweet_september",
+  "gain_db": -13
+ },
+ "captions": {
+  "style": "bold-caps",
+  "y": 0.805,
+  "size": 54,
+  "active": "bump"
+ },
+ "overlays": [
+  {
+   "type": "tag",
+   "s": 0,
+   "e": "@316",
+   "text": "30 DAYS OF",
+   "color": "plain",
+   "size": 28,
+   "y": 0.09,
+   "fg": "#C8F73E",
+   "enter": "fade"
+  },
+  {
+   "type": "title",
+   "s": 0,
+   "e": "@316",
+   "text": "HOW COMPUTERS *WORK*",
+   "y": 0.13,
+   "enter": "fade",
+   "size": 66,
+   "plate": false
+  },
+  {
+   "type": "tag",
+   "s": 0,
+   "e": "@316",
+   "text": "DAY 2",
+   "y": 0.177,
+   "size": 30,
+   "bg": "#C8F73E",
+   "fg": "#0E0E0E",
+   "enter": "pop"
+  },
+  {
+   "type": "flow",
+   "s": 0,
+   "e": "@14",
+   "y": 0.335,
+   "join": "arrow",
+   "tile": 150,
+   "size": 30,
+   "scale": 1.3,
+   "items": [
+    {
+     "label": "Software engineer",
+     "emoji": "man_technologist",
+     "at": 0.15
+    },
+    {
+     "label": "How computers work",
+     "emoji": "desktop_computer",
+     "at": "@11"
+    }
+   ]
+  },
+  {
+   "type": "sticker",
+   "s": "@14",
+   "e": "@25",
+   "name": "high_voltage",
+   "size": 250,
+   "anim": "pulse",
+   "y": 0.318
+  },
+  {
+   "type": "tag",
+   "s": "@18",
+   "e": "@25",
+   "text": "ELECTRICITY",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 40,
+   "color": "dark"
+  },
+  {
+   "type": "stat",
+   "s": "@25",
+   "e": "@33",
+   "value": "3",
+   "label": "things to know",
+   "kicker": "electricity",
+   "y": 0.338,
+   "scale": 0.78
+  },
+  {
+   "type": "chip",
+   "s": "@33",
+   "e": "@57",
+   "label": "Conductor",
+   "y": 0.212,
+   "scale": 0.82,
+   "step": 1,
+   "steps": 3
+  },
+  {
+   "type": "image",
+   "s": "@35",
+   "e": "@57",
+   "src": "work/hcw_day02/art/conductor_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338
+  },
+  {
+   "type": "tag",
+   "s": "@51",
+   "e": "@57",
+   "text": "COPPER",
+   "x": 0.2,
+   "y": 0.49,
+   "size": 32,
+   "color": "dark"
+  },
+  {
+   "type": "tag",
+   "s": "@53",
+   "e": "@57",
+   "text": "ALUMINIUM",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 32,
+   "color": "dark"
+  },
+  {
+   "type": "tag",
+   "s": "@55",
+   "e": "@57",
+   "text": "IRON",
+   "x": 0.8,
+   "y": 0.49,
+   "size": 32,
+   "color": "dark"
+  },
+  {
+   "type": "chip",
+   "s": "@57",
+   "e": "@80",
+   "label": "Insulator",
+   "y": 0.212,
+   "scale": 0.82,
+   "step": 2,
+   "steps": 3
+  },
+  {
+   "type": "image",
+   "s": "@60",
+   "e": "@80",
+   "src": "work/hcw_day02/art/insulator_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338
+  },
+  {
+   "type": "tag",
+   "s": "@75",
+   "e": "@80",
+   "text": "GLASS",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 32,
+   "color": "dark"
+  },
+  {
+   "type": "chip",
+   "s": "@80",
+   "e": "@125",
+   "label": "Semiconductor",
+   "y": 0.212,
+   "scale": 0.82,
+   "step": 3,
+   "steps": 3
+  },
+  {
+   "type": "image",
+   "s": "@81",
+   "e": "@99",
+   "src": "work/hcw_day02/art/spectrum_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338
+  },
+  {
+   "type": "flow",
+   "s": "@99",
+   "e": "@105",
+   "y": 0.338,
+   "join": "none",
+   "tile": 130,
+   "size": 24,
+   "scale": 1.3,
+   "items": [
+    {
+     "label": "Laptops",
+     "emoji": "laptop",
+     "at": "@99"
+    },
+    {
+     "label": "Phones",
+     "emoji": "mobile_phone",
+     "at": "@100"
+    },
+    {
+     "label": "TVs",
+     "emoji": "television",
+     "at": "@101"
+    },
+    {
+     "label": "Satellites",
+     "emoji": "satellite_antenna",
+     "at": "@103"
+    }
+   ]
+  },
+  {
+   "type": "image",
+   "s": "@105",
+   "e": "@125",
+   "src": "work/hcw_day02/art/direction_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338
+  },
+  {
+   "type": "sticker",
+   "s": "@118",
+   "e": "@125",
+   "name": "electric_plug",
+   "x": 0.87,
+   "y": 0.6,
+   "size": 170,
+   "anim": "bounce"
+  },
+  {
+   "type": "tag",
+   "s": "@121",
+   "e": "@125",
+   "text": "A HUMAN CONTROLS IT",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 32,
+   "color": "dark",
+   "bg": "#C8F73E",
+   "fg": "#0E0E0E"
+  },
+  {
+   "type": "chip",
+   "s": "@125",
+   "e": "@159",
+   "label": "Why silicon?",
+   "y": 0.212,
+   "scale": 0.82,
+   "icon": "atom"
+  },
+  {
+   "type": "image",
+   "s": "@128",
+   "e": "@134",
+   "src": "work/hcw_day02/art/element_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338
+  },
+  {
+   "type": "image",
+   "s": "@134",
+   "e": "@149+0.3",
+   "src": "work/hcw_day02/art/lattice_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338,
+   "enter": "fade",
+   "exit": "fade",
+   "sfx": "swoosh_soft",
+   "sfxGain": 0.3
+  },
+  {
+   "type": "tag",
+   "s": "@139",
+   "e": "@149",
+   "text": "SHARED ELECTRONS",
+   "x": 0.2,
+   "y": 0.49,
+   "size": 32,
+   "color": "dark"
+  },
+  {
+   "type": "tag",
+   "s": "@142",
+   "e": "@149",
+   "text": "4 NEIGHBOURS",
+   "x": 0.8,
+   "y": 0.49,
+   "size": 32,
+   "color": "dark"
+  },
+  {
+   "type": "image",
+   "s": "@149",
+   "e": "@159",
+   "src": "work/hcw_day02/art/lattice_free_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338,
+   "enter": "fade",
+   "exit": "fade",
+   "sfx": "swoosh_soft",
+   "sfxGain": 0.3
+  },
+  {
+   "type": "tag",
+   "s": "@155",
+   "e": "@159",
+   "text": "FREE ELECTRON = CURRENT",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 32,
+   "color": "dark",
+   "bg": "#C8F73E",
+   "fg": "#0E0E0E"
+  },
+  {
+   "type": "tag",
+   "s": "@163",
+   "e": "@183",
+   "text": "2 TYPES",
+   "color": "plain",
+   "size": 34,
+   "y": 0.263,
+   "fg": "#C8F73E"
+  },
+  {
+   "type": "tag",
+   "s": "@169",
+   "e": "@183",
+   "text": "N-TYPE (−)",
+   "x": 0.28,
+   "y": 0.34800000000000003,
+   "size": 48,
+   "bg": "#2F6BFF",
+   "fg": "#FFFFFF"
+  },
+  {
+   "type": "tag",
+   "s": "@174",
+   "e": "@183",
+   "text": "P-TYPE (+)",
+   "x": 0.72,
+   "y": 0.34800000000000003,
+   "size": 48,
+   "bg": "#E5484D",
+   "fg": "#FFFFFF"
+  },
+  {
+   "type": "chip",
+   "s": "@176",
+   "e": "@231",
+   "label": "Doping",
+   "y": 0.212,
+   "scale": 0.82,
+   "icon": "flask-conical"
+  },
+  {
+   "type": "sticker",
+   "s": "@183",
+   "e": "@186",
+   "name": "test_tube",
+   "size": 230,
+   "anim": "wiggle",
+   "y": 0.338
+  },
+  {
+   "type": "image",
+   "s": "@186",
+   "e": "@206+0.3",
+   "src": "work/hcw_day02/art/n_type_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338
+  },
+  {
+   "type": "tag",
+   "s": "@201",
+   "e": "@206",
+   "text": "+ PHOSPHORUS = N-TYPE",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 32,
+   "color": "dark",
+   "bg": "#2F6BFF",
+   "fg": "#FFFFFF"
+  },
+  {
+   "type": "image",
+   "s": "@206",
+   "e": "@231",
+   "src": "work/hcw_day02/art/p_type_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338,
+   "enter": "fade",
+   "exit": "fade",
+   "sfx": "swoosh_soft",
+   "sfxGain": 0.3
+  },
+  {
+   "type": "tag",
+   "s": "@219",
+   "e": "@231",
+   "text": "+ BORON = P-TYPE",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 32,
+   "color": "dark",
+   "bg": "#E5484D",
+   "fg": "#FFFFFF"
+  },
+  {
+   "type": "chip",
+   "s": "@231",
+   "e": "@297",
+   "label": "N + P together",
+   "y": 0.212,
+   "scale": 0.82,
+   "icon": "zap"
+  },
+  {
+   "type": "image",
+   "s": "@233",
+   "e": "@269+0.3",
+   "src": "work/hcw_day02/art/pn_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338
+  },
+  {
+   "type": "image",
+   "s": "@269",
+   "e": "@286+0.3",
+   "src": "work/hcw_day02/art/pn_fwd_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338,
+   "enter": "fade",
+   "exit": "fade",
+   "sfx": "swoosh_soft",
+   "sfxGain": 0.3
+  },
+  {
+   "type": "tag",
+   "s": "@273",
+   "e": "@286",
+   "text": "SHRINKS → CURRENT FLOWS",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 32,
+   "color": "dark",
+   "bg": "#C8F73E",
+   "fg": "#0E0E0E"
+  },
+  {
+   "type": "image",
+   "s": "@286",
+   "e": "@297",
+   "src": "work/hcw_day02/art/pn_rev_dark.svg",
+   "w": 920,
+   "h": 388,
+   "fit": "contain",
+   "frame": "none",
+   "y": 0.338,
+   "enter": "fade",
+   "exit": "fade",
+   "sfx": "swoosh_soft",
+   "sfxGain": 0.3
+  },
+  {
+   "type": "tag",
+   "s": "@288",
+   "e": "@297",
+   "text": "EXPANDS → NOTHING MOVES",
+   "x": 0.5,
+   "y": 0.45,
+   "size": 32,
+   "color": "dark",
+   "bg": "#E5484D",
+   "fg": "#FFFFFF"
+  },
+  {
+   "type": "flow",
+   "s": "@297",
+   "e": "@316",
+   "y": 0.338,
+   "join": "arrow",
+   "tile": 140,
+   "size": 26,
+   "scale": 1.3,
+   "items": [
+    {
+     "label": "Move",
+     "emoji": "high_voltage",
+     "at": "@300"
+    },
+    {
+     "label": "Stop",
+     "emoji": "stop_sign",
+     "at": "@303"
+    },
+    {
+     "label": "Logic gates",
+     "emoji": "light_bulb",
+     "at": "@308"
+    }
+   ]
+  },
+  {
+   "type": "sticker",
+   "s": "@311",
+   "e": "@316",
+   "name": "gear",
+   "x": 0.87,
+   "y": 0.6,
+   "size": 170,
+   "anim": "spin"
+  },
+  {
+   "type": "endcard",
+   "s": "@316",
+   "e": 107.0,
+   "z": 100,
+   "kicker": "how computers work · day 2",
+   "title": "SAVE THIS.",
+   "tagline": "Day 3 → *logic gates*",
+   "items": [
+    "Conductors let electrons flow",
+    "Insulators lock them in",
+    "Silicon + doping = N & P type",
+    "N + P = a switch for electrons"
+   ]
+  }
+ ]
+}
