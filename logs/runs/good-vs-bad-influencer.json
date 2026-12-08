@@ -1,0 +1,108 @@
+{
+ "video": "good-vs-bad-influencer",
+ "project": "reel_5548",
+ "seconds": 96.4,
+ "totals": {
+  "input": 2512521,
+  "cached": 2277176,
+  "written": 235279,
+  "output": 29455,
+  "reasoning": 13056,
+  "calls": 30,
+  "usd": 2.2211942000000002,
+  "unpriced": 0,
+  "peak": 128168,
+  "median": 80915,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 2512521,
+   "cached": 2277176,
+   "written": 235279,
+   "output": 29455,
+   "reasoning": 13056,
+   "calls": 30,
+   "usd": 2.2211942000000002,
+   "unpriced": 0,
+   "peak": 128168,
+   "median": 80915,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 200195,
+   "cached": 165981,
+   "written": 34202,
+   "output": 821,
+   "reasoning": 300,
+   "calls": 4,
+   "usd": 0.22067420000000001,
+   "unpriced": 0,
+   "peak": 53375,
+   "median": 50640,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 1159512,
+   "cached": 1110957,
+   "written": 48529,
+   "output": 19931,
+   "reasoning": 8258,
+   "calls": 13,
+   "usd": 0.8635604,
+   "unpriced": 0,
+   "peak": 120757,
+   "median": 90789,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 775905,
+   "cached": 757032,
+   "written": 18853,
+   "output": 6589,
+   "reasoning": 3797,
+   "calls": 10,
+   "usd": 0.3775314,
+   "unpriced": 0,
+   "peak": 85998,
+   "median": 79094,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 248741,
+   "cached": 243206,
+   "written": 5531,
+   "output": 1928,
+   "reasoning": 701,
+   "calls": 2,
+   "usd": 0.11487220000000001,
+   "unpriced": 0,
+   "peak": 126288,
+   "median": 124370,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "render": {
+   "input": 128168,
+   "cached": 0,
+   "written": 128164,
+   "output": 186,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 0.644556,
+   "unpriced": 0,
+   "peak": 128168,
+   "median": 128168,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}

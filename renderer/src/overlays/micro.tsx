@@ -1,9 +1,10 @@
 // Micro-interaction explainers: calm line-art scenes (circles + boxes) that move on the spoken word.
 // One overlay type `micro`: `scene` picks the drawing, `steps[{at, text?}]` are the word cues it reacts to, in order.
 // Everything is a pure function of time, so frames stay deterministic. Scenes: stack three conductor insulator
-// spectrum direction silicon types doping junction gate; argument scenes: live feed reach compare money interview cost habit.
+// spectrum direction silicon types doping junction gate; argument scenes: live feed reach compare money interview cost
+// habit verdict crowd paths count day free mission versus mirror explore footprints energy choose follow ways.
 import React from 'react';
-import {clamp, easeInOut, lerp, prog} from '../anim';
+import {clamp, easeInOut, lerp, prog, rand} from '../anim';
 import type {OverlayProps} from './types';
 
 const W = 1000;
@@ -48,8 +49,8 @@ const Atom: React.FC<{c: Ctx; x: number; y: number; r?: number; label?: string; 
 );
 
 // crossfading caption under a scene: the latest started step with text wins
-const StepText: React.FC<{c: Ctx; steps: {text?: string}[]; y?: number; first?: string}> = ({c, steps, y = 438, first}) => {
-  const items = [{text: first, i: -1}, ...steps.map((s, i) => ({text: s.text, i}))].filter((s) => s.text);
+const StepText: React.FC<{c: Ctx; steps: {text?: string}[]; y?: number; first?: string; from?: number}> = ({c, steps, y = 438, first, from = 0}) => {
+  const items = [{text: first, i: -1}, ...steps.map((s, i) => ({text: s.text, i: i + from}))].filter((s) => s.text);
   return (
     <>
       {items.map((s, j) => {
@@ -734,9 +735,531 @@ const habit = (c: Ctx) => {
   );
 };
 
+// ---- opinion scenes, round 2: verdict, the herd, career paths, a pointless counter, a balanced day ----
+
+// a topic box, "hate it?" -> "No"
+const verdict = (c: Ctx, steps: Steps) => (
+  <>
+    <Box x={500} y={150} w={320} h={140} />
+    <Txt c={c} x={500} y={170} s={58} wt={700}>
+      DSA
+    </Txt>
+    <g {...appear(c.k(0) * (1 - c.k(1, 0.3)))}>
+      <rect x={410} y={262} width={180} height={56} rx={28} fill={C.card} stroke={C.line} strokeWidth={3} />
+      <Txt c={c} x={500} y={299} s={28} col={C.mute}>
+        hate it?
+      </Txt>
+    </g>
+    <g {...appear(c.k(1))}>
+      <rect x={430} y={262} width={140} height={56} rx={28} fill="rgba(166,227,161,0.12)" stroke={C.ok} strokeWidth={3} />
+      <Txt c={c} x={500} y={299} s={30} col={C.ok}>
+        No
+      </Txt>
+    </g>
+    <StepText c={c} steps={steps} y={410} />
+  </>
+);
+
+// a crowd that drifts after one leader; texts come from steps[3+]
+const HERD = Array.from({length: 46}, (_, i) => ({x: 140 + rand(i + 1) * 520, y: 70 + rand(i + 101) * 280, p: rand(i + 7) * 6}));
+const crowd = (c: Ctx, steps: Steps) => {
+  const pull = c.k(2, 1.2);
+  const lx = 840;
+  const ly = 210;
+  return (
+    <>
+      {HERD.map((d, i) => {
+        const a = clamp(c.k(0, 1.0) * 1.6 - (i / HERD.length) * 0.6);
+        const walk = pull > 0 ? Math.sin(c.T * 3 + d.p) * 5 * pull : 0;
+        const x = lerp(d.x, d.x + 70, pull) + walk;
+        const y = lerp(d.y, lerp(d.y, ly, 0.35), pull);
+        return <circle key={i} cx={x} cy={y} r={9} fill={C.mute} opacity={a} />;
+      })}
+      <g {...appear(c.k(1))}>
+        <circle cx={lx} cy={ly} r={22} fill={C.e} />
+        <circle cx={lx} cy={ly} r={36 + 4 * Math.sin(c.T * 2)} fill="none" stroke={C.e} strokeWidth={2} opacity={0.5} />
+        <Txt c={c} x={lx} y={ly + 70} s={22} col={C.e}>
+          one leader
+        </Txt>
+      </g>
+      <Arrow x1={700} x2={790} y={ly} col={C.mute} o={pull} />
+      <StepText c={c} steps={steps.slice(3)} from={3} y={420} />
+    </>
+  );
+};
+
+// college -> DSA -> one company?  vs  college -> startups/projects -> many companies
+const paths = (c: Ctx) => {
+  const up = c.k(1, 0.7);
+  const down = c.k(2, 0.7);
+  return (
+    <>
+      <g {...appear(c.k(0))}>
+        <circle cx={140} cy={220} r={64} fill={C.card} stroke={C.ink} strokeWidth={3} />
+        <Txt c={c} x={140} y={228} s={24}>
+          College
+        </Txt>
+      </g>
+      <path d={`M204,220 L${lerp(204, 360, up)},${lerp(220, 110, up)}`} stroke={C.mute} strokeWidth={3} fill="none" />
+      <g opacity={up}>
+        <Box x={470} y={110} w={210} h={80} />
+        <Txt c={c} x={470} y={120} s={26}>
+          only DSA
+        </Txt>
+        <Arrow x1={580} x2={690} y={110} />
+        <Box x={800} y={110} w={200} h={80} col={C.line} />
+        <Txt c={c} x={800} y={120} s={26} col={C.mute}>
+          Google?
+        </Txt>
+      </g>
+      <path d={`M204,220 L${lerp(204, 360, down)},${lerp(220, 330, down)}`} stroke={C.e} strokeWidth={3} fill="none" />
+      <g opacity={down}>
+        <Box x={470} y={330} w={210} h={80} col={C.e} />
+        <Txt c={c} x={470} y={340} s={24}>
+          startups
+        </Txt>
+      </g>
+      {[250, 330, 410].map((y, i) => {
+        const a = clamp(c.k(3, 0.9) * 3 - i);
+        return (
+          <g key={y} opacity={a}>
+            <path d={`M578,330 L688,${y}`} stroke={C.e} strokeWidth={3} fill="none" />
+            <rect x={700} y={y - 26} width={200} height={52} rx={14} fill={C.card} stroke={C.line} strokeWidth={2} />
+            <Txt c={c} x={800} y={y + 8} s={22}>
+              {['company', 'company', 'company'][i]}
+            </Txt>
+          </g>
+        );
+      })}
+      <Txt c={c} x={800} y={176} s={20} col={C.mute} o={c.k(4)}>
+        not everyone works there
+      </Txt>
+    </>
+  );
+};
+
+// 0 -> 300 questions solved, then "so what?" and the trophies that change nothing
+const count = (c: Ctx, steps: Steps) => {
+  const n = Math.round(300 * easeInOut(prog(c.T, steps[0]?.at ?? 1e9, 2.2)));
+  const dim = c.k(3, 0.6);
+  return (
+    <>
+      <g opacity={1 - 0.6 * dim}>
+        <Txt c={c} x={500} y={150} s={110} wt={700}>
+          {String(n)}
+        </Txt>
+        <Txt c={c} x={500} y={198} s={24} col={C.mute}>
+          questions solved
+        </Txt>
+      </g>
+      <Txt c={c} x={500} y={260} s={30} col={C.e} o={c.k(1) * (1 - c.k(2, 0.3))}>
+        …and then?
+      </Txt>
+      {['LeetCode topper', 'UPSC topper'].map((t, i) => (
+        <g key={t} {...appear(c.k(2))} opacity={c.k(2) * (1 - 0.6 * dim)}>
+          <rect x={i ? 530 : 230} y={240} width={240} height={56} rx={28} fill={C.card} stroke={C.line} strokeWidth={3} />
+          <Txt c={c} x={i ? 650 : 350} y={276} s={24}>
+            {t}
+          </Txt>
+        </g>
+      ))}
+      <Txt c={c} x={500} y={370} s={30} col={C.pos} o={dim}>
+        changes nothing
+      </Txt>
+    </>
+  );
+};
+
+// a waking day: a thin 40-min DSA slice, the week streak, then everything else
+const DAY = [
+  {label: 'startup', col: '#A6E3A1'},
+  {label: 'events', col: '#C9B8FF'},
+  {label: 'hackathons', col: '#FFD38A'},
+  {label: 'workshops', col: '#8FD4C9'},
+  {label: 'social life', col: '#FFB0C8'},
+];
+const day = (c: Ctx) => {
+  const L = 100;
+  const R = 900;
+  const dsa = 44;
+  const w = (R - L - dsa) / DAY.length;
+  return (
+    <>
+      <Txt c={c} x={L} y={110} s={22} col={C.mute} a="start">
+        your day
+      </Txt>
+      <rect x={L} y={130} width={R - L} height={64} rx={14} fill={C.card} stroke={C.line} strokeWidth={2} />
+      <rect x={L} y={130} width={dsa * c.k(0)} height={64} rx={10} fill={C.e} />
+      <Txt c={c} x={L} y={236} s={24} col={C.e} a="start" o={c.k(0)}>
+        DSA · 40 min
+      </Txt>
+      {DAY.map((d, i) => {
+        const a = c.k(2 + i, 0.6);
+        const x = L + dsa + 4 + i * w;
+        return (
+          <g key={d.label}>
+            <rect x={x} y={134} width={Math.max(0, (w - 6) * a)} height={56} rx={10} fill={d.col} opacity={0.75} />
+            <Txt c={c} x={x + w / 2} y={236 + (i % 2) * 30 + 30} s={21} col={C.mute} o={a}>
+              {d.label}
+            </Txt>
+          </g>
+        );
+      })}
+      {Array.from({length: 7}, (_, i) => {
+        const a = clamp(c.k(1, 1.4) * 7 - i);
+        return (
+          <g key={i} opacity={c.k(1, 0.3) * (1 - c.k(2, 0.4))}>
+            <circle cx={340 + i * 54} cy={330} r={16} fill={a > 0.5 ? C.e : 'none'} stroke={C.mute} strokeWidth={2} />
+            <Txt c={c} x={340 + i * 54} y={376} s={18} col={C.mute}>
+              {'MTWTFSS'[i]}
+            </Txt>
+          </g>
+        );
+      })}
+      <Txt c={c} x={500} y={400} s={30} col={C.ok} o={c.k(7)}>
+        get a balance
+      </Txt>
+    </>
+  );
+};
+
+// three free places to learn, all ₹0
+const free = (c: Ctx) => (
+  <>
+    {['YouTube', 'ChatGPT', 'Gemini'].map((n, i) => (
+      <g key={n} {...appear(c.k(i))}>
+        <Box x={200 + i * 300} y={180} w={250} h={120} />
+        <Txt c={c} x={200 + i * 300} y={190} s={30}>
+          {n}
+        </Txt>
+        <Txt c={c} x={200 + i * 300} y={290} s={36} col={C.ok} wt={700} o={c.k(3)}>
+          ₹0
+        </Txt>
+      </g>
+    ))}
+    <Txt c={c} x={500} y={390} s={26} col={C.mute} o={c.k(3)}>
+      you don't have to pay anybody
+    </Txt>
+  </>
+);
+
+// my mission -> jobs across India -> without the DSA grind
+const mission = (c: Ctx) => {
+  const names = ['My mission', 'Jobs across India', 'No DSA grind'];
+  const xs = [180, 500, 820];
+  return (
+    <>
+      {names.map((n, i) => (
+        <g key={n} {...appear(c.k(i))}>
+          <Box x={xs[i]} y={190} w={260} h={110} col={i === 2 ? C.e : C.line} />
+          <Txt c={c} x={xs[i]} y={200} s={i === 1 ? 26 : 28}>
+            {n}
+          </Txt>
+        </g>
+      ))}
+      {[1, 2].map((i) => (
+        <g key={i} opacity={c.k(i)}>
+          <Arrow x1={xs[i - 1] + 138} x2={xs[i] - 138} y={190} />
+        </g>
+      ))}
+    </>
+  );
+};
+
+// ---- opinion scenes, round 3: good vs bad influencer ----
+
+const Person: React.FC<{c: Ctx; x: number; y: number; r?: number; col?: string; label?: string; lc?: string; o?: number}> = ({
+  c, x, y, r = 40, col = C.ink, label, lc = C.mute, o = 1,
+}) => (
+  <g opacity={o}>
+    <circle cx={x} cy={y - r * 0.4} r={r * 0.55} fill="none" stroke={col} strokeWidth={3} />
+    <path d={`M${x - r},${y + r * 0.95} a${r},${r * 0.8} 0 0 1 ${2 * r},0`} fill="none" stroke={col} strokeWidth={3} />
+    {label ? (
+      <Txt c={c} x={x} y={y + r * 0.95 + 36} s={22} col={lc}>
+        {label}
+      </Txt>
+    ) : null}
+  </g>
+);
+
+// two outlines, then "good" and "bad" light up
+const versus = (c: Ctx) => (
+  <g {...appear(c.k(0))}>
+    <Person c={c} x={300} y={190} r={70} col={c.k(1) > 0.5 ? C.ok : C.mute} />
+    <Person c={c} x={700} y={190} r={70} col={c.k(2) > 0.5 ? C.pos : C.mute} />
+    <Txt c={c} x={500} y={210} s={30} col={C.mute}>
+      vs
+    </Txt>
+    <Txt c={c} x={300} y={344} s={28} col={C.ok} o={c.k(1)}>
+      good influencer
+    </Txt>
+    <Txt c={c} x={700} y={344} s={28} col={C.pos} o={c.k(2)}>
+      bad influencer
+    </Txt>
+  </g>
+);
+
+// "become like me": you are pulled onto his exact spot; his badge = army rank, then one job
+const mirror = (c: Ctx, steps: Steps) => {
+  const pull = c.k(1, 0.9);
+  const yx = lerp(200, 520, pull);
+  return (
+    <>
+      <g {...appear(c.k(0))}>
+        <Person c={c} x={720} y={170} r={66} />
+        <Txt c={c} x={720} y={60} s={22} col={C.mute}>
+          influencer
+        </Txt>
+      </g>
+      <g opacity={c.k(1, 0.3)}>
+        <path d={`M260,190 L${lerp(260, 600, pull)},190`} stroke={C.mute} strokeWidth={3} strokeDasharray="8 10" fill="none" />
+        <Person c={c} x={yx} y={180} r={38} col={C.e} />
+        <Txt c={c} x={yx} y={270} s={22} col={C.e}>
+          you
+        </Txt>
+      </g>
+      <g opacity={c.k(2) * (1 - c.k(3, 0.4))}>
+        <Box x={720} y={320} w={220} h={56} r={28} />
+        <Txt c={c} x={720} y={329} s={24}>
+          his army rank
+        </Txt>
+      </g>
+      <g opacity={c.k(3)}>
+        <Box x={720} y={320} w={240} h={56} r={28} />
+        <Txt c={c} x={720} y={329} s={24}>
+          his one job
+        </Txt>
+      </g>
+      <g {...appear(c.k(4))}>
+        <rect x={150} y={300} width={220} height={52} rx={26} fill="rgba(255,138,128,0.12)" stroke={C.pos} strokeWidth={3} />
+        <Txt c={c} x={260} y={334} s={24} col={C.pos}>
+          bad influencer
+        </Txt>
+      </g>
+      <StepText c={c} steps={steps} y={415} />
+    </>
+  );
+};
+
+// you in the middle, branches reaching out to what you could explore
+const BR = [[-1, -0.55], [-0.6, 0.75], [0, -1], [0.62, 0.78], [1, -0.5]];
+const explore = (c: Ctx) => {
+  const grow = c.k(1, 1.0);
+  return (
+    <>
+      {BR.map(([dx, dy], i) => {
+        const a = clamp(grow * BR.length - i);
+        const x = 500 + dx * 330;
+        const y = 210 + dy * 140;
+        return (
+          <g key={i} opacity={a}>
+            <path d={`M500,210 L${lerp(500, x, a)},${lerp(210, y, a)}`} stroke={C.ok} strokeWidth={3} strokeDasharray="6 9" fill="none" />
+            <circle cx={x} cy={y} r={22} fill={C.card} stroke={C.ok} strokeWidth={3} />
+            <Txt c={c} x={x} y={y + 9} s={24} col={C.ok}>
+              ?
+            </Txt>
+          </g>
+        );
+      })}
+      <g {...appear(c.k(0))}>
+        <circle cx={500} cy={210} r={54} fill="rgba(14,14,16,0.95)" stroke={C.e} strokeWidth={3} />
+        <Txt c={c} x={500} y={219} s={26} col={C.e}>
+          you
+        </Txt>
+      </g>
+      <Txt c={c} x={500} y={420} s={30} col={C.mute} o={c.k(1)}>
+        helps you explore yourself
+      </Txt>
+    </>
+  );
+};
+
+// a trail of footprints with a walker on it; then someone steps off and makes new prints
+const PRINTS = Array.from({length: 9}, (_, i) => ({x: 120 + i * 95, y: 250 + (i % 2 ? 18 : -18)}));
+const NEWP = Array.from({length: 6}, (_, i) => ({x: 405 + i * 92, y: 228 - i * 30 - (i % 2 ? 0 : 20)}));
+const Print: React.FC<{x: number; y: number; col: string; o: number}> = ({x, y, col, o}) => (
+  <ellipse cx={x} cy={y} rx={13} ry={20} fill={col} opacity={o} />
+);
+const footprints = (c: Ctx, steps: Steps) => {
+  const walk = c.k(0, 4.0);
+  const make = c.k(1, 3.0);
+  return (
+    <>
+      {PRINTS.map((p, i) => (
+        <Print key={i} x={p.x} y={p.y} col={C.mute} o={clamp(c.k(0, 0.8) * 3 - i * 0.25) * 0.7} />
+      ))}
+      <circle cx={lerp(120, 880, walk)} cy={250} r={20} fill="none" stroke={C.ink} strokeWidth={3} opacity={c.k(0)} />
+      {NEWP.map((p, i) => (
+        <Print key={i} x={p.x} y={p.y} col={C.e} o={clamp(make * NEWP.length - i)} />
+      ))}
+      <circle
+        cx={lerp(405, 405 + 5 * 92, make)}
+        cy={lerp(208, 58, make)}
+        r={20}
+        fill={C.e}
+        opacity={c.k(1, 0.3)}
+      />
+      <Txt c={c} x={lerp(120, 880, walk)} y={310} s={22} col={C.mute} o={c.k(2)}>
+        you?
+      </Txt>
+      <StepText c={c} steps={steps} y={410} />
+    </>
+  );
+};
+
+// your energy flows out of you into someone else's roadmap and dream
+const energy = (c: Ctx, steps: Steps) => {
+  const flow = c.k(0, 0.6);
+  const drain = c.k(0, 4.0);
+  const L = 520;
+  return (
+    <>
+      <g>
+        <Person c={c} x={170} y={150} r={46} col={C.e} />
+        <rect x={110} y={250} width={120} height={30} rx={8} fill="none" stroke={C.line} strokeWidth={3} />
+        <rect x={114} y={254} width={112 * (1 - 0.8 * drain)} height={22} rx={5} fill={C.e} opacity={0.85} />
+        <Txt c={c} x={170} y={316} s={22} col={C.mute}>
+          your energy
+        </Txt>
+      </g>
+      {Array.from({length: 7}, (_, i) => {
+        const x = wrap(280 + glide(c.T - (steps[0]?.at ?? 1e9), 160) + i * 60, 280, 620);
+        return <circle key={i} cx={x} cy={200} r={7} fill={C.e} opacity={flow * edge(x, 280, 620, 40)} />;
+      })}
+      <Box x={790} y={200} w={300} h={220} />
+      <path
+        d="M680,260 C730,160 780,300 830,190 S880,140 900,130"
+        stroke={C.mute}
+        strokeWidth={3}
+        fill="none"
+        strokeDasharray={L}
+        strokeDashoffset={L * (1 - c.k(1, 1.0))}
+      />
+      <Txt c={c} x={790} y={80} s={22} col={C.mute} o={c.k(1)}>
+        their roadmap
+      </Txt>
+      <circle cx={900} cy={130} r={14} fill="none" stroke={C.ink} strokeWidth={3} opacity={c.k(2)} />
+      <Txt c={c} x={790} y={346} s={22} col={C.mute} o={c.k(2)}>
+        their dream
+      </Txt>
+      <StepText c={c} steps={steps} y={415} />
+    </>
+  );
+};
+
+// three faint paths; one lights up as yours and glows "exciting"
+const ENDS = [110, 210, 310];
+const choose = (c: Ctx) => {
+  const pick = c.k(1, 0.6);
+  const go = c.k(1, 1.6);
+  const glow = c.k(2, 0.8);
+  const L = 560;
+  return (
+    <>
+      <Person c={c} x={140} y={190} r={44} col={C.e} />
+      {ENDS.map((y, i) => {
+        const mine = i === 1;
+        const d = `M210,210 C380,210 420,${y} 760,${y}`;
+        return (
+          <g key={y} opacity={c.k(0)}>
+            <path d={d} stroke={C.line} strokeWidth={3} fill="none" opacity={mine ? 1 : 1 - 0.5 * pick} />
+            {mine ? <path d={d} stroke={C.e} strokeWidth={4} fill="none" strokeDasharray={L} strokeDashoffset={L * (1 - go)} /> : null}
+            <circle cx={800} cy={y} r={mine ? 26 : 20} fill={C.card} stroke={mine && go > 0.95 ? C.ok : C.line} strokeWidth={3} opacity={mine ? 1 : 1 - 0.5 * pick} />
+          </g>
+        );
+      })}
+      {[0, 1].map((i) => {
+        const r = 30 + ((c.T * 22 + i * 24) % 48);
+        return <circle key={i} cx={800} cy={210} r={r} fill="none" stroke={C.ok} strokeWidth={2} opacity={glow * (1 - (r - 30) / 48) * 0.8} />;
+      })}
+      <Txt c={c} x={500} y={190} s={22} col={C.e} o={pick}>
+        your path
+      </Txt>
+      <Txt c={c} x={800} y={290} s={28} col={C.ok} o={glow}>
+        exciting
+      </Txt>
+    </>
+  );
+};
+
+// someone else's straight rail: you just slide along it; no fun, still can fail, no joy
+const follow = (c: Ctx, steps: Steps) => {
+  const ride = c.k(0, 6.0);
+  const fail = c.k(2);
+  const x = lerp(170, 830, ride);
+  return (
+    <>
+      <g opacity={c.k(0, 0.5)}>
+        <line x1={150} x2={850} y1={170} y2={170} stroke={C.line} strokeWidth={3} />
+        <line x1={150} x2={850} y1={250} y2={250} stroke={C.line} strokeWidth={3} />
+        <Txt c={c} x={150} y={140} s={22} col={C.mute} a="start">
+          someone else's path
+        </Txt>
+        <circle cx={x} cy={210} r={22} fill={fail > 0.5 ? 'rgba(255,138,128,0.12)' : C.card} stroke={fail > 0.5 ? C.pos : C.e} strokeWidth={3} />
+      </g>
+      <Cross x={x} y={210} o={fail} s={10} />
+      <StepText c={c} steps={steps} y={360} />
+    </>
+  );
+};
+
+// bad: "do it this way" -> one arrow, one box.  good: "do it your way" -> a fan, one of them yours
+const ways = (c: Ctx) => {
+  const fan = c.k(4, 1.0);
+  const L = 380;
+  return (
+    <>
+      <g {...appear(c.k(0))}>
+        <Txt c={c} x={70} y={108} s={24} col={C.pos} a="start">
+          bad influencer
+        </Txt>
+        <Txt c={c} x={70} y={298} s={24} col={C.ok} a="start">
+          good influencer
+        </Txt>
+        <line x1={70} x2={930} y1={200} y2={200} stroke={C.line} strokeWidth={2} strokeDasharray="4 10" />
+      </g>
+      <g {...appear(c.k(1))}>
+        <Box x={360} y={100} w={210} h={60} r={30} />
+        <Txt c={c} x={360} y={109} s={22}>
+          here's how
+        </Txt>
+      </g>
+      <g opacity={c.k(2)}>
+        <Arrow x1={470} x2={lerp(470, 700, c.k(2, 0.7))} y={100} />
+        <Box x={810} y={100} w={200} h={60} r={30} col={C.mute} />
+        <Txt c={c} x={810} y={109} s={22} col={C.mute}>
+          my way only
+        </Txt>
+      </g>
+      <g {...appear(c.k(3))}>
+        <Box x={360} y={290} w={210} h={60} r={30} />
+        <Txt c={c} x={360} y={299} s={22}>
+          here's how
+        </Txt>
+      </g>
+      {[230, 280, 330, 380].map((y, i) => {
+        const a = clamp(fan * 4 - i);
+        const mine = i === 1;
+        const d = `M470,290 C560,290 600,${y} 700,${y}`;
+        return (
+          <g key={y} opacity={a}>
+            <path d={d} stroke={mine ? C.e : C.mute} strokeWidth={3} fill="none" strokeDasharray={L} strokeDashoffset={L * (1 - a)} />
+            <circle cx={716} cy={y} r={12} fill={mine ? C.e : 'none'} stroke={mine ? C.e : C.mute} strokeWidth={3} />
+          </g>
+        );
+      })}
+      <Txt c={c} x={750} y={290} s={26} col={C.e} a="start" o={c.k(5)}>
+        your way
+      </Txt>
+    </>
+  );
+};
+
 const SCENES: Record<string, (c: Ctx, steps: Steps) => React.ReactNode> = {
   stack, three, conductor, insulator, spectrum, direction, silicon, types, doping, junction, gate,
   live, feed, reach, compare, money, interview, cost, habit,
+  verdict, crowd, paths, count, day, free, mission,
+  versus, mirror, explore, footprints, energy, choose, follow, ways,
 };
 
 export const Micro: React.FC<OverlayProps> = ({o, t, T, theme}) => {
