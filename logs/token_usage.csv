@@ -7,5 +7,6 @@ date,video,project,agents,models,calls,input_tokens,cached_tokens,cache_write_to
 2026-12-04,workshop-ad-bold-brand,workshop_ad_v2,copilot,claude-opus-5.5,19,6214954,5818333,396583,30430,13748,6245384,350492,54.3,3.755,copilot,same session as workshop-ad-editorial-paper; calls from the V2 folder creation on
 2026-12-04,workshop-ad-editorial-paper,workshop_ad,copilot,claude-opus-5.5,55,9808744,9523986,284644,145451,106913,9954195,284646,54.3,6.237,copilot,V1+V2 made in one session; split at work/workshop_ad_v2 creation
 2026-12-05,fde-day01-tokens-context-window,fde_day01_tokens,copilot,claude-opus-5.5 + claude-sonnet-5.5,55,18600074,18134386,465576,177020,92077,18777094,433460,102.8,9.150,copilot,
+2026-12-08,do-i-give-fake-interviews,fake_interviews_reply,copilot,claude-opus-5.5,17,3893026,3404106,488882,24561,11743,3917587,244963,109.6,3.617,copilot,
 2026-12-08,how-computers-work-day02-minimal,hcw_day02_v3,copilot,claude-opus-5.5,17,2940507,2751885,188582,32309,15126,2972816,184244,106.5,2.140,copilot,
 2026-12-08,how-computers-work-day02-semiconductors,hcw_day02,copilot,claude-opus-5.5,49,5397340,5233607,163629,59466,27458,5456806,163631,107.0,3.055,copilot,

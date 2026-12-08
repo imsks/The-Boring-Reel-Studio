@@ -16,3 +16,4 @@ Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its t
 | [fde-day01-tokens-context-window.mp4](fde-day01-tokens-context-window.mp4) · [sheet](fde-day01-tokens-context-window.jpg) | cinematic-3d-documentary | 103 s | 18.8M | [work/fde_day01_tokens](../work/fde_day01_tokens/plan.json) |
 | [how-computers-work-day02-semiconductors.mp4](how-computers-work-day02-semiconductors.mp4) · [sheet](how-computers-work-day02-semiconductors.jpg) | tech-talking-head | 107 s | 5.5M | [work/hcw_day02](../work/hcw_day02/plan.json) |
 | [how-computers-work-day02-minimal.mp4](how-computers-work-day02-minimal.mp4) · [sheet](how-computers-work-day02-minimal.jpg) | minimal | 107 s | 3.0M | [work/hcw_day02_v3](../work/hcw_day02_v3/plan.json) |
+| [do-i-give-fake-interviews.mp4](do-i-give-fake-interviews.mp4) · [sheet](do-i-give-fake-interviews.jpg) | title-face-micro-animations | 110 s | 3.9M | [work/fake_interviews_reply](../work/fake_interviews_reply/plan.json) |

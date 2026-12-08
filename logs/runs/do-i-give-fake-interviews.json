@@ -1,0 +1,108 @@
+{
+ "video": "do-i-give-fake-interviews",
+ "project": "fake_interviews_reply",
+ "seconds": 109.6,
+ "totals": {
+  "input": 3893026,
+  "cached": 3404106,
+  "written": 488882,
+  "output": 24561,
+  "reasoning": 11743,
+  "calls": 17,
+  "usd": 3.6166032,
+  "unpriced": 0,
+  "peak": 244963,
+  "median": 232931,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 3893026,
+   "cached": 3404106,
+   "written": 488882,
+   "output": 24561,
+   "reasoning": 11743,
+   "calls": 17,
+   "usd": 3.6166032,
+   "unpriced": 0,
+   "peak": 244963,
+   "median": 232931,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 414756,
+   "cached": 206984,
+   "written": 207766,
+   "output": 1105,
+   "reasoning": 383,
+   "calls": 2,
+   "usd": 1.1023508,
+   "unpriced": 0,
+   "peak": 207768,
+   "median": 207378,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 210531,
+   "cached": 207766,
+   "written": 2763,
+   "output": 471,
+   "reasoning": 148,
+   "calls": 1,
+   "usd": 0.0647962,
+   "unpriced": 0,
+   "peak": 210531,
+   "median": 210531,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 1575048,
+   "cached": 1551818,
+   "written": 23216,
+   "output": 18950,
+   "reasoning": 9508,
+   "calls": 7,
+   "usd": 0.8054996,
+   "unpriced": 0,
+   "peak": 233747,
+   "median": 230513,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 1447728,
+   "cached": 1437538,
+   "written": 10178,
+   "output": 3850,
+   "reasoning": 1704,
+   "calls": 6,
+   "usd": 0.4154456,
+   "unpriced": 0,
+   "peak": 243925,
+   "median": 242268,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "render": {
+   "input": 244963,
+   "cached": 0,
+   "written": 244959,
+   "output": 185,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 1.228511,
+   "unpriced": 0,
+   "peak": 244963,
+   "median": 244963,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}

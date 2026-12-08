@@ -1,7 +1,7 @@
 // Micro-interaction explainers: calm line-art scenes (circles + boxes) that move on the spoken word.
 // One overlay type `micro`: `scene` picks the drawing, `steps[{at, text?}]` are the word cues it reacts to, in order.
 // Everything is a pure function of time, so frames stay deterministic. Scenes: stack three conductor insulator
-// spectrum direction silicon types doping junction gate.
+// spectrum direction silicon types doping junction gate; argument scenes: live feed reach compare money interview cost habit.
 import React from 'react';
 import {clamp, easeInOut, lerp, prog} from '../anim';
 import type {OverlayProps} from './types';
@@ -449,8 +449,294 @@ const gate = (c: Ctx, steps: Steps) => {
   );
 };
 
+// ---- argument scenes (creator replies, opinions): numbers, comparisons, cause -> effect ----
+
+const Cross: React.FC<{x: number; y: number; o: number; s?: number}> = ({x, y, o, s = 20}) => (
+  <g opacity={o} stroke={C.pos} strokeWidth={7} strokeLinecap="round">
+    <path d={`M${x - s},${y - s} L${x + s},${y + s} M${x + s},${y - s} L${x - s},${y + s}`} />
+  </g>
+);
+
+const appear = (a: number, dy = 14) => ({opacity: a, transform: `translate(0 ${(1 - a) * dy})`});
+
+// LIVE card whose timer runs up to 1:30:00, then a quiet "fake?"
+const live = (c: Ctx, steps: Steps) => {
+  const secs = Math.round(5400 * easeInOut(prog(c.T, steps[0]?.at ?? 1e9, 2.4)));
+  const hms = `${Math.floor(secs / 3600)}:${String(Math.floor(secs / 60) % 60).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  const blink = 0.55 + 0.45 * Math.sin(c.T * 4);
+  return (
+    <>
+      <Box x={500} y={170} w={520} h={170} />
+      <circle cx={300} cy={170} r={12} fill={C.pos} opacity={blink} />
+      <Txt c={c} x={324} y={180} s={30} a="start" wt={700}>
+        LIVE
+      </Txt>
+      <Txt c={c} x={720} y={188} s={64} a="end" wt={700}>
+        {hms}
+      </Txt>
+      <Txt c={c} x={720} y={226} s={20} col={C.mute} a="end" o={c.k(0, 0.4)}>
+        interview
+      </Txt>
+      <g {...appear(c.k(1, 0.5))}>
+        <rect x={420} y={300} width={160} height={60} rx={30} fill={C.card} stroke={C.line} strokeWidth={3} />
+        <Txt c={c} x={500} y={341} s={30} col={C.mute}>
+          fake?
+        </Txt>
+      </g>
+    </>
+  );
+};
+
+// phone feed: short reels scroll past, a 1.5 h live never shows up
+const feed = (c: Ctx, steps: Steps) => {
+  const off = glide(c.T - (steps[0]?.at ?? 1e9), 90);
+  return (
+    <>
+      <defs>
+        <clipPath id="phone">
+          <rect x={392} y={34} width={216} height={392} rx={26} />
+        </clipPath>
+      </defs>
+      <rect x={380} y={20} width={240} height={420} rx={36} fill="none" stroke={C.ink} strokeWidth={4} />
+      <g clipPath="url(#phone)">
+        {[0, 1, 2, 3, 4].map((i) => {
+          const y = wrap(40 + i * 104 - off, -64, 456);
+          return (
+            <g key={i}>
+              <rect x={408} y={y} width={184} height={88} rx={14} fill={C.card} stroke={C.line} strokeWidth={2} />
+              <Txt c={c} x={500} y={y + 52} s={20} col={C.mute}>
+                {['15 s', '30 s', '20 s', '45 s', '10 s'][i]}
+              </Txt>
+            </g>
+          );
+        })}
+      </g>
+      <g {...appear(c.k(1, 0.5))}>
+        <Box x={810} y={200} w={250} h={120} col={C.line} />
+        <circle cx={720} cy={178} r={9} fill={C.pos} />
+        <Txt c={c} x={745} y={186} s={24} a="start" wt={700}>
+          1.5 h live
+        </Txt>
+        <Txt c={c} x={810} y={232} s={20} col={C.mute}>
+          not in your feed
+        </Txt>
+        <Cross x={810} y={310} o={c.k(1, 0.5)} s={16} />
+      </g>
+      <StepText c={c} steps={steps} y={455} />
+    </>
+  );
+};
+
+// followers -> one live -> what it brings
+const reach = (c: Ctx) => (
+  <>
+    <g {...appear(c.k(0))}>
+      <circle cx={180} cy={190} r={92} fill={C.card} stroke={C.line} strokeWidth={3} />
+      <Txt c={c} x={180} y={196} s={40} wt={700}>
+        11,000
+      </Txt>
+      <Txt c={c} x={180} y={230} s={20} col={C.mute}>
+        followers
+      </Txt>
+    </g>
+    <g {...appear(c.k(1))}>
+      <Arrow x1={290} x2={390} y={190} />
+      <Box x={500} y={190} w={190} h={96} />
+      <circle cx={438} cy={190} r={9} fill={C.pos} />
+      <Txt c={c} x={510} y={200} s={28} wt={700}>
+        LIVE
+      </Txt>
+      <Arrow x1={610} x2={690} y={190} />
+      <Txt c={c} x={710} y={160} s={44} a="start" wt={700}>
+        2-3k
+      </Txt>
+      <Txt c={c} x={712} y={192} s={20} col={C.mute} a="start">
+        views
+      </Txt>
+    </g>
+    <g {...appear(c.k(2))}>
+      <Txt c={c} x={710} y={262} s={44} a="start" wt={700} col={C.ok}>
+        +10-12
+      </Txt>
+      <Txt c={c} x={712} y={294} s={20} col={C.mute} a="start">
+        new followers
+      </Txt>
+    </g>
+  </>
+);
+
+// two bars: what a live brings vs what short-form brings
+const compare = (c: Ctx) => {
+  const grow = c.k(2, 0.9);
+  return (
+    <>
+      <g {...appear(c.k(0))}>
+        <Txt c={c} x={120} y={110} s={26} a="start" col={C.mute}>
+          1.5 h live interview
+        </Txt>
+        <rect x={120} y={128} width={80} height={44} rx={12} fill="rgba(255,255,255,0.18)" />
+        <Txt c={c} x={216} y={160} s={24} a="start">
+          +12 followers
+        </Txt>
+      </g>
+      <g {...appear(c.k(1))}>
+        <Txt c={c} x={120} y={260} s={26} a="start" col={C.mute}>
+          short-form reels
+        </Txt>
+        <rect x={120} y={278} width={80 + 560 * grow} height={44} rx={12} fill={C.e} opacity={0.85} />
+        <Txt c={c} x={216 + 560 * grow} y={310} s={24} a="start" o={grow}>
+          more followers
+        </Txt>
+        <Txt c={c} x={216 + 560 * grow} y={350} s={22} a="start" col={C.ok} o={c.k(3)}>
+          + collabs
+        </Txt>
+      </g>
+    </>
+  );
+};
+
+// ₹2,000 collab vs what I already earn; "fake it for ₹2,000?" -> no
+const money = (c: Ctx) => {
+  const base = 360;
+  const tall = 260 * c.k(1, 0.9);
+  return (
+    <>
+      <line x1={180} x2={820} y1={base} y2={base} stroke={C.line} strokeWidth={3} />
+      <g {...appear(c.k(0))}>
+        <rect x={270} y={base - 56} width={120} height={56} rx={10} fill="rgba(255,255,255,0.2)" />
+        <Txt c={c} x={330} y={base - 74} s={34} wt={700}>
+          ₹2,000
+        </Txt>
+        <Txt c={c} x={330} y={base + 34} s={20} col={C.mute}>
+          one collab
+        </Txt>
+      </g>
+      <rect x={610} y={base - tall} width={120} height={tall} rx={10} fill={C.e} opacity={0.85} />
+      <Txt c={c} x={670} y={base + 34} s={20} col={C.mute} o={c.k(1)}>
+        what I earn
+      </Txt>
+      <Txt c={c} x={500} y={50} s={26} col={C.mute} o={c.k(2)}>
+        a fake 1.5 h interview for ₹2,000?
+      </Txt>
+      <Cross x={330} y={base - 140} o={c.k(3, 0.3)} s={22} />
+    </>
+  );
+};
+
+// video call: me + the interviewer; "if it were fake, why do I fail?"
+const interview = (c: Ctx, steps: Steps) => {
+  const fail = c.k(1);
+  return (
+    <>
+      {[0, 1].map((i) => {
+        const x = i ? 700 : 300;
+        return (
+          <g key={i}>
+            <Box x={x} y={150} w={340} h={210} r={18} />
+            <circle cx={x} cy={128} r={36} fill="none" stroke={C.mute} strokeWidth={3} />
+            <path d={`M${x - 62},${236} a62,50 0 0 1 124,0`} fill="none" stroke={C.mute} strokeWidth={3} />
+            <Txt c={c} x={x - 154} y={84} s={20} col={C.mute} a="start">
+              {i ? '' : 'me'}
+            </Txt>
+          </g>
+        );
+      })}
+      <Txt c={c} x={546} y={84} s={20} col={C.mute} a="start" o={1 - c.k(2, 0.3)}>
+        interviewer
+      </Txt>
+      <Txt c={c} x={546} y={84} s={20} col={C.e} a="start" o={c.k(2, 0.3)}>
+        my friend?
+      </Txt>
+      <g {...appear(fail)}>
+        <rect x={210} y={290} width={180} height={52} rx={26} fill="rgba(255,138,128,0.12)" stroke={C.pos} strokeWidth={3} />
+        <Txt c={c} x={300} y={325} s={26} col={C.pos}>
+          I fail
+        </Txt>
+      </g>
+      <StepText c={c} steps={steps} y={410} />
+    </>
+  );
+};
+
+// what a fake interview would cost: a friend for 1.5 h, sometimes two interviewers
+const cost = (c: Ctx) => {
+  const ppl = [
+    {x: 600, k: c.k(1)},
+    {x: 800, k: c.k(3)},
+  ];
+  return (
+    <>
+      <g {...appear(c.k(0))}>
+        <Box x={210} y={190} w={260} h={150} />
+        <Txt c={c} x={210} y={190} s={44} wt={700}>
+          ₹2,000
+        </Txt>
+        <Txt c={c} x={210} y={226} s={20} col={C.mute}>
+          per collab
+        </Txt>
+      </g>
+      {ppl.map((p, i) => (
+        <g key={i} {...appear(p.k)}>
+          <circle cx={p.x} cy={160} r={40} fill="none" stroke={C.ink} strokeWidth={3} />
+          <path d={`M${p.x - 66},${262} a66,54 0 0 1 132,0`} fill="none" stroke={C.ink} strokeWidth={3} />
+          <Txt c={c} x={p.x} y={300} s={20} col={C.mute}>
+            {i ? 'interviewer 2' : 'a friend'}
+          </Txt>
+          <Txt c={c} x={p.x} y={92} s={26} col={C.ok} o={c.k(4)}>
+            ₹ ?
+          </Txt>
+        </g>
+      ))}
+      <Txt c={c} x={600} y={350} s={24} col={C.e} o={c.k(2)}>
+        1.5 hours
+      </Txt>
+      <Txt c={c} x={210} y={320} s={24} col={C.pos} o={c.k(4)}>
+        doesn't add up
+      </Txt>
+    </>
+  );
+};
+
+// comment -> real life -> people; the loop becomes a habit, people step away
+const habit = (c: Ctx) => {
+  const names = ['Comments', 'Real life', 'People'];
+  const xs = [180, 500, 820];
+  const loop = c.k(3, 1.0);
+  const away = c.k(4, 0.8);
+  const L = 760;
+  return (
+    <>
+      {names.map((n, i) => {
+        const a = c.k(i);
+        const dx = i === 2 ? away * 60 : 0;
+        return (
+          <g key={n} opacity={a * (i === 2 ? 1 - 0.6 * away : 1)} transform={`translate(${dx} ${(1 - a) * 14})`}>
+            <Box x={xs[i]} y={170} w={240} h={110} />
+            <Txt c={c} x={xs[i]} y={180} s={30}>
+              {n}
+            </Txt>
+          </g>
+        );
+      })}
+      {[1, 2].map((i) => (
+        <g key={i} opacity={c.k(i)}>
+          <Arrow x1={xs[i - 1] + 128} x2={xs[i] - 128} y={170} />
+        </g>
+      ))}
+      <path d="M820,232 C820,340 180,340 180,232" fill="none" stroke={C.e} strokeWidth={4} strokeDasharray={L} strokeDashoffset={L * (1 - loop)} />
+      <Txt c={c} x={500} y={360} s={28} col={C.e} o={loop}>
+        habit
+      </Txt>
+      <Txt c={c} x={880} y={262} s={20} col={C.mute} o={away}>
+        they step away
+      </Txt>
+    </>
+  );
+};
+
 const SCENES: Record<string, (c: Ctx, steps: Steps) => React.ReactNode> = {
   stack, three, conductor, insulator, spectrum, direction, silicon, types, doping, junction, gate,
+  live, feed, reach, compare, money, interview, cost, habit,
 };
 
 export const Micro: React.FC<OverlayProps> = ({o, t, T, theme}) => {
