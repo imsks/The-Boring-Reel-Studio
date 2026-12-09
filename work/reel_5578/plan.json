@@ -1,0 +1,188 @@
+{
+ "preset": "title-face-micro-animations",
+ "meta": {
+  "title": "Career gap & Indian HR (IMG_5578)",
+  "handle": "@theboringfounder",
+  "notes": "Portrait selfie -> portrait card recipe. New scenes gap/abroad/fill/reject in renderer/src/overlays/micro.tsx."
+ },
+ "source": {
+  "video": "work/reel_5578/video.mp4",
+  "anchorY": 0.33,
+  "frame": {
+   "border": 0,
+   "radius": 24,
+   "tape": false,
+   "eye": 0.46,
+   "keys": [
+    {
+     "t": 0,
+     "x": 0.5,
+     "y": 0.359,
+     "w": 900,
+     "h": 760,
+     "rot": 0,
+     "zoom": 1
+    }
+   ]
+  }
+ },
+ "voice": "work/reel_5578/voice.wav",
+ "captions": {
+  "y": 0.585
+ },
+ "sfx": [
+  {
+   "t": "@137",
+   "name": "click_ui",
+   "gain": 0.25
+  },
+  {
+   "t": "@214",
+   "name": "pop_dry",
+   "gain": 0.25
+  },
+  {
+   "t": "@114",
+   "name": "click",
+   "gain": 0.25
+  }
+ ],
+ "overlays": [
+  {
+   "type": "title",
+   "s": 0,
+   "e": 65.2,
+   "text": "Is a career gap a problem?",
+   "font": "body",
+   "upper": false,
+   "weight": 700,
+   "size": 52,
+   "plate": false,
+   "y": 0.098,
+   "enter": "fade",
+   "exit": "none"
+  },
+  {
+   "type": "tag",
+   "s": 0,
+   "e": 65.2,
+   "text": "Indian HR vs the world",
+   "y": 0.141,
+   "size": 26,
+   "bg": "rgba(255,255,255,0.12)",
+   "fg": "#FFFFFF",
+   "enter": "fade",
+   "exit": "none"
+  },
+  {
+   "type": "micro",
+   "scene": "gap",
+   "s": 0,
+   "e": "@66",
+   "steps": [
+    {
+     "at": 0.15
+    },
+    {
+     "at": "@10"
+    },
+    {
+     "at": "@20"
+    },
+    {
+     "at": "@26"
+    },
+    {
+     "at": "@44"
+    }
+   ],
+   "y": 0.72,
+   "scale": 0.95
+  },
+  {
+   "type": "micro",
+   "scene": "abroad",
+   "s": "@66",
+   "e": "@120",
+   "steps": [
+    {
+     "at": "@67"
+    },
+    {
+     "at": "@90"
+    },
+    {
+     "at": "@99"
+    },
+    {
+     "at": "@114"
+    }
+   ],
+   "y": 0.72,
+   "scale": 0.95
+  },
+  {
+   "type": "micro",
+   "scene": "fill",
+   "s": "@120",
+   "e": "@177",
+   "steps": [
+    {
+     "at": "@130"
+    },
+    {
+     "at": "@137"
+    },
+    {
+     "at": "@153"
+    },
+    {
+     "at": "@160"
+    },
+    {
+     "at": "@172"
+    }
+   ],
+   "y": 0.72,
+   "scale": 0.95
+  },
+  {
+   "type": "micro",
+   "scene": "reject",
+   "s": "@177",
+   "e": "@228",
+   "steps": [
+    {
+     "at": "@177"
+    },
+    {
+     "at": "@203"
+    },
+    {
+     "at": "@207"
+    },
+    {
+     "at": "@214"
+    },
+    {
+     "at": "@218"
+    }
+   ],
+   "y": 0.72,
+   "scale": 0.95
+  },
+  {
+   "type": "title",
+   "s": "@240",
+   "e": 65.2,
+   "text": "Outside India, you won't need any of this.",
+   "font": "body",
+   "upper": false,
+   "weight": 700,
+   "size": 50,
+   "plate": false,
+   "y": 0.72,
+   "enter": "fade"
+  }
+ ]
+}

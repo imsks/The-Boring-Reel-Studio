@@ -2,7 +2,7 @@
 // One overlay type `micro`: `scene` picks the drawing, `steps[{at, text?}]` are the word cues it reacts to, in order.
 // Everything is a pure function of time, so frames stay deterministic. Scenes: stack three conductor insulator
 // spectrum direction silicon types doping junction gate; argument scenes: live feed reach compare money interview cost
-// habit verdict crowd paths count day free mission versus mirror explore footprints energy choose follow ways.
+// habit verdict crowd paths count day free mission versus mirror explore footprints energy choose follow ways gap abroad fill reject.
 import React from 'react';
 import {clamp, easeInOut, lerp, prog, rand} from '../anim';
 import type {OverlayProps} from './types';
@@ -1255,11 +1255,164 @@ const ways = (c: Ctx) => {
   );
 };
 
+// ---- opinion scenes, round 4: career gap ----
+
+// a career line with a hole in it: job | gap | job
+const Timeline: React.FC<{c: Ctx; y: number; o: number; draw: number; gapCol?: string}> = ({c, y, o, draw, gapCol = C.mute}) => (
+  <g opacity={o}>
+    <rect x={100} y={y - 14} width={300 * draw} height={28} rx={14} fill={C.e} opacity={0.85} />
+    <rect x={600} y={y - 14} width={300 * clamp(draw * 2 - 1)} height={28} rx={14} fill={C.e} opacity={0.85} />
+    <rect x={412} y={y - 14} width={176} height={28} rx={14} fill="none" stroke={gapCol} strokeWidth={2} strokeDasharray="6 8" opacity={draw} />
+    <Txt c={c} x={500} y={y - 32} s={22} col={gapCol} o={draw}>
+      gap
+    </Txt>
+  </g>
+);
+
+// gap reasons pop under the hole one by one, then "HR should allow it"
+const gap = (c: Ctx) => {
+  const why = ["don't feel like working", 'an injury', 'marriage'];
+  return (
+    <>
+      <Timeline c={c} y={130} o={c.k(0)} draw={c.k(0, 1.0)} />
+      {why.map((t, i) => (
+        <g key={t} {...appear(c.k(i + 1))}>
+          <path d={`M500,152 L${[230, 500, 770][i]},228`} stroke={C.line} strokeWidth={2} fill="none" />
+          <rect x={[230, 500, 770][i] - 130} y={228} width={260} height={56} rx={28} fill={C.card} stroke={C.line} strokeWidth={3} />
+          <Txt c={c} x={[230, 500, 770][i]} y={264} s={22}>
+            {t}
+          </Txt>
+        </g>
+      ))}
+      <g {...appear(c.k(4))}>
+        <rect x={340} y={330} width={320} height={60} rx={30} fill="rgba(166,227,161,0.12)" stroke={C.ok} strokeWidth={3} />
+        <Txt c={c} x={500} y={369} s={26} col={C.ok}>
+          HR should allow it
+        </Txt>
+      </g>
+    </>
+  );
+};
+
+// Poland, London, America: gap = fine, flaunted on LinkedIn; then India with a question mark
+const abroad = (c: Ctx) => {
+  const xs = [220, 500, 780];
+  return (
+    <>
+      {['Poland', 'London', 'America'].map((n, i) => {
+        const a = clamp(c.k(0, 1.2) * 3 - i);
+        return (
+          <g key={n} opacity={a} transform={`translate(0 ${(1 - a) * 14})`}>
+            <Box x={xs[i]} y={80} w={220} h={70} r={35} />
+            <Txt c={c} x={xs[i]} y={89} s={26}>
+              {n}
+            </Txt>
+            <Txt c={c} x={xs[i]} y={152} s={22} col={C.ok} o={c.k(1)}>
+              gap? no problem
+            </Txt>
+          </g>
+        );
+      })}
+      <g {...appear(c.k(2))}>
+        <Box x={500} y={250} w={560} h={96} r={18} />
+        <rect x={238} y={222} width={56} height={56} rx={10} fill="none" stroke={C.e} strokeWidth={3} />
+        <Txt c={c} x={266} y={260} s={26} col={C.e} wt={700}>
+          in
+        </Txt>
+        <Txt c={c} x={316} y={260} s={26} a="start">
+          "I had 4 months of gap"
+        </Txt>
+      </g>
+      <g {...appear(c.k(3))}>
+        <rect x={370} y={346} width={260} height={64} rx={32} fill="rgba(255,138,128,0.12)" stroke={C.pos} strokeWidth={3} />
+        <Txt c={c} x={500} y={388} s={28} col={C.pos}>
+          India? problem
+        </Txt>
+      </g>
+    </>
+  );
+};
+
+// the gap gets filled: a company block snaps in, then the papers and the tools
+const fill = (c: Ctx) => {
+  const snap = c.k(1, 0.6);
+  return (
+    <>
+      <Timeline c={c} y={110} o={c.k(0)} draw={c.k(0, 0.8)} gapCol={snap > 0.95 ? C.ok : C.mute} />
+      <g opacity={snap} transform={`translate(0 ${(1 - snap) * -60})`}>
+        <rect x={412} y={96} width={176} height={28} rx={14} fill={C.ok} opacity={0.85} />
+      </g>
+      <Txt c={c} x={500} y={170} s={24} col={C.ok} o={snap}>
+        The Boring Education
+      </Txt>
+      {['offer letter', 'salary slip'].map((t, i) => {
+        const a = clamp(c.k(2, 1.0) * 2 - i);
+        return (
+          <g key={t} {...appear(a)}>
+            <rect x={i ? 520 : 240} y={210} width={240} height={64} rx={14} fill={C.card} stroke={C.line} strokeWidth={3} />
+            <Txt c={c} x={i ? 640 : 360} y={250} s={24}>
+              {t}
+            </Txt>
+          </g>
+        );
+      })}
+      <Txt c={c} x={500} y={326} s={24} col={C.mute} o={c.k(3)}>
+        AI · Figma · Canva
+      </Txt>
+      <Txt c={c} x={500} y={400} s={30} col={C.e} o={c.k(4)}>
+        modern problem, modern solution
+      </Txt>
+    </>
+  );
+};
+
+// a good candidate in front of HR: everything fine, one gap -> no job; whose fault?
+const reject = (c: Ctx) => {
+  const no = c.k(3);
+  return (
+    <>
+      <g {...appear(c.k(0))}>
+        <Box x={770} y={170} w={260} h={170} />
+        <Txt c={c} x={770} y={160} s={34} wt={700}>
+          HR
+        </Txt>
+        <Txt c={c} x={770} y={210} s={24} col={C.mute}>
+          doesn't get it
+        </Txt>
+      </g>
+      <g {...appear(c.k(1))}>
+        <Person c={c} x={230} y={150} r={52} col={C.e} />
+        <rect x={110} y={240} width={240} height={52} rx={26} fill="rgba(166,227,161,0.12)" stroke={C.ok} strokeWidth={3} />
+        <Txt c={c} x={230} y={274} s={22} col={C.ok}>
+          everything good
+        </Txt>
+      </g>
+      <g {...appear(c.k(2))}>
+        <Arrow x1={330} x2={620} y={170} />
+        <rect x={400} y={118} width={150} height={34} rx={17} fill="none" stroke={C.mute} strokeWidth={2} strokeDasharray="5 6" />
+        <Txt c={c} x={475} y={142} s={20} col={C.mute}>
+          career gap
+        </Txt>
+      </g>
+      <g {...appear(no)}>
+        <rect x={680} y={290} width={180} height={56} rx={28} fill="rgba(255,138,128,0.12)" stroke={C.pos} strokeWidth={3} />
+        <Txt c={c} x={770} y={326} s={26} col={C.pos}>
+          no job
+        </Txt>
+      </g>
+      <Txt c={c} x={500} y={410} s={30} col={C.mute} o={c.k(4)}>
+        whose fault is that?
+      </Txt>
+    </>
+  );
+};
+
 const SCENES: Record<string, (c: Ctx, steps: Steps) => React.ReactNode> = {
   stack, three, conductor, insulator, spectrum, direction, silicon, types, doping, junction, gate,
   live, feed, reach, compare, money, interview, cost, habit,
   verdict, crowd, paths, count, day, free, mission,
   versus, mirror, explore, footprints, energy, choose, follow, ways,
+  gap, abroad, fill, reject,
 };
 
 export const Micro: React.FC<OverlayProps> = ({o, t, T, theme}) => {

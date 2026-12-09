@@ -10,7 +10,7 @@
     "Sounds: `sfxDefaults` false; add 3-6 quiet `sfx` (gain 0.25) only where something physically clicks or snaps (click_ui on a toggle, click on a switch, pop_dry when something breaks free).",
     "End: a `title` 'Next: <next episode topic>' (font body, size 56, y 0.665) from the last sentence to the end of the 2.5 s tail.",
     "Source framing: landscape or letterboxed footage -> the preset's 1000x563 card. Portrait close-up (phone selfie) -> card w 900 h 760 at y 0.359, frame.eye 0.46, source.anchorY = eye line of the source (~0.33), captions y 0.585, micro y 0.72 scale 0.95 (example: work/fake_interviews_reply/plan.json).",
-    "Opinion / reply reels (no diagram topic): use the argument scenes live, feed, reach, compare, money, interview, cost, habit, verdict, crowd (herd), paths, count, day, free, mission, versus, mirror, explore, footprints, energy, choose (own path), follow, ways - one per point, captions-only stretches during asides."
+    "Opinion / reply reels (no diagram topic): use the argument scenes live, feed, reach, compare, money, interview, cost, habit, verdict, crowd (herd), paths, count, day, free, mission, versus, mirror, explore, footprints, energy, choose (own path), follow, ways, gap, abroad, fill, reject (career gap) - one per point, captions-only stretches during asides."
   ],
   "example_overlays": [
     {

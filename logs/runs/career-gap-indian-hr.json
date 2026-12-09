@@ -1,0 +1,108 @@
+{
+ "video": "career-gap-indian-hr",
+ "project": "reel_5578",
+ "seconds": 65.2,
+ "totals": {
+  "input": 1577885,
+  "cached": 1432956,
+  "written": 144901,
+  "output": 15260,
+  "reasoning": 5617,
+  "calls": 12,
+  "usd": 1.3164082,
+  "unpriced": 0,
+  "peak": 144905,
+  "median": 129153,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 1577885,
+   "cached": 1432956,
+   "written": 144901,
+   "output": 15260,
+   "reasoning": 5617,
+   "calls": 12,
+   "usd": 1.3164082,
+   "unpriced": 0,
+   "peak": 144905,
+   "median": 129153,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 119478,
+   "cached": 0,
+   "written": 119474,
+   "output": 418,
+   "reasoning": 74,
+   "calls": 1,
+   "usd": 0.605746,
+   "unpriced": 0,
+   "peak": 119478,
+   "median": 119478,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 120030,
+   "cached": 119474,
+   "written": 554,
+   "output": 341,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 0.0334928,
+   "unpriced": 0,
+   "peak": 120030,
+   "median": 120030,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 908143,
+   "cached": 889171,
+   "written": 18958,
+   "output": 13030,
+   "reasoning": 5396,
+   "calls": 7,
+   "usd": 0.5332802000000001,
+   "unpriced": 0,
+   "peak": 138988,
+   "median": 128484,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 285329,
+   "cached": 280456,
+   "written": 4869,
+   "output": 1096,
+   "reasoning": 147,
+   "calls": 2,
+   "usd": 0.1023722,
+   "unpriced": 0,
+   "peak": 143857,
+   "median": 142664,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "render": {
+   "input": 144905,
+   "cached": 143855,
+   "written": 1046,
+   "output": 375,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 0.041517,
+   "unpriced": 0,
+   "peak": 144905,
+   "median": 144905,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}
