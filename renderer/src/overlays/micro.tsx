@@ -2,7 +2,8 @@
 // One overlay type `micro`: `scene` picks the drawing, `steps[{at, text?}]` are the word cues it reacts to, in order.
 // Everything is a pure function of time, so frames stay deterministic. Scenes: stack three conductor insulator
 // spectrum direction silicon types doping junction gate; argument scenes: live feed reach compare money interview cost
-// habit verdict crowd paths count day free mission versus mirror explore footprints energy choose follow ways gap abroad fill reject.
+// habit verdict crowd paths count day free mission versus mirror explore footprints energy choose follow ways gap abroad fill reject;
+// Day 3: binary network transistor voltage logic tasks babbage today.
 import React from 'react';
 import {clamp, easeInOut, lerp, prog, rand} from '../anim';
 import type {OverlayProps} from './types';
@@ -1407,12 +1408,335 @@ const reject = (c: Ctx) => {
   );
 };
 
+// ---- How Computers Work, Day 3: binary -> switches -> transistors -> logic gates ----
+
+const Switch: React.FC<{x: number; y: number; on: number; w?: number; o?: number}> = ({x, y, on, w = 120, o = 1}) => (
+  <g opacity={o}>
+    <path d={`M${x - w},${y} L${x - w / 2},${y} M${x + w / 2},${y} L${x + w},${y}`} stroke={C.line} strokeWidth={4} fill="none" />
+    <circle cx={x - w / 2} cy={y} r={6} fill={C.ink} />
+    <circle cx={x + w / 2} cy={y} r={6} fill={C.ink} />
+    <line
+      x1={x - w / 2}
+      y1={y}
+      x2={x - w / 2 + w * Math.cos(-0.55 * (1 - on))}
+      y2={y + w * Math.sin(-0.55 * (1 - on))}
+      stroke={on > 0.5 ? C.e : C.ink}
+      strokeWidth={5}
+      strokeLinecap="round"
+    />
+  </g>
+);
+
+// 0 and 1; 0 = an open switch (off), 1 = a closed one (on)
+const binary = (c: Ctx) => (
+  <>
+    {[0, 1].map((i) => {
+      const x = i ? 710 : 290;
+      const a = c.k(i + 1);
+      return (
+        <g key={i} opacity={c.k(0)}>
+          <Txt c={c} x={x} y={130} s={100} wt={700} col={i && a > 0.5 ? C.e : C.ink}>
+            {String(i)}
+          </Txt>
+          <Switch x={x} y={250} on={i ? a : 0} w={100} o={0.3 + 0.7 * a} />
+          <Txt c={c} x={x} y={340} s={30} col={i ? C.e : C.mute} o={a}>
+            {i ? 'on' : 'off'}
+          </Txt>
+        </g>
+      );
+    })}
+    <Txt c={c} x={500} y={425} s={26} col={C.mute} o={c.k(2)}>
+      the whole electronics industry runs on these two
+    </Txt>
+  </>
+);
+
+// one switch -> many -> wired in series and in parallel -> a network
+const GRID = [0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((col) => ({r, col, x: 180 + col * 160, y: 110 + r * 110})));
+const network = (c: Ctx) => {
+  const many = c.k(1, 1.0);
+  const live = c.k(4, 0.6);
+  return (
+    <>
+      {[0, 1, 2].map((r) => (
+        <line key={r} x1={100} x2={100 + 800 * c.k(2, 0.9)} y1={110 + r * 110} y2={110 + r * 110} stroke={C.line} strokeWidth={3} />
+      ))}
+      {[100, 900].map((x) => (
+        <line key={x} x1={x} x2={x} y1={110} y2={110 + 220 * c.k(3, 0.7)} stroke={C.line} strokeWidth={3} />
+      ))}
+      {GRID.map((g, i) => {
+        const first = g.r === 1 && g.col === 2;
+        const a = first ? c.k(0) : clamp(many * GRID.length - i);
+        return (
+          <g key={i} opacity={a}>
+            <rect x={g.x - 34} y={g.y - 20} width={68} height={40} rx={10} fill="rgba(14,14,16,0.95)" stroke={live > 0.5 ? C.e : C.ink} strokeWidth={3} />
+            <circle cx={g.x} cy={g.y} r={6} fill={live > 0.5 ? C.e : C.mute} />
+          </g>
+        );
+      })}
+      {[0, 1, 2].flatMap((r) =>
+        [0, 1, 2].map((j) => {
+          const x = wrap(100 + j * 270 + 140 * c.T + r * 90, 100, 900);
+          return <circle key={`${r}${j}`} cx={x} cy={110 + r * 110} r={6} fill={C.e} opacity={live * edge(x, 100, 900, 40)} />;
+        }),
+      )}
+      <Txt c={c} x={500} y={410} s={30} col={C.e} o={live * (1 - c.k(5, 0.3))}>
+        a network of switches
+      </Txt>
+      <Txt c={c} x={500} y={410} s={30} col={C.ink} o={c.k(5)}>
+        = the whole electronics industry
+      </Txt>
+    </>
+  );
+};
+
+// transistors: input from the one behind, forward to the next; a chain of them = a chip -> a computer
+const TX = [200, 400, 600, 800];
+const transistor = (c: Ctx) => {
+  const y = 200;
+  const t1 = c.k(1, 0.6);
+  const t2 = c.k(2, 0.6);
+  const loop = c.k(3, 0.5);
+  const x = lerp(lerp(60, TX[0], t1), TX[1], t2);
+  return (
+    <>
+      <line x1={60} x2={940} y1={y} y2={y} stroke={C.line} strokeWidth={3} opacity={c.k(0)} />
+      {TX.map((tx, i) => {
+        const a = i === 0 ? c.k(0) : i === 1 ? c.k(2, 0.4) : clamp(c.k(3, 0.8) * 2 - (i - 2));
+        return (
+          <g key={tx} opacity={a}>
+            <Box x={tx} y={y} w={120} h={76} r={14} fill="rgba(14,14,16,0.95)" col={C.ink} />
+            <Txt c={c} x={tx} y={y + 8} s={20} col={C.mute}>
+              T{i + 1}
+            </Txt>
+          </g>
+        );
+      })}
+      <Txt c={c} x={TX[0]} y={y - 62} s={24} col={C.e} o={c.k(0) * (1 - c.k(3, 0.3))}>
+        transistor
+      </Txt>
+      <circle cx={x} cy={y} r={10} fill={C.e} opacity={t1 * (1 - loop)} />
+      {[0, 1, 2, 3, 4].map((j) => {
+        const px = wrap(60 + j * 176 + 160 * c.T, 60, 940);
+        return <circle key={j} cx={px} cy={y} r={8} fill={C.e} opacity={loop * edge(px, 60, 940, 40)} />;
+      })}
+      <rect
+        x={110}
+        y={120}
+        width={780}
+        height={160}
+        rx={24}
+        fill="none"
+        stroke={C.ok}
+        strokeWidth={3}
+        strokeDasharray="10 8"
+        opacity={c.k(4)}
+      />
+      <Txt c={c} x={500} y={320} s={28} col={C.ok} o={c.k(4)}>
+        a chip
+      </Txt>
+      <Txt c={c} x={500} y={400} s={28} col={C.ink} o={c.k(5)}>
+        chips → a computer
+      </Txt>
+    </>
+  );
+};
+
+// why only 0/1: voltage can be anything; 50 = on, 49 = off is fragile -> just two states
+const vx = (v: number) => 130 + (v / 60) * 640;
+const voltage = (c: Ctx) => {
+  const show = 1 - c.k(5, 0.5);
+  const ptr = c.k(2);
+  const v = lerp(50, 49, c.k(3, 0.6));
+  const on = ptr * (1 - c.k(3, 0.3));
+  return (
+    <>
+      <g opacity={c.k(0) * show}>
+        <Txt c={c} x={130} y={110} s={22} col={C.mute} a="start">
+          voltage
+        </Txt>
+        <line x1={vx(0)} x2={vx(60)} y1={200} y2={200} stroke={C.line} strokeWidth={4} />
+        {[0, 1, 20, 30, 50].map((n, i) => (
+          <g key={n} opacity={clamp(c.k(1, 1.0) * 5 - i)}>
+            <line x1={vx(n)} x2={vx(n)} y1={190} y2={210} stroke={C.mute} strokeWidth={3} />
+            <Txt c={c} x={vx(n)} y={248} s={22} col={C.mute}>
+              {String(n)}
+            </Txt>
+          </g>
+        ))}
+        <g opacity={ptr}>
+          <path d={`M${vx(v)},180 l-12,-22 h24 z`} fill={on > 0.5 ? C.e : C.pos} />
+          <Txt c={c} x={vx(v)} y={140} s={26} col={on > 0.5 ? C.e : C.pos} wt={700}>
+            {c.k(3) > 0.5 ? '49' : '50'}
+          </Txt>
+        </g>
+        <circle cx={880} cy={200} r={44} fill={on > 0.5 ? '#FFE28C' : 'rgba(14,14,16,0.95)'} stroke={C.ink} strokeWidth={3} opacity={ptr} />
+        <Txt c={c} x={880} y={278} s={24} col={on > 0.5 ? C.e : C.pos} o={ptr}>
+          {on > 0.5 ? 'on' : 'off'}
+        </Txt>
+        <Txt c={c} x={500} y={360} s={30} col={C.pos} o={c.k(4)}>
+          too complicated
+        </Txt>
+      </g>
+      {['0 = off', '1 = on'].map((t, i) => (
+        <g key={t} {...appear(c.k(5))}>
+          <rect x={i ? 530 : 230} y={170} width={240} height={90} rx={45} fill={C.card} stroke={i ? C.e : C.line} strokeWidth={3} />
+          <Txt c={c} x={i ? 650 : 350} y={228} s={36} col={i ? C.e : C.ink} wt={700}>
+            {t}
+          </Txt>
+        </g>
+      ))}
+      <Txt c={c} x={500} y={350} s={26} col={C.mute} o={c.k(5)}>
+        just two numbers
+      </Txt>
+    </>
+  );
+};
+
+// a logic gate: inputs in, output out; many of them = your chip
+const logic = (c: Ctx) => {
+  const inK = c.k(1, 0.6);
+  const out = c.k(2, 0.5);
+  return (
+    <>
+      <g {...appear(c.k(0))}>
+        <path d="M440,130 h60 a70,70 0 0 1 0,140 h-60 z" fill="rgba(14,14,16,0.95)" stroke={C.ink} strokeWidth={4} />
+        <Txt c={c} x={490} y={208} s={22} col={C.mute}>
+          gate
+        </Txt>
+        {[170, 230].map((y) => (
+          <line key={y} x1={240} x2={440} y1={y} y2={y} stroke={C.line} strokeWidth={4} />
+        ))}
+        <line x1={570} x2={780} y1={200} y2={200} stroke={C.line} strokeWidth={4} />
+      </g>
+      {[170, 230].map((y, i) => (
+        <g key={y} opacity={inK}>
+          <circle cx={lerp(240, 430, inK)} cy={y} r={9} fill={C.e} />
+          <Txt c={c} x={220} y={y + 9} s={26} a="end" col={C.e}>
+            {i ? '0' : '1'}
+          </Txt>
+        </g>
+      ))}
+      <Txt c={c} x={200} y={110} s={22} col={C.mute} o={inK}>
+        input
+      </Txt>
+      <circle cx={lerp(580, 770, out)} cy={200} r={9} fill={C.e} opacity={out} />
+      <Txt c={c} x={800} y={209} s={26} a="start" col={C.e} o={out}>
+        {'0/1'}
+      </Txt>
+      <Txt c={c} x={780} y={160} s={22} col={C.mute} o={out}>
+        output
+      </Txt>
+      <Txt c={c} x={500} y={390} s={28} col={C.ok} o={c.k(3)}>
+        logic gates → your chips
+      </Txt>
+    </>
+  );
+};
+
+// one big network of gates; every task you do lights a line back to it
+const TASKS = [
+  {t: 'add', x: 170, y: 90},
+  {t: 'delete', x: 830, y: 90},
+  {t: 'store data', x: 170, y: 320},
+  {t: 'show on screen', x: 830, y: 320},
+];
+const tasks = (c: Ctx) => (
+  <>
+    {TASKS.map((k, i) => {
+      const a = c.k(i + 1);
+      return (
+        <g key={k.t} opacity={a}>
+          <line x1={500} y1={205} x2={k.x} y2={k.y} stroke={c.k(5) > 0.5 ? C.e : C.line} strokeWidth={3} />
+          <Box x={k.x} y={k.y} w={k.t.length > 8 ? 240 : 180} h={64} r={32} fill="rgba(14,14,16,0.95)" />
+          <Txt c={c} x={k.x} y={k.y + 9} s={24}>
+            {k.t}
+          </Txt>
+        </g>
+      );
+    })}
+    <g {...appear(c.k(0))}>
+      <Box x={500} y={205} w={240} h={100} col={C.e} fill="rgba(14,14,16,0.95)" />
+      <Txt c={c} x={500} y={214} s={28}>
+        logic gates
+      </Txt>
+    </g>
+    <Txt c={c} x={500} y={430} s={26} col={C.mute} o={c.k(5)}>
+      all of it runs on logic gates
+    </Txt>
+  </>
+);
+
+// Charles Babbage's machine: add, subtract, multiply
+const babbage = (c: Ctx) => (
+  <>
+    <g {...appear(c.k(0))}>
+      <Txt c={c} x={500} y={110} s={22} col={C.mute}>
+        the first computer
+      </Txt>
+      <Txt c={c} x={500} y={160} s={40} wt={700}>
+        Charles Babbage
+      </Txt>
+    </g>
+    {['+', '−', '×'].map((s, i) => (
+      <g key={s} {...appear(c.k(i + 1))}>
+        <circle cx={300 + i * 200} cy={290} r={58} fill={C.card} stroke={C.e} strokeWidth={3} />
+        <Txt c={c} x={300 + i * 200} y={310} s={60} col={C.e} wt={700}>
+          {s}
+        </Txt>
+      </g>
+    ))}
+  </>
+);
+
+// today: internet, songs, movies - all on the same gates
+const today = (c: Ctx) => {
+  const xs = [220, 500, 780];
+  return (
+    <>
+      {['internet', 'songs', 'movies'].map((n, i) => (
+        <g key={n} {...appear(c.k(i))}>
+          <Box x={xs[i]} y={150} w={200} h={150} />
+          {i === 0 ? (
+            <g stroke={C.e} strokeWidth={3} fill="none">
+              <circle cx={xs[i]} cy={130} r={34} />
+              <ellipse cx={xs[i]} cy={130} rx={14} ry={34} />
+              <line x1={xs[i] - 34} x2={xs[i] + 34} y1={130} y2={130} />
+            </g>
+          ) : i === 1 ? (
+            <g stroke={C.e} strokeWidth={4} fill="none">
+              <path d={`M${xs[i] - 8},150 V100 l34,-8 V140`} />
+              <circle cx={xs[i] - 20} cy={152} r={12} fill={C.e} />
+              <circle cx={xs[i] + 14} cy={142} r={12} fill={C.e} />
+            </g>
+          ) : (
+            <path d={`M${xs[i] - 18},100 L${xs[i] + 26},130 L${xs[i] - 18},160 Z`} fill="none" stroke={C.e} strokeWidth={4} />
+          )}
+          <Txt c={c} x={xs[i]} y={205} s={24}>
+            {n}
+          </Txt>
+        </g>
+      ))}
+      <g opacity={c.k(3)}>
+        {xs.map((x) => (
+          <line key={x} x1={x} x2={x} y1={228} y2={300} stroke={C.e} strokeWidth={3} />
+        ))}
+        <Box x={500} y={340} w={700} h={72} col={C.e} />
+        <Txt c={c} x={500} y={350} s={28}>
+          logic gates
+        </Txt>
+      </g>
+    </>
+  );
+};
+
 const SCENES: Record<string, (c: Ctx, steps: Steps) => React.ReactNode> = {
   stack, three, conductor, insulator, spectrum, direction, silicon, types, doping, junction, gate,
   live, feed, reach, compare, money, interview, cost, habit,
   verdict, crowd, paths, count, day, free, mission,
   versus, mirror, explore, footprints, energy, choose, follow, ways,
   gap, abroad, fill, reject,
+  binary, network, transistor, voltage, logic, tasks, babbage, today,
 };
 
 export const Micro: React.FC<OverlayProps> = ({o, t, T, theme}) => {

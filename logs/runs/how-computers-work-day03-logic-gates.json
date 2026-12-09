@@ -1,0 +1,108 @@
+{
+ "video": "how-computers-work-day03-logic-gates",
+ "project": "reel_4654",
+ "seconds": 106.2,
+ "totals": {
+  "input": 1985611,
+  "cached": 1804978,
+  "written": 180605,
+  "output": 18780,
+  "reasoning": 5345,
+  "calls": 12,
+  "usd": 1.6397326,
+  "unpriced": 0,
+  "peak": 180609,
+  "median": 165969,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 1985611,
+   "cached": 1804978,
+   "written": 180605,
+   "output": 18780,
+   "reasoning": 5345,
+   "calls": 12,
+   "usd": 1.6397326,
+   "unpriced": 0,
+   "peak": 180609,
+   "median": 165969,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 147909,
+   "cached": 0,
+   "written": 147905,
+   "output": 518,
+   "reasoning": 39,
+   "calls": 1,
+   "usd": 0.749901,
+   "unpriced": 0,
+   "peak": 147909,
+   "median": 147909,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 969857,
+   "cached": 949275,
+   "written": 20570,
+   "output": 15148,
+   "reasoning": 4425,
+   "calls": 6,
+   "usd": 0.595713,
+   "unpriced": 0,
+   "peak": 171882,
+   "median": 160086,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 154612,
+   "cached": 151205,
+   "written": 3405,
+   "output": 603,
+   "reasoning": 196,
+   "calls": 1,
+   "usd": 0.059334,
+   "unpriced": 0,
+   "peak": 154612,
+   "median": 154612,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 532624,
+   "cached": 524959,
+   "written": 7659,
+   "output": 2126,
+   "reasoning": 685,
+   "calls": 3,
+   "usd": 0.18583080000000002,
+   "unpriced": 0,
+   "peak": 179541,
+   "median": 178459,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "render": {
+   "input": 180609,
+   "cached": 179539,
+   "written": 1066,
+   "output": 385,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 0.0489538,
+   "unpriced": 0,
+   "peak": 180609,
+   "median": 180609,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}

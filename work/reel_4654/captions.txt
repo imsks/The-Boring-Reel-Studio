@@ -1,0 +1,57 @@
+# Hinglish take. words.json 100-114 rebuilt from a targeted re-run (Whisper looped "agle wale ko"); 248-251 garbled -> "is tarah se"; 135-146 de-duplicated ASR
+0-4 | Duniya ki poori electronics industry
+5-10 | sirf do number par chalti hai,
+11-13 | 0 and 1.
+14-16 | 0 matlab off,
+17-20 | and 1 matlab on.
+21-26 | Ab ye to switches ho gaye
+27-34 | jo tum laptop, TV on karne ke liye
+35-40 | use karte ho apne gharon mein.
+41-47 | Inhi switches ko tum jodte jao
+48-53 | bahut saare serial, parallel version mein,
+54-60 | to ek bahut bada network ban jayega,
+61-66 | aur isi network ke upar hi
+67-71 | poori electronics industry chalti hai.
+72-77 | Ye ek special type ke switches
+78-86 | hum use karte hain, jinko hum bolte hain transistor,
+87-95 | jinka kaam hai ki peeche wale se input lenge,
+96-102 | aur aage forward karenge agle wale ko,
+103-106 | aur aage wale ko,
+107-114 | aur ye sab ek sequence mein banenge.
+115-119 | To banta hai tumhara chip,
+120-129 | aur aisi chip ko use karke tum banate ho computer.
+130-138 | Ab tum pooch rahe hoge ki 0 & 1 kyun
+139-146 | use karte hain? Wo isliye karte hain
+147-154 | kyunki voltage to kuch bhi ho sakta hai,
+155-159 | 0, 1, 20, 30, 50.
+160-167 | To tum yahan se input agar 50 doge,
+168-171 | to on ho jayega,
+172-180 | lekin agar 49 ho gaya to off ho jayega.
+181-187 | To ye itna complication ho gaya na.
+188-197 | Isko hum solve karte hain by putting into two numbers,
+198-203 | ya to on, ya to off.
+204-214 | Aur inhi binary concept ke upar logic gates bane hain,
+215-224 | jinka kaam hai ki kuch input lena, kuch output dena.
+225-231 | Aur inhi logic gates ko use karke
+232-237 | tum design karte ho apni chips,
+238-247 | jinka kaam hai ki ek input lega, ek output dega,
+248-257 | is tarah se itna bada network ban jata hai
+258-267 | ki wo koi bhi task perform kar sakte hain,
+268-275 | chahe wo add karna ho, delete karna ho,
+276-279 | data store karna ho,
+280-285 | tumhari screen par kuch dikhana ho,
+286-289 | wo saari cheezein
+290-296 | usi logic gate ke dum pe hoti hain.
+297-303 | Aur inhi logic gates ko use karke
+304-307 | duniya ka pehla computer
+308-313 | Sir Charles Babbage ne banaya tha,
+314-319 | jismein tum jodna, ghatana, guna karna,
+320-326 | is type ki mathematical calculation karte the.
+327-333 | Ab hum iske aage badh chuke hain,
+334-340 | to hum internet bhi use karte hain,
+341-346 | gaane bhi sunte hain,
+347-350 | movies bhi dekhte hain.
+351-361 | Ye saara kaam inhi logic gates ke upar kaam karta hai.
+362-366 | Agli video mein baat karenge
+367-376 | ki ye logic gate, transistor, boolean values use karke
+377-382 | hum addition, subtraction kaise karte hain.

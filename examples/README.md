@@ -20,3 +20,4 @@ Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its t
 | [good-vs-bad-influencer.mp4](good-vs-bad-influencer.mp4) · [sheet](good-vs-bad-influencer.jpg) | title-face-micro-animations | 96 s | 2.5M | [work/reel_5548](../work/reel_5548/plan.json) |
 | [do-i-hate-striver-or-dsa.mp4](do-i-hate-striver-or-dsa.mp4) · [sheet](do-i-hate-striver-or-dsa.jpg) | title-face-micro-animations | 149 s | 8.2M | [work/reel_5551](../work/reel_5551/plan.json) |
 | [career-gap-indian-hr.mp4](career-gap-indian-hr.mp4) · [sheet](career-gap-indian-hr.jpg) | title-face-micro-animations | 65 s | 1.6M | [work/reel_5578](../work/reel_5578/plan.json) |
+| [how-computers-work-day03-logic-gates.mp4](how-computers-work-day03-logic-gates.mp4) · [sheet](how-computers-work-day03-logic-gates.jpg) | title-face-micro-animations | 106 s | 2.0M | [work/reel_4654](../work/reel_4654/plan.json) |
