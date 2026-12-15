@@ -1,0 +1,31 @@
+{
+ "preset": "tech-talking-head",
+ "meta": {"title": "A boy outside the temple: earn while you study"},
+ "source": {"video": "work/reel_71bad0b6/video.mp4", "anchorY": 0.4},
+ "voice": "work/reel_71bad0b6/voice.wav",
+ "captions": {"y": 0.745, "size": 70},
+ "scrim": [{"s": 0, "e": "@14e", "strength": 0.45}],
+ "overlays": [
+  {"type": "hook", "s": 0, "e": "@14e", "y": 0.2, "size": 84, "kicker": "BHUBANESWAR · CITY OF TEMPLES", "lines": ["TEMPLE KE BAHAR", "EK *DESK*"]},
+  {"type": "tag", "s": "@23", "e": "@27e+0.4", "y": 0.13, "text": "LINGARAJ TEMPLE, BHUBANESWAR", "color": "dark"},
+  {"type": "title", "s": "@28", "e": "@38e", "y": 0.2, "size": 92, "text": "EK LADKA,\nEK CHHOTI SI *DESK*"},
+  {"type": "checklist", "s": "@39", "e": "@56e", "y": 0.2, "scale": 0.82, "title": "DESK PE KYA HAI?", "items": [
+   {"text": "Fruit salad", "at": "@42", "state": "check", "emoji": "strawberry"},
+   {"text": "Protein sandwiches", "at": "@44", "state": "check"},
+   {"text": "Healthy food items", "at": "@49", "state": "check", "emoji": "seedling"}]},
+  {"type": "sticker", "s": "@57", "e": "@59e+0.3", "x": 0.84, "y": 0.24, "size": 180, "name": "camera", "anim": "bounce"},
+  {"type": "stat", "s": "@60", "e": "@69e", "y": 0.2, "scale": 0.85, "value": "7 → 11 BAJE", "label": "sab bech ke nikal jaata hai", "emoji": "alarm_clock", "countUp": false},
+  {"type": "sticker", "s": "@70", "e": "@73e+0.3", "x": 0.84, "y": 0.24, "size": 180, "name": "smiling_face_with_sunglasses", "anim": "wiggle"},
+  {"type": "title", "s": "@74", "e": "@83e", "y": 0.2, "size": 92, "text": "STUDENT LIFE MEIN\n*PAISA* KAMAO"},
+  {"type": "sticker", "s": "@78", "e": "@83e", "x": 0.84, "y": 0.34, "size": 170, "name": "money_bag", "anim": "bounce"},
+  {"type": "sticker", "s": "@85", "e": "@95e", "x": 0.84, "y": 0.24, "size": 180, "name": "hourglass_not_done", "anim": "wiggle"},
+  {"type": "title", "s": "@108", "e": "@118e", "y": 0.2, "size": 92, "text": "JO KAAM MILE,\n*WOH KAR LO*"},
+  {"type": "sticker", "s": "@119", "e": "@126e", "x": 0.84, "y": 0.24, "size": 180, "name": "globe_with_meridians", "anim": "spin"},
+  {"type": "choice", "s": "@127", "e": "@147e", "y": 0.2, "scale": 0.85, "title": "WAITERGIRI?", "no": {"emoji": "thumbs_down", "label": "BURI BAAT"}, "yes": {"emoji": "thumbs_up", "label": "GOOD DEAL"}, "at": "@143"},
+  {"type": "sticker", "s": "@149", "e": "@155e", "x": 0.84, "y": 0.24, "size": 180, "name": "money_with_wings", "anim": "float"},
+  {"type": "title", "s": "@159", "e": "@164e", "y": 0.2, "size": 92, "text": "KOI KAAM\n*CHHOTA* NAHI"},
+  {"type": "title", "s": "@165", "e": "@176e", "y": 0.2, "size": 88, "text": "JHIJHAK GAYI →\nBAHUT *BADA* KAROGE"},
+  {"type": "sticker", "s": "@173", "e": "@176e", "x": 0.84, "y": 0.34, "size": 170, "name": "rocket", "anim": "bounce"},
+  {"type": "endcard", "s": "@176e", "e": 62.1, "z": 100, "kicker": "STUDENT LIFE", "title": "SAVE THIS.", "items": ["Job ka wait mat karo, kamao", "Jo kaam mile, woh kar lo", "Jhijhak chhodo"], "tagline": "Koi kaam chhota nahi"}
+ ]
+}
