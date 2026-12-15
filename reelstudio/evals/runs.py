@@ -219,8 +219,23 @@ def copilot_ask(prompt, attachment, model, session_id, cwd, timeout_s) -> str:
     return r.stdout or r.stderr
 
 
+def check_renderer() -> None:
+    """Render one frame of the demo edit: a run whose storyboards cannot render only burns money."""
+    import tempfile
+
+    from ..render import render_stills
+
+    with tempfile.TemporaryDirectory() as td:
+        try:
+            render_stills('demo', [1.0], Path(td), 0.1)
+        except subprocess.CalledProcessError:
+            raise ReelError('the renderer cannot draw a frame (headless Chrome did not start) - fix that before paying '
+                            'for runs: ./reel preview demo --times 1 -o /tmp/x.jpg shows the error') from None
+
+
 def new_run(case: dict, model: str, effort: str | None, mode: str):
     """Register a run (clip, run id, fixed session id, eval-marked project) -> (run, prompt, launch flags)."""
+    check_renderer()
     version = copilot_version()
     if version and version < (1, 0, 103):
         print(f'note: Copilot CLI {".".join(map(str, version))} logs only session totals, so the run gets tokens and $ '
@@ -287,29 +302,31 @@ def drive(case: dict, model: str, effort: str | None = None) -> str:
     run, prompt, flags = new_run(case, model, effort, 'unattended')
     rid, d = run['run_id'], RUNS / run['run_id']
     events, proj = session_log(run['session_id']), WORK / run['project']
-    sent, reply, status = [], prompt, None
-    with (d / 'cli.log').open('a') as out:
-        for turn in range(1, cfg.get('max_turns', 6) + 1):
-            print(f'{rid} turn {turn}: {reply[:90]}', flush=True)
-            sent.append((reply, datetime.now().timestamp()))
-            try:
-                code = copilot_turn(flags, reply, turn == 1, rid, out, 60 * cfg.get('turn_minutes', 45))
-            except subprocess.TimeoutExpired:
-                status = 'aborted'
-                print(f'{rid}: turn {turn} hit the {cfg.get("turn_minutes", 45)} min limit')
-                break
-            if code:
-                print(f'{rid}: copilot exited with code {code} - see {rel(d / "cli.log")}')
-            if not events.exists():  # model not available, not signed in, ...: no result to keep
-                print((d / 'cli.log').read_text()[-600:].strip())
-                shutil.rmtree(d)
-                raise RuntimeError(f'Copilot never started a session for {model}')
-            reply = next_reply(case, proj, events, sent)
-            if reply is None:
-                break
+    sent, reply, status = [], prompt, 'aborted'
+    try:
+        with (d / 'cli.log').open('a') as out:
+            for turn in range(1, cfg.get('max_turns', 6) + 1):
+                print(f'{rid} turn {turn}: {reply[:90]}', flush=True)
+                sent.append((reply, datetime.now().timestamp()))
+                try:
+                    code = copilot_turn(flags, reply, turn == 1, rid, out, 60 * cfg.get('turn_minutes', 45))
+                except subprocess.TimeoutExpired:
+                    print(f'{rid}: turn {turn} hit the {cfg.get("turn_minutes", 45)} min limit')
+                    break
+                if code:
+                    print(f'{rid}: copilot exited with code {code} - see {rel(d / "cli.log")}')
+                if not events.exists():  # model not available, not signed in, ...: no result to keep
+                    print((d / 'cli.log').read_text()[-600:].strip())
+                    raise RuntimeError(f'Copilot never started a session for {model}')
+                reply = next_reply(case, proj, events, sent)
+                if reply is None:  # it rendered (or keeps getting stuck): collect tells complete from no-render
+                    status = None
+                    break
+    finally:  # interrupted or failed runs keep what they did; runs that never started leave nothing behind
+        if events.exists():
+            collect(rid, status=status)
         else:
-            status = 'aborted'
-    collect(rid, status=status)
+            shutil.rmtree(d, ignore_errors=True)
     return rid
 
 

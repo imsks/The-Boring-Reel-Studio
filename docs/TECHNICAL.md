@@ -249,6 +249,10 @@ for your agents by `scripts/setup_agents.sh` (`--no-ponytail` skips it).
   captions (coverage, closeness to the approved edit, keywords), plan (hook, pace, zones, cues, the change applied)
   and media (format, loudness, a no-music copy). Rendering before "yes" is a hard fail. Quality = 50% auto + 25% LLM
   judge (blind, `evals/judge_prompt.md`) + 25% your blind rating. Do at least 2 runs per model: one clip is noisy.
+- Report: `evals/report.html` (open it in a browser), one section per test video: summary cards, leaderboard, charts
+  (quality vs $, score breakdown, $ per run by pipeline step, time per run), pricing (list prices next to what each
+  run was billed, and what 30/60/90 s videos would cost) and every run in full. `evals/README.md` has the leaderboards.
+- Every run first renders one test frame: when headless Chrome cannot start, nothing is paid for.
 
 ## 14. Open-sourcing a private studio
 
