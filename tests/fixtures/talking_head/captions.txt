@@ -1,0 +1,10 @@
+# i0-i1 | text   (a synthetic talking head that exercises 1:1 timings, spread timings and keywords)
+0-2 | ship *real projects*
+3-5 | *30 lakh* engineers
+6-8 | graduate every year
+9-11 | but few *deploy*
+12-15 | step one build on
+16-18 | *Vercel* and GitHub
+19-20 | step *two*
+21-23 | write it up properly now
+24-25 | *save* this

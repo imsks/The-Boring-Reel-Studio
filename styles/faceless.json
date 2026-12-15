@@ -1,0 +1,21 @@
+{
+  "label": "Faceless (cloned voice)",
+  "use_when": "No footage: a script in your cloned (or recorded) voice over motion graphics",
+  "reference": "edited/aipm-faceless.mp4",
+  "look": "No face: a dark grid background, one motion-graphic screen at a time (hook -> a framework with the active step lit -> pills per step -> summary -> call to action), ALL-CAPS captions low on screen, your voiceover, a digital music bed. Theme and accent colour come from studio.json brand.",
+  "captions": "As studio.json captions says; bold-caps size ~62 at y 0.82, under the screens.",
+  "overlays": [
+    "hook (kicker + 2-3 heavy lines, plate false) -> framework (active letter per step) + pills per step -> summary pills (flow: true) -> CTA (studio.json style.cta)."
+  ],
+  "notes": [
+    "Write the script first: the spoken language, 1-2 sentences per line, 15-75 s total.",
+    "Voice: reel voiceover --script work/<p>/script.txt -o work/<p>/voice.wav --best-of 2 (cloned voice), or reel voice import <recording> --name <p> (your own take). No source video: \"voice\" in plan.json sets the length."
+  ],
+  "plan": {
+    "background": "grid",
+    "tail": 1.5,
+    "progressBar": true,
+    "music": {"name": "digital_clouds", "gain_db": -12},
+    "captions": {"style": "bold-caps", "y": 0.82, "size": 62}
+  }
+}

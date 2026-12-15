@@ -2,8 +2,8 @@
 
 Reference reels for prompts like *"edit ~/Downloads/raw.mp4 like samples/<name>.mp4"*. Each video has a same-name
 contact sheet (`<name>.jpg`) - open the sheet, not the video. Where a matching preset exists, `"preset": "<name>"` in
-plan.json reproduces the look (`styles/<name>.json`). Add more with `python3 tools/samples.py add <url>`.
-Third-party reels are private references: drop this folder before open-sourcing (docs/TECHNICAL.md "Open-sourcing").
+plan.json reproduces the look (`styles/<name>.json`). Add more with `./reel samples add <url>`.
+Third-party reels are private references: `reel oss export` leaves this folder out (docs/TECHNICAL.md section 14).
 
 | sample | look | preset | source | length |
 |---|---|---|---|---|

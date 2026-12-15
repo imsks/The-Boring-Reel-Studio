@@ -11,54 +11,36 @@ import {textOverlays} from './text';
 import type {OverlayProps} from './types';
 import {uiOverlays} from './ui';
 
-export const REGISTRY: Record<string, React.FC<OverlayProps>> = {...textOverlays, ...mediaOverlays, ...uiOverlays, ...pmOverlays, ...cinemaOverlays, ...microOverlays};
+import catalogJson from './catalog.json';
+import customCatalogJson from './custom/catalog.json';
+import {customOverlays} from './custom';
 
-const FULLSCREEN = new Set(['flash', 'endcard', 'broll', 'scene', 'cend']);
+type CatalogEntry = {kind?: string; x?: number; y?: number; enter?: Enter; exit?: Exit};
+// catalog.json is the single source for overlay defaults (also read by the plan compiler, evals and `reel docs`)
+const CATALOG = {...catalogJson.overlays, ...customCatalogJson.overlays} as Record<string, CatalogEntry>;
+
+export const REGISTRY: Record<string, React.FC<OverlayProps>> = {
+  ...textOverlays,
+  ...mediaOverlays,
+  ...uiOverlays,
+  ...pmOverlays,
+  ...cinemaOverlays,
+  ...microOverlays,
+  ...customOverlays,
+};
+
+const drift = [
+  ...Object.keys(REGISTRY).filter((k) => !CATALOG[k]).map((k) => `${k}: component without a catalog.json entry`),
+  ...Object.keys(CATALOG).filter((k) => !REGISTRY[k]).map((k) => `${k}: catalog.json entry without a component`),
+];
+if (drift.length) throw new Error(`overlay catalogue out of sync - ${drift.join('; ')}`);
+
+const FULLSCREEN = new Set(Object.keys(CATALOG).filter((k) => CATALOG[k].kind === 'fullscreen'));
 
 // default centre position + entrance per type (overlay zone for talking heads is the top third)
-export const DEFAULTS: Record<string, {x?: number; y?: number; enter?: Enter; exit?: Exit}> = {
-  hook: {y: 0.2, enter: 'fade'},
-  title: {y: 0.2, enter: 'pop'},
-  chip: {y: 0.115, enter: 'slide-down'},
-  stat: {y: 0.22, enter: 'pop'},
-  news: {y: 0.24, enter: 'drop'},
-  image: {y: 0.22, enter: 'pop'},
-  sticker: {y: 0.25, enter: 'pop'},
-  logos: {y: 0.235, enter: 'pop'},
-  checklist: {y: 0.24, enter: 'slide-up'},
-  terminal: {y: 0.235, enter: 'slide-up'},
-  post: {y: 0.25, enter: 'slide-up'},
-  choice: {y: 0.235, enter: 'pop'},
-  fork: {y: 0.23, enter: 'pop'},
-  resume: {y: 0.25, enter: 'slide-up'},
-  week: {y: 0.22, enter: 'pop'},
-  callout: {y: 0.3, enter: 'fade'},
-  endcard: {enter: 'none', exit: 'none'},
-  flash: {enter: 'none', exit: 'none'},
-  broll: {enter: 'fade'},
-  scene: {enter: 'none', exit: 'none'},
-  tag: {y: 0.3, enter: 'pop'},
-  framework: {y: 0.2, enter: 'fade'},
-  pills: {y: 0.45, enter: 'none', exit: 'fade'},
-  flow: {y: 0.7, enter: 'fade'},
-  comment: {y: 0.7, enter: 'slide-up'},
-  // cinematic components animate themselves in; the layer only fades them out
-  ctitle: {y: 0.2, enter: 'none'},
-  cnum: {y: 0.45, enter: 'none'},
-  spell: {y: 0.42, enter: 'none'},
-  globe: {y: 0.45, enter: 'none'},
-  tokens: {y: 0.45, enter: 'none'},
-  chat: {y: 0.42, enter: 'fade'},
-  window: {y: 0.46, enter: 'none'},
-  bars: {y: 0.48, enter: 'fade'},
-  turns: {y: 0.48, enter: 'fade'},
-  pages: {y: 0.45, enter: 'none'},
-  chunks: {y: 0.47, enter: 'none'},
-  tree: {y: 0.5, enter: 'fade'},
-  curve: {y: 0.47, enter: 'none'},
-  cend: {enter: 'none', exit: 'none'},
-  micro: {y: 0.66, enter: 'fade'},
-};
+export const DEFAULTS: Record<string, {x?: number; y?: number; enter?: Enter; exit?: Exit}> = Object.fromEntries(
+  Object.entries(CATALOG).map(([k, {x, y, enter, exit}]) => [k, {x, y, enter, exit}]),
+);
 
 const OUT = 0.22;
 

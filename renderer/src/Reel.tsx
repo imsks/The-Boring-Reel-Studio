@@ -187,7 +187,7 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames, height} = useVideoConfig();
   const t = frame / fps;
-  const theme = themeOf(edit.theme);
+  const theme = themeOf(edit.theme, edit.brand);
   const overlays = edit.overlays ?? [];
   const framed = edit.source?.frame;
   // framed camera: scenes are the page behind the card, every other overlay goes on top of it

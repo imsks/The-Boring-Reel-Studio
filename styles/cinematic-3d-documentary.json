@@ -1,5 +1,6 @@
 {
   "label": "Cinematic 3D documentary (faceless)",
+  "use_when": "Faceless tech concept / series episode (FDE series)",
   "reference": "samples/cinematic-3d-documentary.mp4",
   "look": "Faceless documentary on near-black space (starfield, slow nebula drift, film grain, vignette): extended letter-spaced titles (Archivo Expanded) that track in out of a blur, metallic gold numbers, red for failures and limits, violet mono kickers and dates. Hero visuals are hand-projected 3D and data graphics instead of supplied renders: a night-side city-lights planet with orbit rings and satellites, embedding point clouds with retrieval beams, a 3D page stack, token chips with real ids, a context-window grid, bars with a limit line, a re-send staircase, a map-reduce tree, curves. Cloned voiceover, cinematic captions low on screen, slow drift on every shot. Example: work/fde_day01_tokens/ (FDE series, day 1).",
   "captions": "Romanized Hinglish, 2-4 words per chunk, at most one *keyword* (gold) per chunk; style cine (extended caps with a soft dark halo, no outline) at y 0.8.",
@@ -10,6 +11,14 @@
     "Numbers: cnum in gold (count-up; scramble for ids); failures and limits in red (~text~, color red, bars limit overflow); dates and sources as violet or muted mono lines.",
     "Real news: ctitle/cnum with outlet + date as the mono kicker and the exact claim as the sub - verified like a clipping (docs/STYLE.md section 8).",
     "End: cend (series kicker, hollow 'DAY NN', status, numbered recap, 'FOLLOW FOR *DAY NN+1*') in the tail, z 100."
+  ],
+  "notes": [
+    "Components in renderer/src/overlays/cinema.tsx. Worked example: work/fde_day01_tokens/ -> examples/fde-day01-tokens-context-window.jpg.",
+    "Theme cinema: near-black space (background \"space\", film grain + vignette over everything), gold #F4C45F metallic numbers and keywords, red #FF3B30 for failures/limits, violet #9D8CFF mono kickers and dates. Titles in Archivo Expanded 800-900 caps with tracking; kickers/sources in JetBrains Mono. Markup: *gold* ~red~ ^violet^.",
+    "Layout: title band (ctitle / cnum kicker + line) at y .13-.22, one hero visual at y .40-.55, captions (cine) at y .80. Never two heroes at once; the title band changes with each step (\"STEP 1 - CHUNKING\").",
+    "Grammar: hook = a real moment (chat with a red verdict, letters lighting up, a scrambled id resolving); chapter cards = kicker + big title (hollow outline for \"DAY 01\") over the globe planet; numbers = cnum count-up (red for costs/failures); claims about the world = a verified news clipping, then the number as a \"claims up to\" cnum; concepts = data graphics (tokens, window, bars with limit, turns, chunks, globe cloud + query, tree, curve); end = cend (series kicker, hollow DAY NN, recap, \"FOLLOW FOR *DAY NN+1*\").",
+    "Everything drifts slowly (each component pushes in ~3-5 % over its life); flashes only on chapter starts.",
+    "Sound: whoosh_cinematic on chapter cards, impact_deep on reveals, riser into the interview question, music curiosity at -13 dB."
   ],
   "plan": {
     "theme": "cinema",

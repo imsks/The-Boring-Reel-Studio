@@ -1,22 +1,28 @@
-# Not pushed: heavy, generated, private or licence-restricted files.
-# docs/TECHNICAL.md section "What's in git" explains how to restore each one. Videos that ARE pushed (samples/, edited/,
-# examples/) go through Git LFS - see .gitattributes.
+# Not committed: environments, engines, downloads, renders and private files. Videos that ARE committed (edited/,
+# examples/, samples/) go through Git LFS - see .gitattributes.
 
-# Python / Node environments  -> tools/setup.sh
+# Python / Node environments  -> make
 .venv/
 __pycache__/
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
 renderer/node_modules/
 renderer/public/
 
-# Local voice-clone engine + weights (~11 GB)  -> tools/setup_voice.sh
+# Voice clone + lip-sync engines and weights (~18 GB, Apple Silicon)  -> make
 vendor/
 
-# Downloaded / generated assets  -> python3 tools/fetch_assets.py (models auto-download; voice profile is private)
-assets/*
-!assets/manifest.json
-!assets/LICENSES.md
+# Sounds + music (Mixkit's licence forbids redistributing them)  -> make / reel assets. Speech models download on
+# first use. Your voice and face clone data is private  -> reel clone. Fonts, emoji, logos and textures ARE committed.
+assets/sfx/
+assets/music/
+assets/models/
+assets/voice/
+assets/creator/
 
-# Final full-quality renders  -> python3 tools/render.py work/<project> --approved (compact copies go to examples/)
+# Final full-quality renders  -> reel render work/<project> --approved
 output/
 
 # Per-project scratch: keep only the small text artifacts (plans, captions, transcripts) of each project
@@ -29,10 +35,14 @@ work/**
 !work/*/words.txt
 !work/*/meta.json
 !work/*/voice.segments.json
-# Eval runs: tools/eval.py collect copies what the report needs into evals/runs/<run>/
+# Eval runs: reel eval collect copies what the report needs into evals/runs/<run>/
 work/eval_*/
-# Eval test clips are cut from raw footage  -> python3 tools/eval.py start <case>
+# Eval test clips are cut from raw footage  -> reel eval run <case>
 evals/inputs/
 
 *.log
 .DS_Store
+
+# Your creator profile (name, handle, brand): personal, so not committed by default (`git add -f studio.json` to keep
+# it in a private fork)
+studio.json

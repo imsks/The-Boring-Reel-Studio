@@ -1,5 +1,6 @@
 {
   "label": "Title on top, face in the middle, calm micro-animations below",
+  "use_when": "Calm on-camera concept series, \"keep it simple\"",
   "reference": "samples/title-face-micro-animations.mp4",
   "look": "Calm series explainer (first made for '30 Days of How Computers Work - Day 2'). Plain dark page: series title in white Inter bold sentence case at the very top with a small grey 'Day N' pill under it, the camera as a rounded 16:9 card in the upper half, plain white sentence-case captions under the card, and one line-art micro-interaction scene at a time in the bottom section: thin white circles and boxes, soft blue electrons/dots, soft red only for 'no', soft green for 'flows'. Every move is cued to the word that names it (a switch flips, dots start gliding, a gap shrinks). No highlighted keywords, no zooms, no progress bar, no per-overlay sounds, quiet lo-fi bed, ends on a one-line 'Next: <topic>' teaser. Example plan: work/hcw_day02_v3/plan.json.",
   "captions": "Sentence case, no *keywords*, 2-5 words per chunk; same chunking rules as docs/STYLE.md section 4 otherwise (English or romanized Hinglish as spoken).",

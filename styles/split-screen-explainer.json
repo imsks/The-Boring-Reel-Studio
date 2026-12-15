@@ -1,5 +1,6 @@
 {
   "label": "Split-screen explainer (tech)",
+  "use_when": "How a technology works / its history, on camera",
   "reference": "samples/split-screen-explainer.mp4",
   "more_references": ["samples/split-screen-explainer-binary.mp4"],
   "look": "Tech explainer (how a technology works / its history). The top 45% is a warm-grey paper panel (vignette + paper grain) that tells the story - condensed black Anton titles, small monospace tags in coloured boxes, photos in white print frames, logos, numbers - and the creator's face fills the bottom 55% under a thin dark seam. For deep dives the camera disappears behind full-screen scenes (paper or near-black blue) with a teal mono kicker, a big title and labelled visuals. Hard cuts between layouts, no captions, no zooms, no progress bar; ends on a question instead of an end card.",

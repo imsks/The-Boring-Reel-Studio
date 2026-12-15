@@ -1,4 +1,0 @@
-[0-15] 0.00-5.04 | AI(0) PM(1) interview(2) का(3) सवाल:(4) Swiggy(5) के(6) delivery(7) partners(8) के(9) लिए(10) एक(11) AI(12) feature(13) design(14) करो।(15)    # timing: 1:1
-[16-25] 5.44-9.34 | CIRCLES(16) method(17) से(18) शुरू(19) करो।(20) पहला(21) C,(22) comprehend(23) the(24) situation.(25)    # timing: 1:1
-[26-40] 9.60-14.08 | Users(26) कौन(27) हैं?(28) Delivery(29) partners,(30) जो(31) दिन(32) में(33) बीस(34) से(35) ज़्यादा(36) orders(37) deliver(38) करते(39) हैं।(40)    # timing: spread (16 asr vs 15 script words)
-[41-48] 14.50-16.94 | इसे(41) save(42) करो,(43) अगले(44) हफ्ते(45) हम(46) prioritise(47) करेंगे।(48)    # timing: 1:1

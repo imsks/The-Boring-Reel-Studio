@@ -25,7 +25,7 @@ for (const v of Object.values(SI) as unknown[]) {
   const ic = v as SimpleIcon;
   if (ic && typeof ic === 'object' && ic.slug) SI_BY_SLUG[ic.slug] = ic;
 }
-// downloaded by tools/fetch_assets.py (svgl.app) for brands simple-icons dropped
+// committed in assets/logos (svgl.app) for brands simple-icons dropped
 const SVG_LOGOS = new Set(['linkedin', 'aws', 'aws_light', 'openai', 'openai_light', 'twitter', 'azure', 'microsoft', 'canva', 'heroku']);
 const ALIAS: Record<string, string> = {gcp: 'googlecloud', 'google-cloud': 'googlecloud', nextjs: 'nextdotjs', node: 'nodedotjs', 'product-hunt': 'producthunt'};
 

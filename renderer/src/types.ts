@@ -1,4 +1,5 @@
-// edit.json schema. Times are seconds on the output timeline. Paths are relative to the video-editing root
+import type {Theme} from './theme';
+// edit.json schema. Times are seconds on the output timeline. Paths are relative to the studio root
 // (served through renderer/public symlinks: assets/ and work/).
 
 export type Word = {w: string; s: number; e: number; hl?: boolean};
@@ -35,7 +36,7 @@ export type OverlayBase = {
   enter?: Enter;
   exit?: Exit;
   z?: number; // >= 100 renders above captions
-  sfx?: string | null; // resolved into the sfx list by tools/build_edit.py
+  sfx?: string | null; // resolved into the sfx list by the plan compiler (reelstudio/plan.py)
   [k: string]: unknown;
 };
 
@@ -52,7 +53,8 @@ export type Edit = {
   width: number;
   height: number;
   duration: number;
-  theme?: 'tech' | 'aipm' | 'minimal' | 'explainer' | 'paper' | 'cinema';
+  theme?: 'default' | 'tech' | 'aipm' | 'minimal' | 'explainer' | 'paper' | 'cinema';
+  brand?: Partial<Theme>; // the creator's theme tokens from studio.json (accent, fonts ...), applied over `theme`
   // split (0..1): camera only below this line, `panel` (paper | dark | CSS) above it - split-screen explainer layout
   // fit 'panel': split-screen camera video is fitted to the bottom panel (square face crops) instead of a full frame
   // frame: the camera in a card on a full-frame `panel` (default linen) instead of filling the frame
@@ -60,7 +62,7 @@ export type Edit = {
   background?: 'dark' | 'grid' | 'space' | 'none'; // space: starfield + nebula, with film grain + vignette over the frame
   // circular talking-head bubble (e.g. lip-synced clone), synced to t = 0; centre x/y (0..1), size px
   face?: {video: string; x?: number; y?: number; size?: number; ring?: string; hide?: {s: number; e: number}[]};
-  voice?: string; // voice/voiceover wav used for studio preview (final mix is done by tools/mix_audio.py)
+  voice?: string; // voice/voiceover wav used for studio preview (the final mix is done by reel render)
   zooms?: Zoom[];
   captions?: CaptionsData;
   overlays?: OverlayBase[];

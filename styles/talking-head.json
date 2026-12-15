@@ -1,0 +1,18 @@
+{
+  "label": "Talking head (default)",
+  "use_when": "You on camera: advice, explainer, story (the default)",
+  "reference": "edited/tech-talking-head.mp4",
+  "look": "Engaging talking-head reel in your brand: big bold captions under the chin with one highlighted keyword, a hook card visible in the first 0.2 s, step chips with a progress rail, cards / logos / stats / real news clippings in the empty zone above the head, punch-in zoom cuts at sentence ends, a thin progress bar, a 3 s recap end card with your call to action (studio.json style.cta), a quiet music bed. Theme and accent colour come from studio.json brand.",
+  "captions": "As studio.json captions says (language/script, case, words per chunk, max one *keyword* per chunk); docs/STYLE.md section 4.",
+  "overlays": [
+    "docs/STYLE.md section 5: hook at 0 s, a chip per step, a visual for every named tool/number/choice, something changes every 2-4 s, endcard (z 100) in the 3 s tail with the profile's CTA."
+  ],
+  "plan": {
+    "tail": 3.0,
+    "progressBar": true,
+    "zooms": "auto",
+    "zoomScale": 1.1,
+    "music": {"name": "lofi_sweet_september", "gain_db": -12},
+    "captions": {"style": "bold-caps", "y": 0.78, "size": 74, "active": "bump"}
+  }
+}

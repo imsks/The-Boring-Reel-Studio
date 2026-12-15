@@ -1,5 +1,6 @@
 {
   "label": "Tech talking-head (house default)",
+  "use_when": "On camera, advice / explainer (house default)",
   "reference": "edited/tech-talking-head.mp4",
   "look": "@theboringfounder house style: ALL-CAPS Montserrat captions under the chin with one lime keyword, a hook card visible in the first 0.2 s, step chips with a progress rail, cards/logos/stats/real newspaper clippings in the empty zone above the head, punch-in zoom cuts, thin lime progress bar, 3 s 'SAVE THIS.' recap end card, lo-fi bed. Example: examples/real-world-projects.mp4 (work/edits_1/plan.json).",
   "captions": "Romanized Hinglish, 2-4 words per chunk, at most one *keyword* per chunk (docs/STYLE.md section 4).",

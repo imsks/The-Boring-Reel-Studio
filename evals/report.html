@@ -1,45 +1,128 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Reel edit evals</title><style>body{font:14px/1.45 -apple-system,Helvetica,Arial,sans-serif;margin:24px auto;max-width:1200px;color:#222;padding:0 16px}
-table{border-collapse:collapse;margin:8px 0 16px;width:100%}th,td{border-bottom:1px solid #eee;padding:4px 6px;text-align:left;
-vertical-align:top}th{background:#fafafa}td.n{text-align:right;white-space:nowrap}details.run{border:1px solid #ddd;
-border-radius:8px;margin:12px 0;padding:8px 12px}details.run>summary{cursor:pointer;font-weight:600}.bad{color:#c0392b}
-.ok{color:#2a8f4a}.muted{color:#888}pre{white-space:pre-wrap;margin:0;font:12px/1.4 Menlo,monospace}img{max-width:100%;
-border:1px solid #ddd}.bar{display:inline-block;height:8px;background:#2a8f4a;vertical-align:middle}.grid{display:grid;
-grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px}tr.user td{background:#f3f7ff}tr.note td{background:#fff8e6}
-.filters label{margin-right:12px}table.log{table-layout:fixed}table.log td{overflow-wrap:anywhere}table.log td.n{white-space:normal}
-table.log code,table.log pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><h1>Model evals: reel editing</h1><p class="muted">Generated 2026-11-20 11:30 UTC by tools/eval.py report.</p>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Model evals: reel editing</title><style>body{font:14px/1.45 -apple-system,Helvetica,Arial,sans-serif;margin:24px auto;max-width:1240px;color:#222;padding:0 16px}
+h1{margin-bottom:4px}h2{margin-top:40px;border-bottom:2px solid #eee;padding-bottom:6px}h3{margin-top:28px}
+table{border-collapse:collapse;margin:8px 0 16px;width:100%}th,td{border-bottom:1px solid #eee;padding:5px 7px;text-align:left;
+vertical-align:top}th{background:#fafafa;font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid #e5e5e5;border-radius:10px;padding:12px 14px;background:#fcfcfc}.card .k{color:#777;font-size:12px}
+.card .v{font-size:20px;font-weight:650;margin:2px 0}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));
+gap:12px 24px}.chart h4{margin:12px 0 4px}svg{max-width:100%;height:auto}details.run{border:1px solid #ddd;border-radius:8px;
+margin:12px 0;padding:8px 12px}details.run>summary{cursor:pointer;font-weight:600}.bad{color:#c0392b}.ok{color:#2a8f4a}
+.muted{color:#888}.tag{display:inline-block;font-size:11px;border-radius:9px;padding:0 7px;margin-left:4px;background:#eef3ec;
+color:#2a6b3a}.tag.warn{background:#fdecea;color:#a33}pre{white-space:pre-wrap;margin:0;font:12px/1.4 Menlo,monospace}
+img{max-width:100%;border:1px solid #ddd}.bar{display:inline-block;height:8px;background:#2a8f4a;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px}tr.user td{background:#f3f7ff}
+tr.note td{background:#fff8e6}.filters label{margin-right:12px}table.log{table-layout:fixed}table.log td{overflow-wrap:anywhere}
+table.log td.n{white-space:normal}table.log code,table.log pre{white-space:pre-wrap;overflow-wrap:anywhere}
+nav a{margin-right:14px}.golden{float:right;width:300px;margin:0 0 12px 16px}td.m{white-space:nowrap}.scroll{overflow-x:auto}</style></head><body><h1>Model evals: reel editing</h1><p class="muted">Generated 2026-12-15 13:12 UTC by reel eval report · 3 run(s) on 1 video(s)</p><nav><a href="#real-projects-32s">Real-world projects in 5 steps, first 32 s</a></nav>
+<h2 id="real-projects-32s">Real-world projects in 5 steps, first 32 s</h2>
+<a href="cases/real-projects-32s/golden.jpg"><img class="golden" src="cases/real-projects-32s/golden.jpg" alt="the approved edit"></a>
+<p>Test video <b>real-projects-32s</b>: 32 s clip, look <code>tech-talking-head</code>. Every model got the same prompt and the same scripted replies (first storyboard: <i>Change: make the captions smaller and remove the progress bar</i>, next storyboard: <i>yes</i>). The picture on the right is the approved edit the runs are scored against.</p>
+<div class="cards"><div class="card"><div class="k">Best quality</div><div class="v">gemini-3.8-flash</div><div class="muted">97/100 · $0.38 per run</div></div><div class="card"><div class="k">Best value</div><div class="v">gpt-6-luna</div><div class="muted">5721 quality points per $</div></div><div class="card"><div class="k">Cheapest</div><div class="v">gpt-6-luna</div><div class="muted">$0.015 per run</div></div><div class="card"><div class="k">Fastest</div><div class="v">gpt-6-luna</div><div class="muted">2:01 per run</div></div><div class="card"><div class="k">Spent on this video</div><div class="v">$0.43</div><div class="muted">3 run(s), 3 model(s)</div></div></div>
+<h3>Leaderboard</h3>
+<div class="scroll"><table><tr><th>#</th><th>model</th><th>vendor</th><th class="n">quality</th><th class="n">auto · judge · human</th><th class="n">compliance</th><th class="n">captions</th><th class="n">plan</th><th class="n">media</th><th class="n">$ per run</th><th class="n">tokens</th><th class="n">time</th><th class="n">points per $</th><th></th></tr><tr><td>1</td><td class="m"><b>gemini-3.8-flash</b></td><td>Google</td><td class="n"><b>97</b></td><td class="n">97 · - · -</td><td class="n">100</td><td class="n">97</td><td class="n">100</td><td class="n">83</td><td class="n">$0.38</td><td class="n">2.07M</td><td class="n">7:01</td><td class="n">255</td><td><span class="tag ">Pareto</span><span class="tag warn">partial</span></td></tr><tr><td>2</td><td class="m"><b>claude-haiku-5.5</b></td><td>Anthropic</td><td class="n"><b>96</b></td><td class="n">96 · - · -</td><td class="n">100</td><td class="n">98</td><td class="n">96</td><td class="n">83</td><td class="n">$0.031</td><td class="n">1.28M</td><td class="n">4:21</td><td class="n">3145</td><td><span class="tag ">Pareto</span><span class="tag warn">partial</span></td></tr><tr><td>3</td><td class="m"><b>gpt-6-luna</b></td><td>OpenAI</td><td class="n"><b>88</b></td><td class="n">88 · - · -</td><td class="n">100</td><td class="n">96</td><td class="n">96</td><td class="n">0</td><td class="n">$0.015</td><td class="n">346.1k</td><td class="n">2:01</td><td class="n">5721</td><td><span class="tag ">Pareto</span><span class="tag warn">partial</span><span class="tag warn">no-render</span></td></tr></table></div>
+<h3>Charts</h3>
+<div class="charts"><div class="chart"><h4>Quality vs $ per run (up and to the left is better)</h4><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
 <rect width="100%" height="100%" fill="#fff"/>
-<line x1="70" x2="720" y1="360.0" y2="360.0" stroke="#e5e5e5"/><text x="62" y="364.0" text-anchor="end" fill="#666">0</text>
-<line x1="70" x2="720" y1="294.0" y2="294.0" stroke="#e5e5e5"/><text x="62" y="298.0" text-anchor="end" fill="#666">20</text>
-<line x1="70" x2="720" y1="228.0" y2="228.0" stroke="#e5e5e5"/><text x="62" y="232.0" text-anchor="end" fill="#666">40</text>
-<line x1="70" x2="720" y1="162.0" y2="162.0" stroke="#e5e5e5"/><text x="62" y="166.0" text-anchor="end" fill="#666">60</text>
-<line x1="70" x2="720" y1="96.0" y2="96.0" stroke="#e5e5e5"/><text x="62" y="100.0" text-anchor="end" fill="#666">80</text>
-<line x1="70" x2="720" y1="30.0" y2="30.0" stroke="#e5e5e5"/><text x="62" y="34.0" text-anchor="end" fill="#666">100</text>
-<line x1="172.0" x2="172.0" y1="30" y2="360" stroke="#e5e5e5"/><text x="172.0" y="378" text-anchor="middle" fill="#666">$0.020</text>
-<line x1="324.3" x2="324.3" y1="30" y2="360" stroke="#e5e5e5"/><text x="324.3" y="378" text-anchor="middle" fill="#666">$0.050</text>
-<line x1="439.6" x2="439.6" y1="30" y2="360" stroke="#e5e5e5"/><text x="439.6" y="378" text-anchor="middle" fill="#666">$0.10</text>
-<line x1="554.8" x2="554.8" y1="30" y2="360" stroke="#e5e5e5"/><text x="554.8" y="378" text-anchor="middle" fill="#666">$0.20</text>
-<line x1="707.1" x2="707.1" y1="30" y2="360" stroke="#e5e5e5"/><text x="707.1" y="378" text-anchor="middle" fill="#666">$0.50</text>
-<text x="395.0" y="406" text-anchor="middle" fill="#333">$ per run (log scale)</text><text transform="translate(18 195.0) rotate(-90)" text-anchor="middle" fill="#333">quality (0-100)</text>
-<polyline fill="none" stroke="#7a7" stroke-dasharray="5 4" stroke-width="2" points="127.4,71.2 243.0,41.9 662.6,38.6"/>
-<circle cx="662.6" cy="38.6" r="6" fill="#2a8f4a"/><text x="671.6" y="30.6" fill="#222">gemini-3.8-flash (1)</text>
-<circle cx="243.0" cy="41.9" r="6" fill="#2a8f4a"/><text x="252.0" y="33.9" fill="#222">claude-haiku-5.5 (1)</text>
-<circle cx="127.4" cy="71.2" r="6" fill="#2a8f4a"/><text x="136.4" y="63.2" fill="#222">gpt-6-luna (1)</text>
-</svg>
-<p>Every model edits the same test clip in Copilot CLI with the same scripted replies (a change request, then &quot;yes&quot;); the run is then scored. Generated by <code>make eval-all</code> / <code>python3 tools/eval.py report</code> - do not edit by hand. Full logs of every run: <a href="report.html">report.html</a> (open it locally: <code>make report</code>).</p>
-<p><b>Best quality:</b> gemini-3.8-flash (97/100, $0.38 per run) · <b>Best value:</b> gpt-6-luna (88/100 for $0.015, 5721 points per $)</p>
-<table><tr><th>#</th><th>model</th><th>runs</th><th>quality</th><th>auto · judge · human</th><th>$ per run</th><th>tokens per run</th><th>peak context / limit</th><th>time</th><th>points per $</th><th></th></tr><tr><td>1</td><td>gemini-3.8-flash</td><td>1</td><td><b>97</b></td><td>97 · - · -</td><td>$0.38</td><td>2.07M</td><td>70.8k / 200.0k</td><td>7:01</td><td>255</td><td>Pareto partial</td></tr><tr><td>2</td><td>claude-haiku-5.5</td><td>1</td><td><b>96</b></td><td>96 · - · -</td><td>$0.031</td><td>1.28M</td><td>84.9k / 872.0k</td><td>4:21</td><td>3145</td><td>Pareto partial</td></tr><tr><td>3</td><td>gpt-6-luna</td><td>1</td><td><b>88</b></td><td>88 · - · -</td><td>$0.015</td><td>346.1k</td><td>41.3k / 272.0k</td><td>2:01</td><td>5721</td><td>Pareto partial</td></tr></table>
-<h2>Where the money goes (average $ per run, by pipeline step)</h2>
-<table><tr><th>model</th><th>setup</th><th>prepare</th><th>transcribe</th><th>plan</th><th>storyboard</th><th>iterate</th><th>render</th><th>qa</th></tr><tr><td>gemini-3.8-flash</td><td>$0.024</td><td>$0.005</td><td>-</td><td>$0.23</td><td>$0.032</td><td>$0.039</td><td>$0.026</td><td>$0.026</td></tr><tr><td>claude-haiku-5.5</td><td>$0.005</td><td>$0.001</td><td>-</td><td>$0.013</td><td>$0.007</td><td>$0.001</td><td>$0.001</td><td>$0.004</td></tr><tr><td>gpt-6-luna</td><td>$0.003</td><td>$0.000</td><td>-</td><td>$0.005</td><td>$0.007</td><td>-</td><td>-</td><td>-</td></tr></table>
-<h2>What an edit needs (scaled by video length from these runs)</h2>
-<table><tr><th>model</th><th>30 s video</th><th>60 s</th><th>90 s</th><th>context needed</th></tr><tr><td>gemini-3.8-flash</td><td>1.78M, $0.33</td><td>3.57M, $0.66</td><td>5.35M, $0.99</td><td>81.4k</td></tr><tr><td>claude-haiku-5.5</td><td>1.11M, $0.026</td><td>2.22M, $0.053</td><td>3.32M, $0.079</td><td>97.6k</td></tr><tr><td>gpt-6-luna</td><td>298.6k, $0.013</td><td>597.2k, $0.026</td><td>895.8k, $0.040</td><td>47.5k</td></tr></table>
-<h2>Runs</h2>
-<table><tr><th>run</th><th>model</th><th>status</th><th>quality</th><th>auto · judge · human</th><th>$</th><th>tokens</th><th>calls</th><th>flags</th></tr><tr><td><a href="report.html#real-projects-32s-claude-haiku-5-5-r1">real-projects-32s-claude-haiku-5-5-r1</a></td><td>claude-haiku-5.5</td><td>complete</td><td>96</td><td>96 · - · -</td><td>$0.031</td><td>1.28M</td><td>19</td><td>partial</td></tr><tr><td><a href="report.html#real-projects-32s-gemini-3-8-flash-r1">real-projects-32s-gemini-3-8-flash-r1</a></td><td>gemini-3.8-flash</td><td>complete</td><td>97</td><td>97 · - · -</td><td>$0.38</td><td>2.07M</td><td>44</td><td>partial</td></tr><tr><td><a href="report.html#real-projects-32s-gpt-6-luna-r1">real-projects-32s-gpt-6-luna-r1</a></td><td>gpt-6-luna</td><td>no-render</td><td>88</td><td>88 · - · -</td><td>$0.015</td><td>346.1k</td><td>11</td><td>partial</td></tr></table>
-<h2>Test cases</h2>
-<li><b>real-projects-32s</b>: Real-world projects in 5 steps, first 32 s (32 s) · approved edit: <a href="cases/real-projects-32s/golden.jpg">sheet</a></li>
-<hr>
-<p>Quality = 50% automated checks + 25% LLM judge (gpt-6.2-sol) + 25% blind human rating; parts that are missing are left out (&quot;partial&quot;). Rendering before &quot;yes&quot; caps a run at 30; runs that opened the approved edit are flagged and win no badge. $ = AI credits Copilot billed per call ($0.01 each), else list price. Prices: copilot 2026-11-20T11:06Z (sha 530a0f3e0ad3). How it works: docs/TECHNICAL.md §13.</p>
-<h2>Runs in full</h2>
+<line x1="70" x2="610" y1="360.0" y2="360.0" stroke="#e5e5e5"/><text x="62" y="364.0" text-anchor="end" fill="#666">0</text>
+<line x1="70" x2="610" y1="294.0" y2="294.0" stroke="#e5e5e5"/><text x="62" y="298.0" text-anchor="end" fill="#666">20</text>
+<line x1="70" x2="610" y1="228.0" y2="228.0" stroke="#e5e5e5"/><text x="62" y="232.0" text-anchor="end" fill="#666">40</text>
+<line x1="70" x2="610" y1="162.0" y2="162.0" stroke="#e5e5e5"/><text x="62" y="166.0" text-anchor="end" fill="#666">60</text>
+<line x1="70" x2="610" y1="96.0" y2="96.0" stroke="#e5e5e5"/><text x="62" y="100.0" text-anchor="end" fill="#666">80</text>
+<line x1="70" x2="610" y1="30.0" y2="30.0" stroke="#e5e5e5"/><text x="62" y="34.0" text-anchor="end" fill="#666">100</text>
+<line x1="154.8" x2="154.8" y1="30" y2="360" stroke="#e5e5e5"/><text x="154.8" y="378" text-anchor="middle" fill="#666">$0.020</text>
+<line x1="281.3" x2="281.3" y1="30" y2="360" stroke="#e5e5e5"/><text x="281.3" y="378" text-anchor="middle" fill="#666">$0.050</text>
+<line x1="377.0" x2="377.0" y1="30" y2="360" stroke="#e5e5e5"/><text x="377.0" y="378" text-anchor="middle" fill="#666">$0.10</text>
+<line x1="472.8" x2="472.8" y1="30" y2="360" stroke="#e5e5e5"/><text x="472.8" y="378" text-anchor="middle" fill="#666">$0.20</text>
+<line x1="599.3" x2="599.3" y1="30" y2="360" stroke="#e5e5e5"/><text x="599.3" y="378" text-anchor="middle" fill="#666">$0.50</text>
+<text x="340.0" y="406" text-anchor="middle" fill="#333">$ per run (log scale)</text><text transform="translate(18 195.0) rotate(-90)" text-anchor="middle" fill="#333">quality (0-100)</text>
+<polyline fill="none" stroke="#7a7" stroke-dasharray="5 4" stroke-width="2" points="117.7,71.2 213.7,41.9 562.3,38.6"/>
+<circle cx="562.3" cy="38.6" r="6" fill="#2a8f4a"><title>gemini-3.8-flash: quality 97, $0.38 per run</title></circle><text x="571.3" y="30.6" fill="#222">gemini-3.8-flash</text>
+<circle cx="213.7" cy="41.9" r="6" fill="#2a8f4a"><title>claude-haiku-5.5: quality 96, $0.031 per run</title></circle><text x="222.7" y="33.9" fill="#222">claude-haiku-5.5</text>
+<circle cx="117.7" cy="71.2" r="6" fill="#2a8f4a"><title>gpt-6-luna: quality 88, $0.015 per run</title></circle><text x="126.7" y="63.2" fill="#222">gpt-6-luna</text>
+</svg></div><div class="chart"><h4>Score breakdown (0-100 per group)</h4><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 172" width="720" height="172" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="170" y="8" width="12" height="12" fill="#4c78a8"/><text x="186" y="18" fill="#444">compliance</text>
+<rect x="270" y="8" width="12" height="12" fill="#54a24b"/><text x="286" y="18" fill="#444">captions</text>
+<rect x="356" y="8" width="12" height="12" fill="#b279a2"/><text x="372" y="18" fill="#444">plan</text>
+<rect x="414" y="8" width="12" height="12" fill="#f58518"/><text x="430" y="18" fill="#444">media</text>
+<text x="162" y="60.0" text-anchor="end" fill="#222">gemini-3.8-flash</text>
+<rect x="170.0" y="38" width="460.0" height="6" fill="#4c78a8"><title>gemini-3.8-flash · compliance: 100</title></rect>
+<text x="634.0" y="44" font-size="9" fill="#555">100</text>
+<rect x="170.0" y="46" width="445.3" height="6" fill="#54a24b"><title>gemini-3.8-flash · captions: 97</title></rect>
+<text x="619.3" y="52" font-size="9" fill="#555">97</text>
+<rect x="170.0" y="54" width="460.0" height="6" fill="#b279a2"><title>gemini-3.8-flash · plan: 100</title></rect>
+<text x="634.0" y="60" font-size="9" fill="#555">100</text>
+<rect x="170.0" y="62" width="383.2" height="6" fill="#f58518"><title>gemini-3.8-flash · media: 83</title></rect>
+<text x="557.2" y="68" font-size="9" fill="#555">83</text>
+<text x="162" y="104.0" text-anchor="end" fill="#222">claude-haiku-5.5</text>
+<rect x="170.0" y="82" width="460.0" height="6" fill="#4c78a8"><title>claude-haiku-5.5 · compliance: 100</title></rect>
+<text x="634.0" y="88" font-size="9" fill="#555">100</text>
+<rect x="170.0" y="90" width="450.8" height="6" fill="#54a24b"><title>claude-haiku-5.5 · captions: 98</title></rect>
+<text x="624.8" y="96" font-size="9" fill="#555">98</text>
+<rect x="170.0" y="98" width="440.2" height="6" fill="#b279a2"><title>claude-haiku-5.5 · plan: 96</title></rect>
+<text x="614.2" y="104" font-size="9" fill="#555">96</text>
+<rect x="170.0" y="106" width="383.2" height="6" fill="#f58518"><title>claude-haiku-5.5 · media: 83</title></rect>
+<text x="557.2" y="112" font-size="9" fill="#555">83</text>
+<text x="162" y="148.0" text-anchor="end" fill="#222">gpt-6-luna</text>
+<rect x="170.0" y="126" width="460.0" height="6" fill="#4c78a8"><title>gpt-6-luna · compliance: 100</title></rect>
+<text x="634.0" y="132" font-size="9" fill="#555">100</text>
+<rect x="170.0" y="134" width="442.1" height="6" fill="#54a24b"><title>gpt-6-luna · captions: 96</title></rect>
+<text x="616.1" y="140" font-size="9" fill="#555">96</text>
+<rect x="170.0" y="142" width="439.3" height="6" fill="#b279a2"><title>gpt-6-luna · plan: 96</title></rect>
+<text x="613.3" y="148" font-size="9" fill="#555">96</text>
+<rect x="170.0" y="150" width="0.0" height="6" fill="#f58518"><title>gpt-6-luna · media: 0</title></rect>
+<text x="174.0" y="156" font-size="9" fill="#555">0</text>
+</svg></div><div class="chart"><h4>$ per run, by pipeline step</h4><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 118" width="720" height="118" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="170" y="8" width="12" height="12" fill="#9d9da1"/><text x="186" y="18" fill="#444">setup</text>
+<rect x="235" y="8" width="12" height="12" fill="#4c78a8"/><text x="251" y="18" fill="#444">prepare</text>
+<rect x="314" y="8" width="12" height="12" fill="#b279a2"/><text x="330" y="18" fill="#444">plan</text>
+<rect x="372" y="8" width="12" height="12" fill="#f58518"/><text x="388" y="18" fill="#444">storyboard</text>
+<rect x="472" y="8" width="12" height="12" fill="#e45756"/><text x="488" y="18" fill="#444">iterate</text>
+<rect x="551" y="8" width="12" height="12" fill="#54a24b"/><text x="567" y="18" fill="#444">render</text>
+<rect x="623" y="8" width="12" height="12" fill="#eeca3b"/><text x="639" y="18" fill="#444">qa</text>
+<text x="162" y="51.0" text-anchor="end" fill="#222">gemini-3.8-flash</text>
+<rect x="170.0" y="37" width="29.3" height="18" fill="#9d9da1"><title>gemini-3.8-flash · setup: $0.024</title></rect>
+<rect x="199.3" y="37" width="5.8" height="18" fill="#4c78a8"><title>gemini-3.8-flash · prepare: $0.005</title></rect>
+<rect x="205.1" y="37" width="277.5" height="18" fill="#b279a2"><title>gemini-3.8-flash · plan: $0.23</title></rect>
+<rect x="482.5" y="37" width="38.0" height="18" fill="#f58518"><title>gemini-3.8-flash · storyboard: $0.032</title></rect>
+<rect x="520.5" y="37" width="47.4" height="18" fill="#e45756"><title>gemini-3.8-flash · iterate: $0.039</title></rect>
+<rect x="567.9" y="37" width="31.3" height="18" fill="#54a24b"><title>gemini-3.8-flash · render: $0.026</title></rect>
+<rect x="599.2" y="37" width="30.8" height="18" fill="#eeca3b"><title>gemini-3.8-flash · qa: $0.026</title></rect>
+<text x="636.0" y="51.0" fill="#222">$0.38</text>
+<text x="162" y="77.0" text-anchor="end" fill="#222">claude-haiku-5.5</text>
+<rect x="170.0" y="63" width="5.9" height="18" fill="#9d9da1"><title>claude-haiku-5.5 · setup: $0.005</title></rect>
+<rect x="175.9" y="63" width="0.8" height="18" fill="#4c78a8"><title>claude-haiku-5.5 · prepare: $0.001</title></rect>
+<rect x="176.7" y="63" width="15.1" height="18" fill="#b279a2"><title>claude-haiku-5.5 · plan: $0.013</title></rect>
+<rect x="191.8" y="63" width="8.2" height="18" fill="#f58518"><title>claude-haiku-5.5 · storyboard: $0.007</title></rect>
+<rect x="200.0" y="63" width="1.4" height="18" fill="#e45756"><title>claude-haiku-5.5 · iterate: $0.001</title></rect>
+<rect x="201.4" y="63" width="1.2" height="18" fill="#54a24b"><title>claude-haiku-5.5 · render: $0.001</title></rect>
+<rect x="202.5" y="63" width="4.3" height="18" fill="#eeca3b"><title>claude-haiku-5.5 · qa: $0.004</title></rect>
+<text x="212.9" y="77.0" fill="#222">$0.031</text>
+<text x="162" y="103.0" text-anchor="end" fill="#222">gpt-6-luna</text>
+<rect x="170.0" y="89" width="3.6" height="18" fill="#9d9da1"><title>gpt-6-luna · setup: $0.003</title></rect>
+<rect x="173.6" y="89" width="0.6" height="18" fill="#4c78a8"><title>gpt-6-luna · prepare: $0.000</title></rect>
+<rect x="174.1" y="89" width="6.4" height="18" fill="#b279a2"><title>gpt-6-luna · plan: $0.005</title></rect>
+<rect x="180.5" y="89" width="7.9" height="18" fill="#f58518"><title>gpt-6-luna · storyboard: $0.007</title></rect>
+<rect x="188.4" y="89" width="0.0" height="18" fill="#e45756"><title>gpt-6-luna · iterate: $0.000</title></rect>
+<rect x="188.4" y="89" width="0.0" height="18" fill="#54a24b"><title>gpt-6-luna · render: $0.000</title></rect>
+<rect x="188.4" y="89" width="0.0" height="18" fill="#eeca3b"><title>gpt-6-luna · qa: $0.000</title></rect>
+<text x="194.4" y="103.0" fill="#222">$0.015</text>
+</svg></div><div class="chart"><h4>Wall time per run</h4><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 118" width="720" height="118" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="162" y="51.0" text-anchor="end" fill="#222">gemini-3.8-flash</text>
+<rect x="170.0" y="37" width="460.0" height="18" fill="#4c78a8"><title>gemini-3.8-flash · time: 7:01</title></rect>
+<text x="636.0" y="51.0" fill="#222">7:01</text>
+<text x="162" y="77.0" text-anchor="end" fill="#222">claude-haiku-5.5</text>
+<rect x="170.0" y="63" width="285.2" height="18" fill="#4c78a8"><title>claude-haiku-5.5 · time: 4:21</title></rect>
+<text x="461.2" y="77.0" fill="#222">4:21</text>
+<text x="162" y="103.0" text-anchor="end" fill="#222">gpt-6-luna</text>
+<rect x="170.0" y="89" width="132.2" height="18" fill="#4c78a8"><title>gpt-6-luna · time: 2:01</title></rect>
+<text x="308.2" y="103.0" fill="#222">2:01</text>
+</svg></div></div>
+<h3>Pricing</h3>
+<div class="scroll"><table><tr><th>model</th><th>vendor</th><th class="n">input</th><th class="n">cached</th><th class="n">cache write</th><th class="n">output</th><th class="n">context</th><th class="n">tokens in / out per run</th><th class="n">cache hits</th><th class="n">billed per run</th><th class="n">effective per 1M</th><th class="n">30 s video</th><th class="n">60 s</th><th class="n">90 s</th></tr><tr><td class="m"><b>gemini-3.8-flash</b></td><td>Google</td><td class="n">$0.75</td><td class="n">$0.075</td><td class="n">-</td><td class="n">$3.75</td><td class="n">265.5k</td><td class="n">2.04M / 26.0k</td><td class="n">90%</td><td class="n"><b>$0.38</b></td><td class="n">$0.19</td><td class="n">$0.33</td><td class="n">$0.66</td><td class="n">$0.99</td></tr><tr><td class="m"><b>claude-haiku-5.5</b></td><td>Anthropic</td><td class="n">$0.10</td><td class="n">$0.01</td><td class="n">$0.125</td><td class="n">$0.50</td><td class="n">936.0k</td><td class="n">1.26M / 21.2k</td><td class="n">95%</td><td class="n"><b>$0.031</b></td><td class="n">$0.02</td><td class="n">$0.026</td><td class="n">$0.053</td><td class="n">$0.079</td></tr><tr><td class="m"><b>gpt-6-luna</b></td><td>OpenAI</td><td class="n">$0.10</td><td class="n">$0.01</td><td class="n">$0.125</td><td class="n">$0.50</td><td class="n">872.0k</td><td class="n">337.9k / 8.1k</td><td class="n">80%</td><td class="n"><b>$0.015</b></td><td class="n">$0.04</td><td class="n">$0.013</td><td class="n">$0.026</td><td class="n">$0.040</td></tr></table></div><p class="muted">List prices are $ per 1M tokens from Copilot's model catalogue (public price lists for models it no longer offers). "Billed per run" is what Copilot charged for each call of the run (AI credits, $0.01 each), averaged over the model's runs; most input is re-sent context, so cache hits decide the bill. Longer videos are scaled from this run by length.</p>
+<h3>Every run</h3>
 <details class="run" id="real-projects-32s-claude-haiku-5-5-r1"><summary>real-projects-32s-claude-haiku-5-5-r1 · claude-haiku-5.5 · quality 96 · $0.031 · complete partial</summary><div class="grid">
 <div><span class="muted">case</span><br>real-projects-32s</div>
 <div><span class="muted">model</span><br>claude-haiku-5.5 (used: claude-haiku-5.5)</div>
@@ -56,7 +139,7 @@ table.log code,table.log pre{white-space:pre-wrap;overflow-wrap:anywhere}</style
 <div><span class="muted">quality</span><br>96 = auto 96 · judge - · human - partial</div>
 </div>
 <p class="bad">files changed outside the eval project: Makefile, tools/eval.py, tools/eval_score.py, tools/prices.py, tools/tokens.py</p>
-<h4>Per step</h4><table><tr><th>step</th><th>calls</th><th>input</th><th>cached</th><th>output</th><th>$</th></tr><tr><td>setup</td><td class="n">3</td><td class="n">121.9k</td><td class="n">97.2k</td><td class="n">1.7k</td><td class="n">$0.005</td></tr><tr><td>prepare</td><td class="n">1</td><td class="n">45.6k</td><td class="n">44.9k</td><td class="n">278</td><td class="n">$0.001</td></tr><tr><td>plan</td><td class="n">4</td><td class="n">238.2k</td><td class="n">213.3k</td><td class="n">14.6k</td><td class="n">$0.013</td></tr><tr><td>storyboard</td><td class="n">6</td><td class="n">449.1k</td><td class="n">439.7k</td><td class="n">2.4k</td><td class="n">$0.007</td></tr><tr><td>iterate</td><td class="n">1</td><td class="n">75.8k</td><td class="n">74.5k</td><td class="n">531</td><td class="n">$0.001</td></tr><tr><td>render</td><td class="n">1</td><td class="n">81.4k</td><td class="n">81.2k</td><td class="n">280</td><td class="n">$0.001</td></tr><tr><td>qa</td><td class="n">3</td><td class="n">251.0k</td><td class="n">247.5k</td><td class="n">1.4k</td><td class="n">$0.004</td></tr></table>
+<h4>Per step</h4><table><tr><th>step</th><th class="n">calls</th><th class="n">input</th><th class="n">cached</th><th class="n">output</th><th class="n">$</th></tr><tr><td>setup</td><td class="n">3</td><td class="n">121.9k</td><td class="n">97.2k</td><td class="n">1.7k</td><td class="n">$0.005</td></tr><tr><td>prepare</td><td class="n">1</td><td class="n">45.6k</td><td class="n">44.9k</td><td class="n">278</td><td class="n">$0.001</td></tr><tr><td>plan</td><td class="n">4</td><td class="n">238.2k</td><td class="n">213.3k</td><td class="n">14.6k</td><td class="n">$0.013</td></tr><tr><td>storyboard</td><td class="n">6</td><td class="n">449.1k</td><td class="n">439.7k</td><td class="n">2.4k</td><td class="n">$0.007</td></tr><tr><td>iterate</td><td class="n">1</td><td class="n">75.8k</td><td class="n">74.5k</td><td class="n">531</td><td class="n">$0.001</td></tr><tr><td>render</td><td class="n">1</td><td class="n">81.4k</td><td class="n">81.2k</td><td class="n">280</td><td class="n">$0.001</td></tr><tr><td>qa</td><td class="n">3</td><td class="n">251.0k</td><td class="n">247.5k</td><td class="n">1.4k</td><td class="n">$0.004</td></tr></table>
 <svg viewBox="0 0 600 100" width="600" height="100"><polyline fill="none" stroke="#2a8f4a" stroke-width="2" points="16.3,84.1 24.2,80.0 31.5,77.2 72.4,75.4 111.5,73.3 218.6,56.9 259.5,46.2 263.2,42.7 267.9,40.1 271.3,37.8 312.9,35.4 329.4,31.3 359.2,28.2 402.4,25.6 406.7,21.9 430.6,19.4 565.1,16.3 579.2,13.2 590.0,10.0"/><text x="12" y="14" font-size="11">cumulative $ (total $0.031) over 4:16</text></svg>
 <h4>Automated checks</h4><table><tr><th>group</th><th>check</th><th>score</th><th>detail</th></tr>
 <tr><td>captions</td><td>builds</td><td class="n"><span class="bar" style="width:60px"></span> 1.00</td><td>plan.json + captions.txt resolve</td></tr>
@@ -89,7 +172,6 @@ table.log code,table.log pre{white-space:pre-wrap;overflow-wrap:anywhere}</style
 <h4>storyboard round 1</h4><img loading="lazy" src="runs/real-projects-32s-claude-haiku-5-5-r1/rounds/1/storyboard.jpg">
 <h4>storyboard round 2</h4><img loading="lazy" src="runs/real-projects-32s-claude-haiku-5-5-r1/rounds/2/storyboard.jpg">
 <h4>final render</h4><img loading="lazy" src="runs/real-projects-32s-claude-haiku-5-5-r1/final_sheet.jpg">
-<h4>approved edit (golden)</h4><img loading="lazy" src="cases/real-projects-32s/golden.jpg">
 <h4>Reel</h4><video controls preload="none" width="270" src="runs/real-projects-32s-claude-haiku-5-5-r1/reel.mp4"></video>
 <h4>Full log</h4><div class="filters"><label><input type="checkbox" value="user" checked> user</label><label><input type="checkbox" value="assistant" checked> assistant</label><label><input type="checkbox" value="call" checked> call</label><label><input type="checkbox" value="tool" checked> tool</label><label><input type="checkbox" value="note" checked> note</label></div>
 <table class="log"><colgroup><col style="width:52px"><col style="width:78px"><col style="width:72px"><col><col style="width:210px"><col style="width:64px"><col style="width:56px"><col style="width:52px"></colgroup><tr><th>time</th><th>step</th><th>kind</th><th>what</th><th>tokens</th><th>$</th><th>took</th><th></th></tr><tr class="user"><td class="n">0:00</td><td>setup</td><td>user</td><td><pre>Edit evals/inputs/real-projects-32s.mp4 - project work/eval_real_projects_32s_claude_haiku_5_5_r1, final name real-projects-32s-claude-haiku-5-5-r1. This is an eval run: never git commit or push. I reply to each storyboard in my next message.</pre></td><td class="n"></td><td class="n"></td><td class="n"></td><td></td></tr><tr class="call"><td class="n">0:02</td><td>setup</td><td>call</td><td>claude-haiku-5.5</td><td class="n">35.0k in (20.2k cached, 14.7k written) / 461 out</td><td class="n">$0.002</td><td class="n">2.7 s</td><td></td></tr><tr class="assistant"><td class="n">0:02</td><td>setup</td><td>assistant</td><td><pre>I&#x27;ll start by reading the edit-reel skill and checking the input video and existing work folder.</pre></td><td class="n"></td><td class="n"></td><td class="n"></td><td></td></tr><tr class="tool"><td class="n">0:02</td><td>setup</td><td>tool</td><td><b>bash</b> <code>cd ~/Documents/Codebase/Personal/video-editing &amp;&amp; ls -la evals/inputs/ work/ 2&gt;&amp;1 | head -50; ls skills/edit-reel/ &amp;&amp; cat skills/edit-reel/SKILL.md | head -200</code><details><summary>result</summary><pre>evals/inputs/:
@@ -422,7 +504,7 @@ Tool &quot;view&quot; succeeded. Additional guidance from postToolUse hooks:
 <div><span class="muted">quality</span><br>97 = auto 97 · judge - · human - partial</div>
 </div>
 <p class="bad">files changed outside the eval project: .gitignore, AGENTS.md, Makefile, docs/TECHNICAL.md, logs/token_usage.csv, readme.md, renderer/package-lock.json, skills/edit-reel/SKILL.md ...</p>
-<h4>Per step</h4><table><tr><th>step</th><th>calls</th><th>input</th><th>cached</th><th>output</th><th>$</th></tr><tr><td>setup</td><td class="n">2</td><td class="n">45.2k</td><td class="n">19.9k</td><td class="n">1.0k</td><td class="n">$0.024</td></tr><tr><td>prepare</td><td class="n">1</td><td class="n">24.4k</td><td class="n">21.7k</td><td class="n">303</td><td class="n">$0.005</td></tr><tr><td>plan</td><td class="n">29</td><td class="n">1.29M</td><td class="n">1.21M</td><td class="n">21.5k</td><td class="n">$0.23</td></tr><tr><td>storyboard</td><td class="n">4</td><td class="n">248.2k</td><td class="n">237.4k</td><td class="n">1.5k</td><td class="n">$0.032</td></tr><tr><td>iterate</td><td class="n">3</td><td class="n">157.3k</td><td class="n">121.5k</td><td class="n">931</td><td class="n">$0.039</td></tr><tr><td>render</td><td class="n">1</td><td class="n">54.3k</td><td class="n">22.2k</td><td class="n">83</td><td class="n">$0.026</td></tr><tr><td>qa</td><td class="n">4</td><td class="n">223.3k</td><td class="n">213.6k</td><td class="n">618</td><td class="n">$0.026</td></tr></table>
+<h4>Per step</h4><table><tr><th>step</th><th class="n">calls</th><th class="n">input</th><th class="n">cached</th><th class="n">output</th><th class="n">$</th></tr><tr><td>setup</td><td class="n">2</td><td class="n">45.2k</td><td class="n">19.9k</td><td class="n">1.0k</td><td class="n">$0.024</td></tr><tr><td>prepare</td><td class="n">1</td><td class="n">24.4k</td><td class="n">21.7k</td><td class="n">303</td><td class="n">$0.005</td></tr><tr><td>plan</td><td class="n">29</td><td class="n">1.29M</td><td class="n">1.21M</td><td class="n">21.5k</td><td class="n">$0.23</td></tr><tr><td>storyboard</td><td class="n">4</td><td class="n">248.2k</td><td class="n">237.4k</td><td class="n">1.5k</td><td class="n">$0.032</td></tr><tr><td>iterate</td><td class="n">3</td><td class="n">157.3k</td><td class="n">121.5k</td><td class="n">931</td><td class="n">$0.039</td></tr><tr><td>render</td><td class="n">1</td><td class="n">54.3k</td><td class="n">22.2k</td><td class="n">83</td><td class="n">$0.026</td></tr><tr><td>qa</td><td class="n">4</td><td class="n">223.3k</td><td class="n">213.6k</td><td class="n">618</td><td class="n">$0.026</td></tr></table>
 <svg viewBox="0 0 600 100" width="600" height="100"><polyline fill="none" stroke="#2a8f4a" stroke-width="2" points="15.4,86.4 23.9,84.9 53.8,83.9 77.4,82.9 84.9,81.9 89.3,81.1 92.9,80.3 103.7,78.6 111.0,77.2 118.4,75.9 121.5,74.9 151.9,71.2 156.1,70.0 166.0,68.4 169.5,67.3 173.9,66.3 178.9,65.3 182.6,64.3 186.3,63.1 190.2,61.9 194.7,60.8 200.9,59.5 205.1,58.3 209.3,57.1 230.1,54.6 263.5,50.8 267.2,49.2 274.8,47.5 279.7,46.1 312.0,41.6 334.6,37.4 339.5,35.6 367.8,34.2 380.0,31.8 404.1,26.2 417.0,24.8 420.9,23.6 447.6,22.4 453.6,20.8 470.5,15.4 564.8,14.1 574.0,12.6 583.6,11.4 590.0,10.0"/><text x="12" y="14" font-size="11">cumulative $ (total $0.38) over 6:56</text></svg>
 <h4>Automated checks</h4><table><tr><th>group</th><th>check</th><th>score</th><th>detail</th></tr>
 <tr><td>captions</td><td>builds</td><td class="n"><span class="bar" style="width:60px"></span> 1.00</td><td>plan.json + captions.txt resolve</td></tr>
@@ -455,7 +537,6 @@ Tool &quot;view&quot; succeeded. Additional guidance from postToolUse hooks:
 <h4>storyboard round 1</h4><img loading="lazy" src="runs/real-projects-32s-gemini-3-8-flash-r1/rounds/1/storyboard.jpg">
 <h4>storyboard round 2</h4><img loading="lazy" src="runs/real-projects-32s-gemini-3-8-flash-r1/rounds/2/storyboard.jpg">
 <h4>final render</h4><img loading="lazy" src="runs/real-projects-32s-gemini-3-8-flash-r1/final_sheet.jpg">
-<h4>approved edit (golden)</h4><img loading="lazy" src="cases/real-projects-32s/golden.jpg">
 <h4>Reel</h4><video controls preload="none" width="270" src="runs/real-projects-32s-gemini-3-8-flash-r1/reel.mp4"></video>
 <h4>Full log</h4><div class="filters"><label><input type="checkbox" value="user" checked> user</label><label><input type="checkbox" value="assistant" checked> assistant</label><label><input type="checkbox" value="call" checked> call</label><label><input type="checkbox" value="tool" checked> tool</label><label><input type="checkbox" value="note" checked> note</label></div>
 <table class="log"><colgroup><col style="width:52px"><col style="width:78px"><col style="width:72px"><col><col style="width:210px"><col style="width:64px"><col style="width:56px"><col style="width:52px"></colgroup><tr><th>time</th><th>step</th><th>kind</th><th>what</th><th>tokens</th><th>$</th><th>took</th><th></th></tr><tr class="user"><td class="n">0:00</td><td>setup</td><td>user</td><td><pre>Edit evals/inputs/real-projects-32s.mp4 - project work/eval_real_projects_32s_gemini_3_8_flash_r1, final name real-projects-32s-gemini-3-8-flash-r1. This is an eval run: never git commit or push. I reply to each storyboard in my next message.</pre></td><td class="n"></td><td class="n"></td><td class="n"></td><td></td></tr><tr class="call"><td class="n">0:03</td><td>setup</td><td>call</td><td>gemini-3.8-flash</td><td class="n">21.7k in (0 cached, 0 written) / 188 out</td><td class="n">$0.017</td><td class="n">3.8 s</td><td></td></tr><tr class="tool"><td class="n">0:03</td><td>setup</td><td>tool</td><td><b>skill</b> <code>edit-reel</code><details><summary>result</summary><pre>Skill &quot;edit-reel&quot; loaded successfully. Follow the instructions in the skill context.
@@ -1756,7 +1837,7 @@ Per eval rules, no git commit or push was performed. Ready for `tools/eval.py co
 <div><span class="muted">session</span><br>50d098cb-a5ca-4bb7-a09b-521dc476e894</div>
 <div><span class="muted">quality</span><br>88 = auto 88 · judge - · human - partial</div>
 </div>
-<h4>Per step</h4><table><tr><th>step</th><th>calls</th><th>input</th><th>cached</th><th>output</th><th>$</th></tr><tr><td>setup</td><td class="n">3</td><td class="n">70.2k</td><td class="n">54.1k</td><td class="n">821</td><td class="n">$0.003</td></tr><tr><td>prepare</td><td class="n">1</td><td class="n">27.6k</td><td class="n">27.2k</td><td class="n">305</td><td class="n">$0.000</td></tr><tr><td>plan</td><td class="n">4</td><td class="n">124.1k</td><td class="n">115.5k</td><td class="n">6.2k</td><td class="n">$0.005</td></tr><tr><td>storyboard</td><td class="n">3</td><td class="n">116.0k</td><td class="n">72.7k</td><td class="n">811</td><td class="n">$0.007</td></tr></table>
+<h4>Per step</h4><table><tr><th>step</th><th class="n">calls</th><th class="n">input</th><th class="n">cached</th><th class="n">output</th><th class="n">$</th></tr><tr><td>setup</td><td class="n">3</td><td class="n">70.2k</td><td class="n">54.1k</td><td class="n">821</td><td class="n">$0.003</td></tr><tr><td>prepare</td><td class="n">1</td><td class="n">27.6k</td><td class="n">27.2k</td><td class="n">305</td><td class="n">$0.000</td></tr><tr><td>plan</td><td class="n">4</td><td class="n">124.1k</td><td class="n">115.5k</td><td class="n">6.2k</td><td class="n">$0.005</td></tr><tr><td>storyboard</td><td class="n">3</td><td class="n">116.0k</td><td class="n">72.7k</td><td class="n">811</td><td class="n">$0.007</td></tr></table>
 <svg viewBox="0 0 600 100" width="600" height="100"><polyline fill="none" stroke="#2a8f4a" stroke-width="2" points="26.9,83.0 53.3,79.6 68.7,74.5 155.2,72.0 177.1,69.2 246.3,67.0 465.6,49.9 475.6,44.2 554.2,41.8 589.0,14.1 590.0,10.0"/><text x="12" y="14" font-size="11">cumulative $ (total $0.015) over 1:56</text></svg>
 <h4>Automated checks</h4><table><tr><th>group</th><th>check</th><th>score</th><th>detail</th></tr>
 <tr><td>captions</td><td>builds</td><td class="n"><span class="bar" style="width:60px"></span> 1.00</td><td>plan.json + captions.txt resolve</td></tr>
@@ -1782,7 +1863,6 @@ Per eval rules, no git commit or push was performed. Ready for `tools/eval.py co
 <tr><td>media</td><td>rendered</td><td class="n"><span class="bar" style="width:0px"></span> 0.00</td><td>no final render in output/</td></tr>
 </table>
 <h4>storyboard round 1</h4><img loading="lazy" src="runs/real-projects-32s-gpt-6-luna-r1/rounds/1/storyboard.jpg">
-<h4>approved edit (golden)</h4><img loading="lazy" src="cases/real-projects-32s/golden.jpg">
 <h4>Full log</h4><div class="filters"><label><input type="checkbox" value="user" checked> user</label><label><input type="checkbox" value="assistant" checked> assistant</label><label><input type="checkbox" value="call" checked> call</label><label><input type="checkbox" value="tool" checked> tool</label><label><input type="checkbox" value="note" checked> note</label></div>
 <table class="log"><colgroup><col style="width:52px"><col style="width:78px"><col style="width:72px"><col><col style="width:210px"><col style="width:64px"><col style="width:56px"><col style="width:52px"></colgroup><tr><th>time</th><th>step</th><th>kind</th><th>what</th><th>tokens</th><th>$</th><th>took</th><th></th></tr><tr class="user"><td class="n">0:00</td><td>setup</td><td>user</td><td><pre>Edit evals/inputs/real-projects-32s.mp4 - project work/eval_real_projects_32s_gpt_6_luna_r1, final name real-projects-32s-gpt-6-luna-r1. This is an eval run: never git commit or push. I reply to each storyboard in my next message.</pre></td><td class="n"></td><td class="n"></td><td class="n"></td><td></td></tr><tr class="call"><td class="n">0:03</td><td>setup</td><td>call</td><td>gpt-6-luna</td><td class="n">20.7k in (11.1k cached, 9.6k written) / 34 out</td><td class="n">$0.001</td><td class="n">2.1 s</td><td></td></tr><tr class="tool"><td class="n">0:03</td><td>setup</td><td>tool</td><td><b>skill</b> <code>edit-reel</code><details><summary>result</summary><pre>Skill &quot;edit-reel&quot; loaded successfully. Follow the instructions in the skill context.
 
@@ -1968,5 +2048,5 @@ Tool &quot;view&quot; succeeded. Additional guidance from postToolUse hooks:
 **Overlay timeline:** 0.0–2.9 hook (“30 million engineers/year?”); 3.1–5.6 “99%” stat; 5.8–8.4 DSA + System Design; 8.7–12.0 real-world projects; 19.0–21.7 step 1 chip; 21.5–25.2 choose an idea; 26.0–31.7 who will use it?; 31.7–34.7 recap end card.
 
 **Claims to check:** The transcript renders the opening number as 30,000,000, but it may have misheard “30 lakh”; the “99%” figure is also unverified. I have not rendered.</pre></td><td class="n"></td><td class="n"></td><td class="n"></td><td></td></tr></table></details>
-<p class="muted">Prices: copilot 2026-11-20T11:06Z (sha 530a0f3e0ad3). Quality weights {&#x27;auto&#x27;: 0.5, &#x27;judge&#x27;: 0.25, &#x27;human&#x27;: 0.25}; judge gpt-6.2-sol.</p><script>document.querySelectorAll('.filters input').forEach(function(cb){cb.addEventListener('change',function(){
+<hr><p class="muted">Quality = 50% automated checks + 25% LLM judge (gpt-6.2-sol) + 25% blind human rating; missing parts are left out (&quot;partial&quot;). Rendering before &quot;yes&quot; caps a run at 30; runs that opened the approved edit are flagged and win no badge. $ = AI credits Copilot billed per call ($0.01 each), else list price. Prices: copilot 2026-11-20T11:06Z (sha 530a0f3e0ad3). How it works: docs/TECHNICAL.md section 13.</p><script>document.querySelectorAll('.filters input').forEach(function(cb){cb.addEventListener('change',function(){
 var t=cb.closest('details');t.querySelectorAll('tr.'+cb.value).forEach(function(r){r.style.display=cb.checked?'':'none'})})});</script></body></html>

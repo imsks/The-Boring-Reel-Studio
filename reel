@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# The Boring Reel Studio command line: ./reel <command> (./reel --help). Runs the package in the studio's .venv.
+ROOT="$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")" && pwd)"
+PY="$ROOT/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+  echo "reel: not set up yet - run: make" >&2
+  exit 1
+fi
+exec "$PY" -m reelstudio "$@"

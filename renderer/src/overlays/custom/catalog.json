@@ -1,0 +1,4 @@
+{
+  "about": "Catalogue entries for your own components in this folder (same fields as ../catalog.json). Example: \"quote\": {\"group\": \"custom\", \"kind\": \"card\", \"y\": 0.22, \"enter\": \"pop\", \"sfx\": \"pop\", \"gain\": 0.4, \"props\": \"`text`, `author`\"}",
+  "overlays": {}
+}
