@@ -16,7 +16,7 @@ done
 need() { command -v "$1" >/dev/null 2>&1; }
 APPLE_SILICON=0
 [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] && APPLE_SILICON=1
-export UV_CACHE_DIR="${UV_CACHE_DIR:-$HOME/.cache/uv-reel}"
+export UV_CACHE_DIR="${UV_CACHE_DIR:-$HOME/.cache/the-boring-reel-studio/uv}"
 
 # 1. System tools
 if [ "$(uname -s)" = Darwin ]; then

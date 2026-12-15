@@ -252,7 +252,7 @@ for your agents by `scripts/setup_agents.sh` (`--no-ponytail` skips it).
 
 ## 14. Open-sourcing a private studio
 
-`./reel oss export ~/reel-studio-public --url https://github.com/<you>/<repo>` builds the public copy as a fresh git
+`./reel oss export ~/the-boring-reel-studio-public --url https://github.com/<you>/<public-repo>` builds the public copy as a fresh git
 repo (one commit, no history, so nothing private survives in old commits or LFS objects) and pushes nothing. Public:
 code, renderer, docs, tests, the eval harness, the looks in `oss.PUBLIC_STYLES` with their reels in `edited/`, and the
 committed assets. Private: other looks, `examples/`, `samples/`, `work/`, `logs/`, eval runs and cases,

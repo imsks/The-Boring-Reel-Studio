@@ -6,7 +6,7 @@ how everything fits together.
 ## Set up and test
 
 ```bash
-git clone <your fork> reel-studio && cd reel-studio
+git clone <your fork> the-boring-reel-studio && cd the-boring-reel-studio
 scripts/setup.sh --no-voice --no-clone      # the editing pipeline only (fast); `make` installs everything
 uv pip install --python .venv/bin/python -e ".[dev]"
 make test                                   # ruff + docs in sync + pytest + renderer typecheck

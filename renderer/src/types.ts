@@ -1,5 +1,5 @@
 import type {Theme} from './theme';
-// edit.json schema. Times are seconds on the output timeline. Paths are relative to the video-editing root
+// edit.json schema. Times are seconds on the output timeline. Paths are relative to the studio root
 // (served through renderer/public symlinks: assets/ and work/).
 
 export type Word = {w: string; s: number; e: number; hl?: boolean};

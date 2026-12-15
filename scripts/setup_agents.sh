@@ -7,7 +7,7 @@
 #   scripts/setup_agents.sh [--no-ponytail]   (scripts/setup.sh runs it)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BACKUP="$HOME/.local/share/reel-studio/skill-backups"
+BACKUP="$HOME/.local/share/the-boring-reel-studio/skill-backups"
 
 link() {  # link <target> <path>: a real folder at <path> is moved to $BACKUP, never deleted
   mkdir -p "$(dirname "$2")"

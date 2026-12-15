@@ -1,5 +1,5 @@
 {
-  "name": "reel-renderer",
+  "name": "the-boring-reel-studio-renderer",
   "private": true,
   "version": "1.0.0",
   "description": "Remotion renderer for talking-head + faceless reels driven by an edit.json (EDL)",

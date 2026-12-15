@@ -1,5 +1,5 @@
 [project]
-name = "boring-reel-studio"
+name = "the-boring-reel-studio"
 version = "0.2.0"
 description = "Tell an AI agent what you want edited; it turns your raw video into a finished vertical reel (captions, overlays, sound, voice clone) on your own machine."
 readme = "readme.md"

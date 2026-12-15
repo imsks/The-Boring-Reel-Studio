@@ -8,7 +8,7 @@ Everything runs on your computer. Free and open source (MIT).
 
 Paste this into your AI assistant (GitHub Copilot, Claude Code, Cursor or Codex):
 
-> Set up The Boring Reel Studio on this machine: run `git clone https://github.com/imsks/video-editing reel-studio && cd reel-studio && make`, then fix anything `./reel doctor` reports.
+> Set up The Boring Reel Studio on this machine: run `git clone https://github.com/imsks/The-Boring-Reel-Studio the-boring-reel-studio && cd the-boring-reel-studio && make`, then fix anything `./reel doctor` reports.
 
 Or run that command in a terminal yourself. A Mac needs [Homebrew](https://brew.sh); Linux or Windows (WSL2) needs
 ffmpeg, Node.js and [uv](https://docs.astral.sh/uv/). Editing works everywhere; cloning your voice and face

@@ -22,7 +22,7 @@ PUBLIC_ASSETS = ('assets/fonts/', 'assets/emoji/', 'assets/logos/', 'assets/text
 PRIVATE = ('samples/', 'examples/', 'work/', 'logs/', 'output/', 'vendor/', 'evals/runs/', 'evals/cases/',
            'evals/inputs/', 'evals/report.html', 'evals/README.md', 'evals/leaderboard.svg', 'evals/ratings.csv',
            'studio.json')
-SETUP_LINE = re.compile(r'(git clone )\S+( reel-studio)')  # the readme's one-line setup: point it at the public repo
+SETUP_LINE = re.compile(r'(git clone )\S+( the-boring-reel-studio)')  # the readme's one-line setup: point it at the public repo
 SAMPLES_README = """# Style samples
 
 Reels you like, saved with `reel samples add <url>` (Instagram, YouTube, TikTok, X). Each gets a contact sheet

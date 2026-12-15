@@ -25,7 +25,7 @@ def copilot_catalog():
         return None
     with tempfile.TemporaryDirectory() as td:
         try:
-            subprocess.run(['copilot', '-p', 'hi', '--model', 'reel-tools-list-models', '--no-custom-instructions',
+            subprocess.run(['copilot', '-p', 'hi', '--model', 'the-boring-reel-studio-list-models', '--no-custom-instructions',
                             '--allow-all-tools', '--log-level', 'debug', '--log-dir', td], cwd=td, capture_output=True,
                            timeout=120)
         except (OSError, subprocess.TimeoutExpired):
@@ -43,7 +43,7 @@ FEEDS = {
     'genai-prices': 'https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data_slim.json',
     'models.dev': 'https://models.dev/api.json',
 }
-CACHE = Path(os.environ.get('REEL_PRICES_CACHE') or Path.home() / '.cache' / 'reel-tools')
+CACHE = Path(os.environ.get('REEL_PRICES_CACHE') or Path.home() / '.cache' / 'the-boring-reel-studio' / 'prices')
 TTL = 24 * 3600
 AGENT_PROVIDER = {'copilot': 'github-copilot', 'claude-code': 'anthropic'}
 VENDOR = [('claude', 'anthropic'), ('gpt', 'openai'), ('o1', 'openai'), ('o3', 'openai'), ('o4', 'openai'),
@@ -58,11 +58,11 @@ def download(url):
     if os.environ.get('REEL_PRICES_OFFLINE'):
         return None
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'reel-tools/1.0'})  # models.dev 403s without one
+        req = urllib.request.Request(url, headers={'User-Agent': 'the-boring-reel-studio'})  # models.dev 403s without one
         return urllib.request.urlopen(req, timeout=30).read()
     except Exception:  # python.org builds can lack root certificates
         try:
-            return subprocess.run(['curl', '-fsSL', '-A', 'reel-tools/1.0', url], capture_output=True, check=True,
+            return subprocess.run(['curl', '-fsSL', '-A', 'the-boring-reel-studio', url], capture_output=True, check=True,
                                   timeout=90).stdout
         except Exception:
             return None
