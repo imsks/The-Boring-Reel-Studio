@@ -95,6 +95,7 @@ def new_case(case_id: str, source: str, start: float = 0.0, end: float | None = 
     end = round(words[end_word]['e'], 3) if end_word is not None else end
     if not end:
         raise ReelError('give --end-word <index> or --end <seconds>')
+    source = source_path(meta['source'])
     edit, plan = compile_project(project).edit, score.merged_plan(src / 'plan.json')
     keep = lambda t: start <= t < end - 0.05  # noqa: E731
     chunks = [c for c in edit['captions']['chunks'] if keep(c['s'])]
@@ -119,7 +120,7 @@ def new_case(case_id: str, source: str, start: float = 0.0, end: float | None = 
     case = {
         'id': case_id,
         'title': title or f'{(edit.get("meta") or {}).get("title") or src.name}, first {end - start:.0f} s',
-        'source': str(meta['source']).replace(str(Path.home()), '~'), 'sha256': sha256(meta['source']),
+        'source': str(meta['source']).replace(str(Path.home()), '~'), 'sha256': sha256(source),
         'start': start, 'end': end,
         'preset': plan.get('preset') or THEME_STYLE.get(plan.get('theme'), 'talking-head'),
         'prompt': 'Edit {input} - project work/{project}, final name {name}. This is an eval run: never git commit '
@@ -151,12 +152,18 @@ def new_case(case_id: str, source: str, start: float = 0.0, end: float | None = 
     return case
 
 
+def source_path(source: str) -> Path:
+    """A raw video recorded in meta.json / case.json: relative to the studio, under ~, or absolute."""
+    p = Path(source).expanduser()
+    return p if p.is_absolute() else ROOT / p
+
+
 def make_input(case: dict) -> Path:
     """Cut the test clip once into evals/inputs/ (never committed); every run of the case edits this exact file."""
     clip = INPUTS / f'{case["id"]}.mp4'
     if clip.exists() and sha256(clip) == case.get('clip_sha256'):
         return clip
-    src = Path(case['source']).expanduser()
+    src = source_path(case['source'])
     if not src.exists():
         raise ReelError(f'source video {case["source"]} not found - raw footage only lives on the machine that recorded it')
     if sha256(src) != case['sha256']:

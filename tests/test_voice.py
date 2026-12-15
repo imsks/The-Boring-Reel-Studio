@@ -77,3 +77,22 @@ def test_voiceover_retries_empty_takes_and_writes_segments(tmp_path, monkeypatch
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(out)],
                                capture_output=True, text=True).stdout)
     assert 1.5 < dur < 2.6
+
+
+def test_start_keeps_the_transcript_while_the_timeline_is_unchanged(tmp_path, monkeypatch):
+    from reelstudio import media, studio
+
+    monkeypatch.setattr(studio, 'WORK', tmp_path / 'work')
+    asr = FakeTranscriber()
+    monkeypatch.setattr(prepare, 'transcriber', lambda name='auto': asr)
+    src = tmp_path / 'raw.mp4'
+    media.ffmpeg('-f', 'lavfi', '-i', 'testsrc=size=360x640:rate=30:duration=2', '-f', 'lavfi', '-i', 'sine=duration=2',
+                 '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', src)
+    profile = studio.Profile(studio.DEFAULTS)
+    prepare.start(src, 'p', profile, sheet=False)
+    first = len(asr.calls)
+    prepare.start(src, 'p', profile, sheet=False)  # e.g. rebuilding the media on another machine
+    assert len(asr.calls) == first > 0
+    prepare.start(src, 'p', profile, sheet=False, prompt='Vercel')  # a new hint redoes it
+    prepare.start(src, 'p', profile, sheet=False, end=1.0)  # so does a new timeline
+    assert len(asr.calls) == 3 * first

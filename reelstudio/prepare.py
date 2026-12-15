@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 from . import media
-from .studio import ASSETS, Profile, Project, ReelError, load_profile
+from .studio import ASSETS, Profile, Project, ReelError, load_profile, rel
 
 # --- prepare a raw video ---------------------------------------------------------------------------------------------
 
@@ -83,7 +83,7 @@ def prepare(src, name: str, fps: int = 30, start: float = 0.0, end: float = 0.0,
                  out / 'voice.wav')
     media.ffmpeg('-i', out / 'voice.wav', '-ar', '16000', '-ac', '1', out / 'audio16k.wav')
     dur = media.duration(out / 'video.mp4')
-    meta = {'source': str(src), 'duration': round(dur, 3), 'fps': fps, 'cuts': segs if tighten > 0 or keep else []}
+    meta = {'source': rel(src), 'duration': round(dur, 3), 'fps': fps, 'cuts': segs if tighten > 0 or keep else []}
     (out / 'meta.json').write_text(json.dumps(meta, indent=1))
     removed = sum(e - s for s, e in ranges) - dur
     note = [f'{len(ranges)} kept ranges'] if keep else []
@@ -251,13 +251,24 @@ def align(wav, language: str, engine: str = 'auto') -> list[dict]:
 
 # --- start = prepare + transcribe + sheet ----------------------------------------------------------------------------
 
+def same_timeline(a: dict, b: dict) -> bool:
+    """Two meta.json describe the same timeline (word timings stay valid), whichever machine made the proxy."""
+    return (a.get('source') == b.get('source') and a.get('fps') == b.get('fps') and a.get('cuts') == b.get('cuts')
+            and abs((a.get('duration') or 0) - (b.get('duration') or 0)) < 0.05)
+
+
 def start(src, name: str, studio: Profile | None = None, language: str | None = None, prompt: str | None = None,
           engine: str | None = None, sheet: bool = True, **prepare_args) -> Project:
     """prepare + transcribe + contact sheet: everything the agent needs before writing captions and the plan."""
     studio = studio or load_profile()
+    old = Project.named(name)
+    old = old.meta() if (old / 'words.json').exists() else None
     project = prepare(src, name, **prepare_args)
-    transcribe(project / 'audio16k.wav', language or studio.language,
-                          studio.vocabulary if prompt is None else prompt, engine=engine or studio.transcriber)
+    if old and same_timeline(old, project.meta()) and prompt is None and language is None and engine is None:
+        print(f'kept {project.rel("words.txt")}: same video and timeline as before (reel transcribe redoes it)', flush=True)
+    else:
+        transcribe(project / 'audio16k.wav', language or studio.language,
+                   studio.vocabulary if prompt is None else prompt, engine=engine or studio.transcriber)
     if sheet:
         n, size = media.contact_sheet(project / 'video.mp4', project / 'sheet.jpg', every=4, cols=9, width=180)
         print(f'{project.rel("sheet.jpg")} ({n} frames): view it once to find the face band', flush=True)

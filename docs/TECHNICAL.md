@@ -119,6 +119,8 @@ P=my_reel
    `words.txt`, re-run with `--keep A-B,C-D` (source seconds) to keep the best take of each.
 3. **Transcribe** (part of `start`; alone: `./reel transcribe work/$P/audio16k.wav --prompt "..."`): audio is decoded
    in <=12 s chunks; for Hindi the hint must be in Devanagari. Re-run once if a chunk looks dropped or translated.
+   Running `start` again on the same video and timeline keeps the transcript and the captions built on it: that is how
+   a project is rebuilt on another machine (put the raw video at the same path in the studio first).
 4. **Look at the sheet**: the face band -> overlay zone (usually y 0.08-0.35) and caption y (under the chin, ~0.78).
 5. **captions.txt** and **plan.json** (format in COMPONENTS.md): every cue is a word reference (`"@12"`); news
    clippings are web-verified (outlet, exact headline, date).
