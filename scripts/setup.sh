@@ -16,7 +16,6 @@ done
 need() { command -v "$1" >/dev/null 2>&1; }
 APPLE_SILICON=0
 [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] && APPLE_SILICON=1
-export UV_CACHE_DIR="${UV_CACHE_DIR:-$HOME/.cache/the-boring-reel-studio/uv}"
 
 # 1. System tools
 if [ "$(uname -s)" = Darwin ]; then
@@ -62,7 +61,9 @@ if [ "$APPLE_SILICON" = 1 ] && [ "$CLONE" = 1 ]; then  # LatentSync lip-sync (Ap
     git -C "$LS" checkout -q e10d0870f3f055368d9ce629341e640dbe415b56
     git -C "$LS" apply "$ROOT/scripts/patches/latentsync-mps.patch"
   fi
-  (cd "$LS" && { [ -x .venv/bin/python ] || uv venv -q -p 3.11 .venv; } && uv pip install -q --python .venv/bin/python -r requirements-mps.txt)
+  # without mediapipe: only LatentSync's training scripts use it, and PyPI no longer has its pinned release
+  (cd "$LS" && { [ -x .venv/bin/python ] || uv venv -q -p 3.11 .venv; } \
+    && uv pip install -q --python .venv/bin/python -r <(grep -v '^mediapipe' requirements-mps.txt))
   [ -f "$LS/checkpoints/latentsync_unet.pt" ] \
     || uvx --from huggingface_hub hf download ByteDance/LatentSync-1.5 latentsync_unet.pt whisper/tiny.pt --local-dir "$LS/checkpoints"
   if [ ! -d "$AP/.git" ]; then
