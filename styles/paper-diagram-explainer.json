@@ -1,5 +1,6 @@
 {
   "label": "Paper explainer with my filmed face in a photo frame",
+  "use_when": "Explainer or offer/ad on camera, face in a photo frame",
   "reference": "samples/paper-diagram-explainer.mp4",
   "example": "work/workshop_ad/plan.json (V1) · work/workshop_ad_v2/plan.json (bold variant)",
   "look": "Off-white linen paper page for the whole reel; the creator's real camera footage sits in a white photo-print card (rounded, soft shadow, slight tilt, tape strips) that glides between layouts: big and centred for hooks/promises, smaller and higher while diagrams fill the space below it, small at the top for the CTA. One key phrase per beat in big italic Instrument Serif with a yellow highlighter on the keyword; karaoke caption line in ink at the top (upcoming words greyed). Visuals are white paper prints (theme `paper`: white cards, ink text, crimson accent): mono tags, line-art `flow` diagrams (icon tiles + arrows lighting up on each word), role/name cards, stickers. No zooms, no progress bar.",

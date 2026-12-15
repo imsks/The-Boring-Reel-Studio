@@ -1,0 +1,25 @@
+{
+ "meta": {"title": "Synthetic fixture"},
+ "theme": "tech",
+ "tail": 3.0,
+ "progressBar": true,
+ "zooms": "auto",
+ "zoomScale": 1.1,
+ "music": {"name": "lofi_sweet_september", "gain_db": -12},
+ "source": {"video": "work/fixture/video.mp4", "anchorY": 0.45},
+ "voice": "work/fixture/voice.wav",
+ "captions": {"style": "bold-caps", "y": 0.78, "size": 70, "active": "bump"},
+ "sfx": [{"t": "@24", "name": "ding", "gain": 0.4}],
+ "scrim": [{"s": 0, "e": "@2e", "strength": 0.5}],
+ "overlays": [
+  {"type": "hook", "s": 0, "e": "@2e", "kicker": "NO COURSE", "lines": ["SHIP *REAL*", "PROJECTS"]},
+  {"type": "stat", "s": "@3", "e": "@5e+0.2", "value": "30 LAKH", "label": "engineers a year"},
+  {"type": "sticker", "s": "@9", "e": "@11e", "name": "rocket", "x": 0.8, "y": 0.5, "sfx": null},
+  {"type": "chip", "s": "@12", "e": "@15e", "label": "BUILD", "step": 1, "steps": 2},
+  {"type": "logos", "s": "@15e", "e": "@18e", "items": [{"name": "vercel", "at": "@16"}, {"name": "github", "at": "@18"}]},
+  {"type": "terminal", "s": "@19", "e": "@23e", "lines": [{"text": "git push", "at": "@20"}, {"text": "deployed", "kind": "ok", "at": "@22"}]},
+  {"type": "fork", "s": "@21", "e": "@23e", "y": 0.5, "question": "Write it up?", "yes": {"label": "yes", "at": "@22"}, "no": {"label": "no", "at": "@23"}},
+  {"type": "scene", "s": "@24", "e": "@25e", "bg": "dark"},
+  {"type": "endcard", "s": "@25e", "e": "@25e+3", "z": 100, "items": ["Build", "Write"], "title": "SAVE THIS.", "sfxGain": 0.3}
+ ]
+}

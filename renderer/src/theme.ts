@@ -41,6 +41,8 @@ const base: Theme = {
 };
 
 export const THEMES: Record<string, Theme> = {
+  // neutral look for a new studio: white text, warm yellow highlight; studio.json "brand" restyles it
+  default: {...base, accent: '#FFD84D', accentInk: '#141414'},
   tech: base,
   aipm: base,
   minimal: {...base, accent: '#FFFFFF', accentInk: '#0E0E0E'},
@@ -76,4 +78,5 @@ export const THEMES: Record<string, Theme> = {
   },
 };
 
-export const themeOf = (name?: string): Theme => THEMES[name ?? 'tech'] ?? base;
+// a theme by name, then the creator's brand tokens (edit.json "brand", from studio.json) on top
+export const themeOf = (name?: string, brand?: Partial<Theme>): Theme => ({...(THEMES[name ?? 'default'] ?? base), ...brand});

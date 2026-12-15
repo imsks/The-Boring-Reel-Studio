@@ -1,5 +1,6 @@
 {
   "label": "Quote card + small captions",
+  "use_when": "Quote / motivational / non-tech, minimal",
   "reference": "samples/quote-card-small-captions.mp4",
   "look": "IG-native minimal. Small white sentence-case captions just above the middle; one square-cornered image card (about half the width) with the reel's core line in white sits under them for the whole reel. No zooms, progress bar, SFX, end card or music.",
   "captions": "Sentence case (capitalise only the first word and names), 3-5 words per chunk, no *keywords*.",
@@ -11,6 +12,11 @@
   "example_overlays": [
     {"type": "image", "s": 0, "e": "@<last>e", "src": "<image path>", "w": 530, "h": 384, "y": 0.71, "frame": "none", "radius": 4, "enter": "none", "exit": "none", "sfx": null},
     {"type": "title", "s": 0, "e": "@<last>e", "text": "endurance\noutlasts talent.", "font": "body", "upper": false, "weight": 700, "size": 54, "plate": false, "y": 0.665, "z": 1, "enter": "none", "exit": "none", "sfx": null}
+  ],
+  "notes": [
+    "theme \"minimal\" (white accent), no zooms / progress bar / default SFX (\"sfxDefaults\": false) / end card, no music unless asked. Captions in sentence case, no keywords.",
+    "Positions come from the sample's face band: move them to fit the new footage (never cover the face).",
+    "Photos/images: the creator's own stills, user-supplied images, CC0 (assets/textures) or brand logos - never random web photos."
   ],
   "plan": {
     "theme": "minimal",

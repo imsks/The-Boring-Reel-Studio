@@ -1,0 +1,440 @@
+{
+ "meta": {
+  "title": "Synthetic fixture"
+ },
+ "theme": "tech",
+ "source": {
+  "video": "work/fixture/video.mp4",
+  "anchorY": 0.45
+ },
+ "voice": "work/fixture/voice.wav",
+ "progressBar": true,
+ "music": {
+  "name": "lofi_sweet_september",
+  "gain_db": -12
+ },
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 16.4,
+ "sourceDuration": 13.4,
+ "captions": {
+  "style": "bold-caps",
+  "y": 0.78,
+  "size": 70,
+  "active": "bump",
+  "chunks": [
+   {
+    "s": 0.06,
+    "e": 1.72,
+    "words": [
+     {
+      "w": "ship",
+      "s": 0.1,
+      "e": 0.4
+     },
+     {
+      "w": "real",
+      "s": 0.48,
+      "e": 0.78,
+      "hl": true
+     },
+     {
+      "w": "projects",
+      "s": 0.86,
+      "e": 1.31,
+      "hl": true
+     }
+    ]
+   },
+   {
+    "s": 1.72,
+    "e": 3.07,
+    "words": [
+     {
+      "w": "30",
+      "s": 1.76,
+      "e": 2.12,
+      "hl": true
+     },
+     {
+      "w": "lakh",
+      "s": 2.2,
+      "e": 2.5,
+      "hl": true
+     },
+     {
+      "w": "engineers",
+      "s": 2.58,
+      "e": 3.03
+     }
+    ]
+   },
+   {
+    "s": 3.07,
+    "e": 4.39,
+    "words": [
+     {
+      "w": "graduate",
+      "s": 3.11,
+      "e": 3.53
+     },
+     {
+      "w": "every",
+      "s": 3.61,
+      "e": 3.94
+     },
+     {
+      "w": "year",
+      "s": 4.02,
+      "e": 4.35
+     }
+    ]
+   },
+   {
+    "s": 4.39,
+    "e": 5.93,
+    "words": [
+     {
+      "w": "but",
+      "s": 4.43,
+      "e": 4.7
+     },
+     {
+      "w": "few",
+      "s": 4.78,
+      "e": 5.05
+     },
+     {
+      "w": "deploy",
+      "s": 5.13,
+      "e": 5.52,
+      "hl": true
+     }
+    ]
+   },
+   {
+    "s": 5.93,
+    "e": 7.79,
+    "words": [
+     {
+      "w": "step",
+      "s": 5.97,
+      "e": 6.27
+     },
+     {
+      "w": "one",
+      "s": 6.35,
+      "e": 6.65
+     },
+     {
+      "w": "build",
+      "s": 7.1,
+      "e": 7.43
+     },
+     {
+      "w": "on",
+      "s": 7.51,
+      "e": 7.75
+     }
+    ]
+   },
+   {
+    "s": 7.79,
+    "e": 9.42,
+    "words": [
+     {
+      "w": "Vercel",
+      "s": 7.83,
+      "e": 8.19,
+      "hl": true
+     },
+     {
+      "w": "and",
+      "s": 8.27,
+      "e": 8.54
+     },
+     {
+      "w": "GitHub",
+      "s": 8.62,
+      "e": 9.01
+     }
+    ]
+   },
+   {
+    "s": 9.42,
+    "e": 10.55,
+    "words": [
+     {
+      "w": "step",
+      "s": 9.46,
+      "e": 9.76
+     },
+     {
+      "w": "two",
+      "s": 9.84,
+      "e": 10.14,
+      "hl": true
+     }
+    ]
+   },
+   {
+    "s": 10.55,
+    "e": 12.0,
+    "words": [
+     {
+      "w": "write",
+      "s": 10.59,
+      "e": 10.84
+     },
+     {
+      "w": "it",
+      "s": 10.84,
+      "e": 10.94
+     },
+     {
+      "w": "up",
+      "s": 10.94,
+      "e": 11.04
+     },
+     {
+      "w": "properly",
+      "s": 11.04,
+      "e": 11.44
+     },
+     {
+      "w": "now",
+      "s": 11.44,
+      "e": 11.59
+     }
+    ]
+   },
+   {
+    "s": 12.0,
+    "e": 13.05,
+    "words": [
+     {
+      "w": "save",
+      "s": 12.04,
+      "e": 12.34,
+      "hl": true
+     },
+     {
+      "w": "this",
+      "s": 12.42,
+      "e": 12.75
+     }
+    ]
+   }
+  ]
+ },
+ "overlays": [
+  {
+   "type": "scene",
+   "s": 12.04,
+   "e": 12.75,
+   "bg": "dark"
+  },
+  {
+   "type": "hook",
+   "s": 0,
+   "e": 1.31,
+   "kicker": "NO COURSE",
+   "lines": [
+    "SHIP *REAL*",
+    "PROJECTS"
+   ]
+  },
+  {
+   "type": "stat",
+   "s": 1.76,
+   "e": 3.23,
+   "value": "30 LAKH",
+   "label": "engineers a year"
+  },
+  {
+   "type": "sticker",
+   "s": 4.43,
+   "e": 5.52,
+   "name": "rocket",
+   "x": 0.8,
+   "y": 0.5,
+   "sfx": null
+  },
+  {
+   "type": "chip",
+   "s": 5.97,
+   "e": 7.75,
+   "label": "BUILD",
+   "step": 1,
+   "steps": 2
+  },
+  {
+   "type": "logos",
+   "s": 7.75,
+   "e": 9.01,
+   "items": [
+    {
+     "name": "vercel",
+     "at": 7.83
+    },
+    {
+     "name": "github",
+     "at": 8.62
+    }
+   ]
+  },
+  {
+   "type": "terminal",
+   "s": 9.46,
+   "e": 11.59,
+   "lines": [
+    {
+     "text": "git push",
+     "at": 9.84
+    },
+    {
+     "text": "deployed",
+     "kind": "ok",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "type": "fork",
+   "s": 10.59,
+   "e": 11.59,
+   "y": 0.5,
+   "question": "Write it up?",
+   "yes": {
+    "label": "yes",
+    "at": 11.0
+   },
+   "no": {
+    "label": "no",
+    "at": 11.32
+   }
+  },
+  {
+   "type": "endcard",
+   "s": 12.75,
+   "e": 15.75,
+   "z": 100,
+   "items": [
+    "Build",
+    "Write"
+   ],
+   "title": "SAVE THIS.",
+   "sfxGain": 0.3
+  }
+ ],
+ "zooms": [
+  {
+   "s": 0.0,
+   "e": 4.39,
+   "scale": 1.1,
+   "mode": "cut"
+  },
+  {
+   "s": 9.235,
+   "e": 11.815,
+   "scale": 1.1,
+   "mode": "cut"
+  }
+ ],
+ "scrim": [
+  {
+   "s": 0,
+   "e": 1.31,
+   "strength": 0.5
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0,
+   "name": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 1.76,
+   "name": "impact",
+   "gain": 0.4
+  },
+  {
+   "t": 1.86,
+   "name": "riser",
+   "gain": 0.18
+  },
+  {
+   "t": 5.97,
+   "name": "swoosh_soft",
+   "gain": 0.45
+  },
+  {
+   "t": 7.75,
+   "name": "swoosh_soft",
+   "gain": 0.35
+  },
+  {
+   "t": 7.83,
+   "name": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 8.62,
+   "name": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 9.46,
+   "name": "swoosh_tech",
+   "gain": 0.35
+  },
+  {
+   "t": 9.84,
+   "name": "typing",
+   "gain": 0.3,
+   "dur": 0.27
+  },
+  {
+   "t": 10.59,
+   "name": "whoosh",
+   "gain": 0.35
+  },
+  {
+   "t": 11.0,
+   "name": "ding",
+   "gain": 0.4
+  },
+  {
+   "t": 11.0,
+   "name": "pop",
+   "gain": 0.45
+  },
+  {
+   "t": 11.32,
+   "name": "pop_dry",
+   "gain": 0.45
+  },
+  {
+   "t": 12.04,
+   "name": "ding",
+   "gain": 0.4
+  },
+  {
+   "t": 12.04,
+   "name": "swoosh_quick",
+   "gain": 0.3
+  },
+  {
+   "t": 12.75,
+   "name": "whoosh_cinematic",
+   "gain": 0.5
+  },
+  {
+   "t": 13.24,
+   "name": "impact_intro",
+   "gain": 0.4
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 
 Finished reels made with this pipeline: compact H.264 copies (the full-quality masters stay in `output/`, untracked).
 Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its token cost in
-[logs/token_usage.csv](../logs/token_usage.csv). `tools/render.py` adds/updates a row after every full render.
+[logs/token_usage.csv](../logs/token_usage.csv). The `publish-example` render hook adds/updates a row after every full render.
 
 | reel | style | length | tokens | plan |
 |---|---|---|---|---|

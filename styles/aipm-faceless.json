@@ -1,10 +1,17 @@
 {
   "label": "AI PM faceless (cloned voice)",
+  "use_when": "AI PM interview / product case, no face",
   "reference": "edited/aipm-faceless.mp4",
   "look": "No face: dark grid background, motion-graphic screens (hook -> framework letters -> pills per step -> summary -> CTA), ALL-CAPS captions low on screen, the creator's cloned voiceover, digital bed. Example: examples/aipm-cloned-voice-demo.mp4 (work/aipm_demo/plan.json).",
   "captions": "Romanized Hinglish, 2-4 words per chunk, at most one *keyword* per chunk.",
   "overlays": [
-    "docs/STYLE.md section 9: hook (kicker 'AI PM INTERVIEW - WEEK NN', plate false) -> framework + pills per step -> summary pills (flow true) -> CTA 'Save this for your next PM interview'."
+    "hook (kicker 'AI PM INTERVIEW - WEEK NN', plate false) -> framework + pills per step -> summary pills (flow true) -> CTA 'Save this for your next PM interview'."
+  ],
+  "notes": [
+    "background \"grid\", theme aipm, no source video; voice = cloned voiceover (reel voiceover --best-of 2).",
+    "Script in the spoken language, 1-2 sentences per line, 15-75 s total (Hinglish: Devanagari with English terms in Latin script).",
+    "Screens: hook (kicker \"AI PM INTERVIEW - WEEK NN\", 2-3 heavy lines, plate false) -> framework (CIRCLES/RICE... active letter) + pills per step -> summary pills (flow: true) -> CTA (\"Save this for your next PM interview\").",
+    "Captions: bold-caps size ~62 at y 0.82."
   ],
   "plan": {
     "theme": "aipm",
