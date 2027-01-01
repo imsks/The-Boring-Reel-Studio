@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "HR call: 2nd round, no offer in hand (40 s cut)",
+    "handle": "@liveinterviewswithsachin",
+    "notes": "Short cut of work/interview_call_0101. Source ranges in meta.json (--keep), pauses >0.35 s cut. Cold open on the selection line."
+  },
+  "preset": "call-clip-highlight-title",
+  "fps": 30,
+  "source": {
+    "video": "work/interview_call_short/video.mp4",
+    "panel": "#000000",
+    "anchorY": 0.44,
+    "frame": {
+      "border": 0, "radius": 0, "tape": false, "eye": 0.5,
+      "keys": [
+        {"t": 0, "x": 0.5, "y": 0.485, "w": 1080, "h": 1020, "rot": 0, "zoom": 1},
+        {"t": "@38e", "y": 0.5, "h": 1920, "ease": 0.5}
+      ]
+    }
+  },
+  "voice": "work/interview_call_short/voice.wav",
+  "captions": {"file": "captions.txt"},
+  "zooms": [
+    {"s": "@47", "e": "@57e", "scale": 1.1, "mode": "cut"},
+    {"s": "@82", "e": "@97e", "scale": 1.1, "mode": "cut"},
+    {"s": "@107", "e": "@112e", "scale": 1.18, "mode": "cut"}
+  ],
+  "overlays": [
+    {"type": "title", "s": 0, "e": "@38e", "text": "*Last day at my job 👋*\n*No offer in hand 😬*", "font": "body", "weight": 700, "upper": false, "size": 60, "color": "#0E0E0E", "mark": "highlight", "markColor": "#FFE81F", "markH": 100, "at": -1, "plate": false, "shadow": false, "y": 0.15, "enter": "none", "sfx": null},
+    {"type": "title", "s": 0, "e": "@38e", "text": "do follow for future updates 👇👇", "font": "hand", "upper": false, "size": 46, "plate": false, "y": 0.772, "enter": "none", "sfx": null},
+    {"type": "title", "s": "@47", "e": "@74e", "text": "*Next: Director + Sr. Director 👀*", "font": "body", "weight": 700, "upper": false, "size": 50, "color": "#0E0E0E", "mark": "highlight", "markColor": "#FFE81F", "markH": 100, "at": -1, "plate": false, "shadow": false, "y": 0.115, "enter": "pop", "sfx": "pop", "sfxGain": 0.35},
+    {"type": "title", "s": "@82", "e": "@97e", "text": "*Round 2: System Design + Coding 💻*", "font": "body", "weight": 700, "upper": false, "size": 50, "color": "#0E0E0E", "mark": "highlight", "markColor": "#FFE81F", "markH": 100, "at": -1, "plate": false, "shadow": false, "y": 0.115, "enter": "pop", "sfx": "pop", "sfxGain": 0.35},
+    {"type": "title", "s": "@98", "e": "@116e", "text": "*Interview on New Year's Day? 💀*", "font": "body", "weight": 700, "upper": false, "size": 50, "color": "#0E0E0E", "mark": "highlight", "markColor": "#FFE81F", "markH": 100, "at": -1, "plate": false, "shadow": false, "y": 0.115, "enter": "pop", "sfx": "pop", "sfxGain": 0.35}
+  ]
+}
