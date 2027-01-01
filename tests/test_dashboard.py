@@ -3,12 +3,13 @@ import json
 import plistlib
 import threading
 import time
+from pathlib import Path
 
 import pytest
 from PIL import Image
 
 from reelstudio.cli import main
-from reelstudio.dashboard import agent, checks, scheduler, server, service, thumbnails, youtube
+from reelstudio.dashboard import agent, checks, comments, reels, scheduler, server, service, thumbnails, youtube
 from reelstudio.dashboard import db as dbm
 from reelstudio.studio import ReelError
 
@@ -32,6 +33,7 @@ def studio(tmp_path, monkeypatch):
         monkeypatch.setattr(mod, 'ROOT', root)
     monkeypatch.setattr(server, 'OUTPUT', root / 'output')
     monkeypatch.setattr(server, 'WORK', root / 'work')
+    monkeypatch.setattr(reels, 'WORK', root / 'work')
     return root
 
 
@@ -192,16 +194,19 @@ def test_media_route_rejects_traversal(live, studio, tmp_path):
 
 def test_state_changes_need_the_csrf_header_and_same_origin(live, db):
     origin = f'http://127.0.0.1:{live.app.port}'
-    assert req(live, 'POST', '/api/items', {'title': 'A'})[0] == 403
-    assert req(live, 'POST', '/api/items', {'title': 'A'}, {'X-Reel': '1', 'Origin': 'https://evil.example'})[0] == 403
-    assert req(live, 'POST', '/api/items', {'title': 'A'}, {'X-Reel': '1', 'Sec-Fetch-Site': 'cross-site'})[0] == 403
-    assert req(live, 'GET', '/api/items', headers={'Host': 'evil.example:80'})[0] == 403  # DNS rebinding
+    make = '/api/ideas/make'
+    assert req(live, 'POST', make, {'title': 'A'})[0] == 403
+    assert req(live, 'POST', make, {'title': 'A'}, {'X-Reel': '1', 'Origin': 'https://evil.example'})[0] == 403
+    assert req(live, 'POST', make, {'title': 'A'}, {'X-Reel': '1', 'Sec-Fetch-Site': 'cross-site'})[0] == 403
+    assert req(live, 'PUT', '/api/autopilot', {'on': False})[0] == 403 and db.autopilot()
+    assert req(live, 'GET', '/api/state', headers={'Host': 'evil.example:80'})[0] == 403  # DNS rebinding
     assert db.items() == []
-    status, _, body = req(live, 'POST', '/api/items', {'title': 'A', 'targets': ['youtube_long']}, {'X-Reel': '1', 'Origin': origin})
+    status, _, body = req(live, 'POST', make, {'title': 'A', 'why': 'b'}, {'X-Reel': '1', 'Origin': origin})
     assert status == 200 and json.loads(body)['title'] == 'A'
     status, _, body = req(live, 'GET', '/')
-    assert status == 200 and b'Growth Studio' in body
-    assert req(live, 'POST', '/api/items', {'title': ''}, {'X-Reel': '1'})[0] == 400
+    assert status == 200 and b'Growth Studio' in body and b'Autopilot' in body
+    assert req(live, 'POST', make, {'title': ''}, {'X-Reel': '1'})[0] == 400
+    assert req(live, 'PUT', '/api/autopilot', {'on': False}, {'X-Reel': '1'})[0] == 200 and not db.autopilot()
 
 
 # --- YouTube ---------------------------------------------------------------------------------------------------------
@@ -365,3 +370,220 @@ def test_launchd_plist_and_systemd_unit(db, tmp_path):
     assert p['EnvironmentVariables']['PATH'].startswith('/s/.venv/bin:')
     unit = service.systemd_unit(4750, python='/s/.venv/bin/python', root=tmp_path, logs=tmp_path / 'logs')
     assert 'ExecStart=/s/.venv/bin/python -m reelstudio dashboard --port 4750 --no-open' in unit and 'Restart=always' in unit
+
+
+# --- v2: autopilot, comments, Instagram reels, uploads ------------------------------------------------------------------
+
+class FakeActions:
+    def __init__(self):
+        self.calls = []
+
+    def __getattr__(self, name):
+        return lambda *a: self.calls.append((name, *a))
+
+
+def test_autopilot_gates_every_background_task(db):
+    sunday = time.mktime((2027, 1, 3, 12, 0, 0, 0, 0, -1))  # a Sunday
+    rid = db.add_reel('work/ig_x', 'work/ig_x/raw/a.mp4')
+    db.x('UPDATE reels SET created_at = ? WHERE id = ?', [sunday - 3600, rid])
+    acts = FakeActions()
+    sch = scheduler.Scheduler(db, acts, connected=lambda: True)
+    db.save_settings({'autopilot': False})
+    assert sch.tick(sunday) == [] and acts.calls == []
+    db.save_settings({'autopilot': True})
+    assert sch.tick(sunday)[:2] == ['sync', 'weekly']
+    assert [c[0] for c in acts.calls] == ['sync', 'weekly_review', 'refresh_ideas', 'start_reel'] and acts.calls[-1] == ('start_reel', rid)
+    acts.calls.clear()
+    db.x("UPDATE reels SET status = 'queued'")
+    assert sch.tick(sunday + 60) == [] and acts.calls == []  # synced, reviewed and started already
+
+
+@pytest.mark.parametrize('text, rule', [
+    ('Thank you so much, this helped a lot 🙏', 'simple'),
+    ('Great video bhai 🔥', 'simple'),
+    ('Nice', 'simple'),
+    ('Thanks! What mic do you use?', 'no'),  # a question
+    ('Great video, more at https://spam.example', 'no'),
+    ('Loved it, see my channel www.mine.com', 'no'),
+    ('@rahul look at this, amazing', 'no'),
+    ('Great video but the audio is bad', 'no'),
+    ('This is fake and misleading', 'no'),
+    ('Awesome! subscribe to my channel for giveaway', 'no'),
+    ('thanks ' * 21, 'no'),  # too long
+    ('Interesting take on hiring', 'maybe'),  # no praise word: the agent decides
+])
+def test_simple_comment_rules(text, rule):
+    assert comments.classify(text)[0] == rule
+
+
+def test_simple_replies_auto_post_only_with_autopilot_and_are_logged(db):
+    for cid, text in (('c1', 'Thank you, super helpful!'), ('c2', 'How did you prepare for the case round?'),
+                      ('c3', 'Interesting take'), ('c4', 'Interesting again')):
+        db.upsert_comment({'id': cid, 'video_id': 'v', 'text': text, 'published_at': '2027-01-01T00:00:00Z'})
+    job = {'result': {'replies': [{'id': 'c1', 'reply': 'Thanks!', 'simple': True},
+                                  {'id': 'c2', 'reply': 'Mock cases daily.', 'simple': True},  # the agent is wrong: rules win
+                                  {'id': 'c3', 'reply': 'Glad!', 'simple': True},
+                                  {'id': 'c4', 'reply': 'Glad!', 'simple': False}]}}
+    posted = []
+
+    def post(cid, text):
+        posted.append(cid)
+        return f'r-{cid}'
+
+    db.save_settings({'autopilot': False})
+    assert comments.apply_drafts(db, job, post, log=lambda s: None) == {'drafted': 4, 'auto_posted': 0}
+    assert posted == [] and {c['status'] for c in db.comments()} == {'draft'}
+    db.save_settings({'autopilot': True})
+    db.x("UPDATE comments SET status = 'new'")
+    assert comments.apply_drafts(db, job, post, log=lambda s: None)['auto_posted'] == 2
+    assert posted == ['c1', 'c3']
+    c1 = db.comment('c1')
+    assert (c1['status'], c1['auto'], c1['reply_id'], c1['note']) == ('posted', 1, 'r-c1', 'auto-replied')
+    assert db.comment('c2')['status'] == 'draft' and db.comment('c4')['status'] == 'draft'
+    fake = youtube.FakeTransport().add('DELETE https://www.googleapis.com/youtube/v3/comments', 204, b'')
+    comments.undo(db, youtube.YouTube(fake, token=lambda: 'T'), 'c1')
+    assert 'id=r-c1' in fake.calls[0]['url'] and db.comment('c1')['status'] == 'draft'
+    db.save_settings({'comment_replies': 'draft'})
+    db.x("UPDATE comments SET status = 'new'")
+    assert comments.apply_drafts(db, job, post, log=lambda s: None)['auto_posted'] == 0
+
+
+def test_video_update_and_comment_reply_requests():
+    fake = (youtube.FakeTransport()
+            .add('GET https://www.googleapis.com/youtube/v3/videos', 200,
+                 {'items': [{'snippet': {'title': 'Old', 'description': 'D', 'categoryId': '27', 'tags': ['a']}}]})
+            .add('PUT https://www.googleapis.com/youtube/v3/videos', 200, {'id': 'v1'})
+            .add('POST https://www.googleapis.com/youtube/v3/comments', 200, {'id': 'reply1'}))
+    used = []
+    yt = youtube.YouTube(fake, token=lambda: 'T', on_quota=used.append)
+    yt.update_video('v1', title='New title')
+    put = fake.calls[1]
+    assert 'part=snippet' in put['url'] and json.loads(put['body']) == {
+        'id': 'v1', 'snippet': {'title': 'New title', 'description': 'D', 'tags': ['a'], 'categoryId': '27'}}
+    assert yt.reply('c9', 'Thanks!') == 'reply1'
+    assert json.loads(fake.calls[2]['body']) == {'snippet': {'parentId': 'c9', 'textOriginal': 'Thanks!'}}
+    assert used == [1, 50, 50]
+
+
+class FakeStudio:
+    """Stands in for `reel start/samples/storyboard/render` and the agent CLI: writes the files they would."""
+
+    def __init__(self, root, agent_writes=True):
+        self.root, self.agent_writes, self.calls = root, agent_writes, []
+
+    def __call__(self, cmd, cwd, on_output, timeout):
+        self.calls.append(cmd)
+        if cmd[0] == 'copilot':
+            proj = next(c for c in cmd if c.startswith('write(') and '/work/' in c)[6:-4]
+            if self.agent_writes:
+                (Path(proj) / 'plan.json').write_text('{}')
+                (Path(proj) / 'captions.txt').write_text(f'0-3 | round {len(self.calls)}')
+            on_output('Used the default look.\n', 'out')
+            return 0
+        sub = cmd[3]
+        if sub == 'start':
+            d = self.root / 'work' / cmd[cmd.index('--name') + 1]
+            (d / 'video.mp4').write_bytes(b'v')
+            (d / 'words.txt').write_text('0 hi')
+        elif sub == 'samples':
+            on_output('samples/instagram-someone-123.mp4  12.0s 1080x1920\n', 'out')
+        elif sub == 'storyboard':
+            (self.root / cmd[4] / 'storyboard.jpg').write_bytes(b'jpg')
+            on_output('0.0-3.0 title card\n', 'out')
+        elif sub == 'render':
+            (self.root / 'output' / f'{cmd[cmd.index("--name") + 1]}.mp4').write_bytes(b'mp4')
+        return 0
+
+
+class StubAgent:
+    def __init__(self):
+        self.jobs = []
+
+    def submit(self, kind, prompt, **kw):
+        self.jobs.append((kind, kw))
+        return len(self.jobs)
+
+
+def test_instagram_reel_canvas_change_loop_then_render_and_short(db, studio):
+    fake, stub = FakeStudio(studio), StubAgent()
+    worker = reels.ReelWorker(db, runner=fake, agent=stub, root=studio)
+    r, dest = reels.new_reel(db, 'My Clip.MOV', work=studio / 'work', today=reels.date(2027, 1, 2))
+    assert r['project'] == 'work/ig_20270102_my_clip' and dest == studio / 'work/ig_20270102_my_clip/raw/my_clip.mov'
+    dest.write_bytes(b'raw')
+    db.update_reel(r['id'], reference='https://www.instagram.com/reel/abc/', idea='hook on the salary', account='@theboringfounder')
+    worker.enqueue(r['id'], 'edit', start=False)
+    other, _ = reels.new_reel(db, 'b.mp4', work=studio / 'work')
+    worker.enqueue(other['id'], 'edit', start=False)
+    assert worker.position(r['id']) == 1 and worker.position(other['id']) == 2
+    assert reels.view(db, db.reel(other['id']), worker)['status_words'] == 'Working… (#2 in line)'
+    worker.run_next()
+    r = db.reel(r['id'])
+    assert (r['status'], r['sample'], len(r['rounds'])) == ('canvas', 'instagram-someone-123', 1)
+    agent_cmd = next(c for c in fake.calls if c[0] == 'copilot')
+    assert f'write({studio}/work/ig_20270102_my_clip/**)' in agent_cmd and 'shell(git push)' in agent_cmd
+    assert 'samples/instagram-someone-123.mp4' in agent_cmd[2] and 'hook on the salary' in agent_cmd[2]
+    assert r['rounds'][0]['timeline'] == '0.0-3.0 title card' and (studio / r['project'] / 'canvas/1/storyboard.jpg').exists()
+    with pytest.raises(ReelError, match='already'):
+        worker.enqueue(other['id'], 'edit', start=False)
+    worker.run_next()  # the other reel
+    worker.enqueue(r['id'], 'change', 'bigger captions', start=False)
+    worker.run_next()
+    r = db.reel(r['id'])
+    assert r['status'] == 'canvas' and [x['request'] for x in r['rounds']] == ['', 'bigger captions']
+    assert 'bigger captions' in [c for c in fake.calls if c[0] == 'copilot'][-1][2]
+    worker.enqueue(r['id'], 'render', start=False)
+    worker.run_next()
+    r = db.reel(r['id'])
+    assert (r['status'], r['output']) == ('ready', 'output/ig-20270102-my-clip.mp4')
+    assert [c for c in fake.calls if c[3:4] == ['render']][0][-1] == '--approved'
+    it = db.item(r['item_id'])
+    assert {(t['platform'], t['file']) for t in it['targets']} == {('instagram_reel', r['output']), ('youtube_short', r['output'])}
+    assert stub.jobs[0][0] == 'package' and all(not t['external_id'] for t in it['targets'])  # drafted, never uploaded
+    r = reels.mark_posted(db, r['id'], 'https://www.instagram.com/reel/xyz/')
+    ig = next(t for t in db.item(r['item_id'])['targets'] if t['platform'] == 'instagram_reel')
+    assert r['status'] == 'posted' and ig['status'] == 'Published'
+
+
+def test_instagram_reel_fails_cleanly_when_the_agent_writes_nothing(db, studio):
+    worker = reels.ReelWorker(db, runner=FakeStudio(studio, agent_writes=False), root=studio)
+    r, dest = reels.new_reel(db, 'a.mp4', work=studio / 'work')
+    dest.write_bytes(b'raw')
+    worker.enqueue(r['id'], 'edit', start=False)
+    worker.run_next()
+    r = db.reel(r['id'])
+    assert r['status'] == 'failed' and 'plan.json' in r['error'] and r['action'] == 'edit'
+
+
+class Trickle:
+    def __init__(self, data, short=False):
+        self.data, self.pos, self.max_read, self.short = data, 0, 0, short
+
+    def read(self, n):
+        self.max_read = max(self.max_read, n)
+        if self.short and self.pos > len(self.data) // 2:
+            return b''
+        out = self.data[self.pos:self.pos + n]
+        self.pos += len(out)
+        return out
+
+
+def test_upload_is_streamed_to_disk_in_chunks(tmp_path):
+    data = bytes(range(256)) * 4000  # ~1 MB
+    src = Trickle(data)
+    reels.save_stream(src, len(data), tmp_path / 'a.mov', chunk=64 * 1024)
+    assert (tmp_path / 'a.mov').read_bytes() == data and src.max_read == 64 * 1024
+    with pytest.raises(ReelError, match='stopped'):
+        reels.save_stream(Trickle(data, short=True), len(data), tmp_path / 'b.mov', chunk=64 * 1024)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ['a.mov']  # no partial file left
+
+
+def test_upload_endpoint_creates_a_reel(live, db, studio):
+    assert req(live, 'POST', '/api/instagram/upload?name=clip.mp4', None)[0] == 403
+    c = http.client.HTTPConnection('127.0.0.1', live.app.port, timeout=10)
+    c.request('POST', '/api/instagram/upload?name=My%20Take.mp4', body=b'x' * 5000, headers={'X-Reel': '1'})
+    r = c.getresponse()
+    reel = json.loads(r.read())
+    assert r.status == 200 and reel['status_words'] == 'Add details' and reel['raw_name'] == 'my_take.mp4'
+    assert (studio / reel['raw']).stat().st_size == 5000
+    c.request('POST', '/api/instagram/upload?name=notes.txt', body=b'x', headers={'X-Reel': '1'})
+    assert c.getresponse().status == 400 and len(db.reels()) == 1

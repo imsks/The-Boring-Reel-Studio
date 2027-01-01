@@ -29,10 +29,18 @@ PROTOCOL = (
     'invent facts, numbers or quotes; mark anything unverified as such.')
 
 
-def build_command(template: list[str], prompt: str, root: Path = ROOT) -> list[str]:
+def build_command(template: list[str], prompt: str, root: Path = ROOT, **extra) -> list[str]:
+    """Fill {prompt}, {root} and any extra placeholder (e.g. {project}) in a command template."""
     if not template or not any('{prompt}' in c for c in template):
         raise ReelError('the agent command needs a "{prompt}" placeholder (Settings -> Agent)')
-    return [c.replace('{prompt}', prompt).replace('{root}', str(root)) for c in template]
+    values = {'root': str(root), **{k: str(v) for k, v in extra.items()}}
+    out = []
+    for c in template:
+        c = c.replace('{prompt}', '\0')  # the prompt may itself contain "{root}": fill it last
+        for k, v in values.items():
+            c = c.replace('{' + k + '}', v)
+        out.append(c.replace('\0', prompt))
+    return out
 
 
 def subprocess_runner(cmd: list[str], cwd: Path, on_output: OnOutput, timeout: float) -> int:
@@ -76,6 +84,9 @@ def extract_json(text: str) -> dict | None:
 class AgentRunner:
     def __init__(self, db: DB, runner: Runner = subprocess_runner, root: Path = ROOT):
         self.db, self.runner, self.root = db, runner, root
+        # kind -> fn(job): drafts of these kinds are used right away (reply drafts, ideas, the weekly review);
+        # they change nothing outside the dashboard, and anything they might post is gated again in the handler
+        self.handlers: dict[str, Callable[[dict], None]] = {}
         self.q: queue.Queue[int] = queue.Queue()
         self._worker: threading.Thread | None = None
         self._lock = threading.Lock()
@@ -142,7 +153,16 @@ class AgentRunner:
                            result=extract_json(text) or {})
         if not ok:
             self.db.log(job_id, f'\nexit {rc}' + ('' if text else ' (no output)') + '\n')
+        elif job['kind'] in self.handlers:
+            try:
+                self.handlers[job['kind']](self.db.job(job_id))
+                self.db.update_job(job_id, status='applied')
+            except Exception as e:  # keep the draft; the error goes to the log
+                self.db.log(job_id, f'\ncould not use the draft: {e}\n')
         return self.db.job(job_id)
+
+    def busy(self, kind: str) -> bool:
+        return bool(self.db.q("SELECT id FROM jobs WHERE kind = ? AND status IN ('queued', 'running')", [kind]))
 
 
 # --- approve / reject: only approved drafts change anything -----------------------------------------------------------
@@ -286,3 +306,85 @@ def run_job(db: DB, kind: str, fn: Callable[[Callable[[str], None]], object], *,
     else:
         work()
     return job_id
+
+
+def video_meta_prompt(video: dict, words_txt: str = '') -> str:
+    return '\n'.join([
+        f'You are the Packager. Use skills/package/SKILL.md. {PROTOCOL}',
+        f'A video already on YouTube needs a better title, description and tags. Current: '
+        f'{json.dumps({k: video.get(k) for k in ("title", "description", "tags", "views", "ctr")}, ensure_ascii=False)}',
+        f'What is said in it (transcript):\n{_clip(words_txt, 20_000)}' if words_txt else 'No transcript available: work from '
+        'the current title and description only; do not invent content.',
+        'Rules: title <= 60 chars, the promise delivered in the first 60 s; description opens with a hook in the first 150 '
+        'chars; keep existing chapters/links. Reply with one line of why, then ONE ```json block: {"title", "description", '
+        '"tags": [...], "thumbnail_text": "<= 4 words"}',
+    ])
+
+
+def replies_prompt(comments: list[dict], channel: str = '') -> str:
+    rows = [{'id': c['id'], 'video': c.get('video_title', ''), 'author': c.get('author', ''), 'comment': c.get('text', '')}
+            for c in comments]
+    return '\n'.join([
+        f'You reply to YouTube comments for the creator of {channel or "this channel"}. {PROTOCOL}',
+        'Write one short, warm, human reply per comment in the creator\'s voice and the comment\'s language (Hinglish stays '
+        'Hinglish). Answer questions only with what you can verify from the video/transcript in this repo; otherwise say '
+        'you will cover it. No links, no hashtags, no emojis spam, never promise anything.',
+        'For each comment also say whether it is "simple": ONLY short praise or thanks with nothing to answer (no question, '
+        'no criticism, no request, no link, not spam). When unsure: false.',
+        _clip(json.dumps(rows, ensure_ascii=False), 30_000),
+        'Reply with ONE ```json block: {"replies": [{"id", "reply", "simple": true|false}]}',
+    ])
+
+
+def ideas_prompt(summary: dict, outliers: list[dict] | None = None, topic: str = '') -> str:
+    data = ''
+    if outliers:
+        rows = [{k: o.get(k) for k in ('title', 'channel', 'views', 'outlier', 'url')} for o in outliers[:25]]
+        data = ('\nSimilar videos that did well (views / their channel median), from the YouTube API:\n'
+                + json.dumps(rows, ensure_ascii=False))
+    return '\n'.join([
+        f'You are the Researcher. Use skills/viral-research/SKILL.md. {PROTOCOL}',
+        f'Topic: {topic or "what this channel should make next"}',
+        f'The channel so far:\n{_clip(json.dumps(summary, ensure_ascii=False, default=str), 20_000)}{data}',
+        'Suggest 5 videos to make next. Each: a title (<= 60 chars), why it can work for THIS channel (one or two lines, '
+        'plain words), and proof = real videos from the data above (never invent links or numbers; empty if none). '
+        'Reply with ONE ```json block: {"ideas": [{"title", "why", "format": "long|short", "proof": [{"title", "url", '
+        '"views", "outlier"}]}]}',
+    ])
+
+
+def edit_prompt(project: str, *, account: str = '', idea: str = '', sample: str = '', reference: str = '') -> str:
+    look = (f'Edit it like samples/{sample}.mp4 (AGENTS.md rule 3: use its preset, or view samples/{sample}.jpg and write '
+            f'styles/{sample}.json).') if sample else (
+        f'The user gave a reference link that could not be saved ({reference}); use the default look and say so.'
+        if reference else 'No reference: use the profile\'s default look.')
+    return '\n'.join([
+        f'Edit the raw video in {project}/ into a vertical reel with The Boring Reel Studio: follow skills/edit-reel/SKILL.md '
+        'and AGENTS.md ("Edit <video>" steps after `reel start`, which already ran).',
+        f'Account: {account or "(not given)"}. {look}',
+        f'The creator\'s idea / instructions: {idea}' if idea else 'No extra instructions.',
+        f'Write {project}/captions.txt and {project}/plan.json, then run `./reel storyboard {project} --no-open` and fix '
+        'its errors until it passes.',
+        'You run unattended in the Growth Studio dashboard: do NOT ask questions and do NOT wait; if there is no studio.json '
+        'use the neutral defaults with the account handle, and list your questions and assumptions at the end. '
+        f'Only write inside {project}/ (and styles/ for a new look). NEVER run `reel render`, commit or push: the user '
+        'reviews the storyboard (the canvas) and approves it in the dashboard. Never invent facts; flag unverified claims.',
+        'End with a short note: the look, what appears when, and any flagged claims.',
+    ])
+
+
+def change_prompt(project: str, request: str) -> str:
+    return '\n'.join([
+        f'The user reviewed the storyboard of {project}/ and asks for changes:',
+        request.strip(),
+        f'Edit {project}/plan.json and/or {project}/captions.txt accordingly (skills/edit-reel/SKILL.md, docs/COMPONENTS.md), '
+        f'then run `./reel storyboard {project} --no-open` and fix its errors until it passes.',
+        f'Unattended: do not ask, do not wait. Only write inside {project}/. NEVER run `reel render`, commit or push. '
+        'End with a short note of what you changed.',
+    ])
+
+
+def fix_prompt(project: str, errors: str) -> str:
+    return (f'`./reel storyboard {project} --no-open` failed:\n{_clip(errors, 6000)}\n'
+            f'Fix {project}/plan.json / captions.txt (docs/COMPONENTS.md) so it passes. Only write inside {project}/. '
+            'Never render, commit or push.')

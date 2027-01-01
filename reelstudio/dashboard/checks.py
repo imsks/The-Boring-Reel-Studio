@@ -145,7 +145,7 @@ def evaluate(platform: str, *, package: dict, thumbnail: dict | None, checklist:
         out.append(Check(id_, label, bool(ok), required, detail))
 
     def ticked(key, label, required=True, extra_ok=False, why=''):
-        add(key, label, (bool(checklist.get(key)) or extra_ok, why or ('ticked' if checklist.get(key) else 'tick it on the item page')),
+        add(key, label, (bool(checklist.get(key)) or extra_ok, why or ('ticked' if checklist.get(key) else 'not ticked yet')),
             required)
 
     youtube = platform.startswith('youtube')

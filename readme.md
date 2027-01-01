@@ -68,20 +68,23 @@ your computer unless you export it.
 
 ## Growth Studio dashboard
 
-One page on your own computer to run the channel: an idea board (Idea → … → Published → Reviewed) for YouTube
-long-form, Shorts and Instagram Reels, the package of every video (titles, description, chapters, tags), template
-thumbnails with your face, the checks to pass before publishing, YouTube upload and scheduling, your numbers
-(views, CTR, where people stop watching) and a weekly mentor note with 3 things to do next.
+One page on your Mac for your channels: `./reel dashboard` (or it is already running at http://127.0.0.1:4750 if you
+ran `./reel dashboard --install`). Only your computer can open it. Two tabs and one switch:
 
-- Open it: `./reel dashboard` (it opens http://127.0.0.1:4750 in your browser; only your computer can see it).
-- Keep it always running, with the background jobs (sync every 6 h, Sunday review, reminders):
-  `./reel dashboard --install` (remove with `--uninstall`).
-- Bring in the videos you already edited: **Import projects** on the board.
-- Connect YouTube: Settings → YouTube walks you through it (about 10 minutes, free, your own Google project).
-- Instagram has no connection: mark a post as published, paste its link and type its numbers.
-- The AI parts (titles, research, weekly review) run your coding agent in the background (GitHub Copilot CLI by
-  default, or Claude Code, Codex, Gemini: Settings → Agent). They are drafts: nothing changes until you approve.
-  Nothing is ever published without you pressing the button and confirming.
+- **YouTube**: connect your channel once (the tab walks you through it, ~10 minutes, free). Then: **this week**
+  (views, watch hours, subscribers, click rate vs last week + 3 things to do), your **videos** (where people stop
+  watching, new title/description/thumbnail → Approve → changed on YouTube, upload a finished video), **comments**
+  (a drafted reply for each → Approve & post, Edit or Skip) and **ideas** for your next videos with proof.
+- **Instagram**: drop your raw video(s), optionally paste a reel you like and say what you want, pick the account →
+  it edits by itself and shows a **canvas** (the frames, what appears when, the captions) → **Approve** or
+  **Change…** → **Ready**: download it, post it from your phone, **Mark as posted**. A YouTube Short version is
+  drafted for you too (it waits for your OK before it goes up).
+- **Autopilot** (top right): ON = it works in the background (checks YouTube every 6 hours, drafts replies and ideas,
+  turns dropped videos into canvases). OFF = it only does what you click. It never uploads, renders a final video or
+  posts a reply on its own — except short thank-you replies ("Thanks, great video!"), which you can switch off in
+  Settings (⚙) and undo any time.
+
+The AI parts run your coding agent in the background: GitHub Copilot CLI by default, or Claude Code / Codex (⚙).
 
 ## Where your files are
 

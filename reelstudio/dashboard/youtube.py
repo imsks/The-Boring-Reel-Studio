@@ -41,7 +41,8 @@ ANALYTICS = 'https://youtubeanalytics.googleapis.com/v2/reports'
 REPORTING = 'https://youtubereporting.googleapis.com/v1'
 REACH_REPORT = 'channel_reach_basic_a1'
 DAILY_QUOTA = 10_000
-COST = {'videos.insert': 1600, 'thumbnails.set': 50, 'playlistItems.insert': 50, 'search.list': 100, 'list': 1}
+COST = {'videos.insert': 1600, 'videos.update': 50, 'thumbnails.set': 50, 'playlistItems.insert': 50, 'search.list': 100,
+        'comments.insert': 50, 'comments.delete': 50, 'list': 1}
 CHUNK = 16 * 1024 * 1024  # a multiple of 256 KiB, as resumable uploads require
 STUDIO_LINKS = {
     'test_compare': 'https://studio.youtube.com/video/{id}/edit',  # Test & Compare thumbnails: not in the API
@@ -357,9 +358,38 @@ class YouTube:
         items = self.get(f'{API}/playlistItems', part='contentDetails', playlistId=pl, maxResults=min(limit, 50)).get('items') or []
         return self.videos([i['contentDetails']['videoId'] for i in items])
 
-    def comment_threads(self, channel_id: str, limit: int = 50) -> list[dict]:
+    def comment_threads(self, channel_id: str, limit: int = 100) -> list[dict]:
         return self.get(f'{API}/commentThreads', part='snippet', allThreadsRelatedToChannelId=channel_id,
-                        maxResults=min(limit, 100), order='time').get('items') or []
+                        maxResults=min(limit, 100), order='time', textFormat='plainText').get('items') or []
+
+    def reply(self, parent_id: str, text: str) -> str:
+        """comments.insert as a reply to a top-level comment -> the new reply's id."""
+        body = {'snippet': {'parentId': parent_id, 'textOriginal': text}}
+        return self.call('POST', f'{API}/comments', params={'part': 'snippet'}, json_body=body,
+                         cost=COST['comments.insert']).json()['id']
+
+    def delete_comment(self, comment_id: str) -> None:
+        self.call('DELETE', f'{API}/comments', params={'id': comment_id}, cost=COST['comments.delete'])
+
+    def update_video(self, video_id: str, *, title: str | None = None, description: str | None = None,
+                     tags: list[str] | None = None) -> dict:
+        """videos.update (snippet): fetch the current snippet, change only what is given (categoryId is required)."""
+        items = self.get(f'{API}/videos', part='snippet', id=video_id).get('items') or []
+        if not items:
+            raise ReelError(f'video {video_id} not found on your channel')
+        cur = items[0]['snippet']
+        snippet = {k: cur[k] for k in ('title', 'description', 'tags', 'categoryId', 'defaultLanguage',
+                                        'defaultAudioLanguage') if k in cur}
+        if title is not None:
+            if not title.strip() or len(title) > 100:
+                raise ReelError('a YouTube title is 1-100 characters')
+            snippet['title'] = title.strip()
+        if description is not None:
+            snippet['description'] = description
+        if tags is not None:
+            snippet['tags'] = tags
+        return self.call('PUT', f'{API}/videos', params={'part': 'snippet'}, json_body={'id': video_id, 'snippet': snippet},
+                         cost=COST['videos.update']).json()
 
     def outliers(self, query: str, limit: int = 20, per_channel: int = 15) -> list[dict]:
         """Top videos for a topic with views / the channel's median views over its last uploads."""
@@ -394,6 +424,13 @@ class YouTube:
         cols = [h['name'] for h in r.get('columnHeaders') or []]
         return {row[0]: dict(zip(cols[1:], row[1:])) for row in r.get('rows') or []}
 
+    def channel_totals(self, start: str, end: str) -> dict:
+        r = self.get(ANALYTICS, cost=0, ids='channel==MINE', startDate=start, endDate=end,
+                     metrics='views,estimatedMinutesWatched,subscribersGained,subscribersLost')
+        cols = [h['name'] for h in r.get('columnHeaders') or []]
+        rows = r.get('rows') or []
+        return dict(zip(cols, rows[0])) if rows else {c: 0 for c in cols}
+
     def retention(self, video_id: str, start: str, end: str) -> list[list[float]]:
         r = self.get(ANALYTICS, cost=0, ids='channel==MINE', startDate=start, endDate=end, metrics='audienceWatchRatio',
                      dimensions='elapsedVideoTimeRatio', filters=f'video=={video_id}')
@@ -415,19 +452,23 @@ class YouTube:
         return self.call('GET', url).body.decode('utf-8', errors='replace')
 
 
-def parse_reach_csv(text: str) -> dict[str, dict]:
-    """channel_reach_basic_a1 rows -> {video_id: {impressions, clicks}} (clicks = impressions x CTR)."""
-    out: dict[str, dict] = {}
+def parse_reach_csv(text: str) -> tuple[dict[str, dict], dict[str, dict]]:
+    """channel_reach_basic_a1 rows -> ({video_id: {impressions, clicks}}, {YYYY-MM-DD: {impressions, clicks}})."""
+    videos: dict[str, dict] = {}
+    days: dict[str, dict] = {}
     for row in csv.DictReader(io.StringIO(text)):
         vid = row.get('video_id')
         if not vid:
             continue
         imp = float(row.get('video_thumbnail_impressions') or 0)
         ctr = float(row.get('video_thumbnail_impressions_ctr') or 0)
-        o = out.setdefault(vid, {'impressions': 0.0, 'clicks': 0.0})
-        o['impressions'] += imp
-        o['clicks'] += imp * ctr
-    return out
+        d = row.get('date') or ''
+        day = f'{d[:4]}-{d[4:6]}-{d[6:8]}' if len(d) == 8 else d
+        for key, bucket in ((vid, videos), (day, days)):
+            o = bucket.setdefault(key, {'impressions': 0.0, 'clicks': 0.0})
+            o['impressions'] += imp
+            o['clicks'] += imp * ctr
+    return videos, days
 
 
 def retention_drops(curve: list[list[float]], duration: float, words: list[dict] | None = None, n: int = 3) -> list[dict]:
@@ -466,18 +507,62 @@ def _ts(iso: str) -> float:
         return 0.0
 
 
-def project_words(db: DB, video_id: str) -> tuple[list[dict] | None, int | None]:
+def _norm(title: str) -> str:
+    return re.sub(r'[^a-z0-9]+', ' ', (title or '').lower()).strip()
+
+
+def project_for(db: DB, video_id: str, title: str = '') -> str:
+    """The work/<p> folder of a YouTube video: the item it was uploaded from, else a plan.json whose title matches."""
     t = db.one('SELECT * FROM targets WHERE external_id = ?', [video_id])
-    if not t:
-        return None, None
-    it = db.item(t['item_id'])
-    f = ROOT / (it.get('project') or '_none_') / 'words.json'
-    if it.get('project') and f.is_file():
+    if t:
+        proj = db.item(t['item_id']).get('project') or ''
+        if proj:
+            return proj
+    want = _norm(title)
+    if not want:
+        return ''
+    for plan in sorted((ROOT / 'work').glob('*/plan.json')):
         try:
-            return json.loads(f.read_text()), it['id']
+            meta = json.loads(plan.read_text()).get('meta') or {}
+        except (ValueError, OSError):
+            continue
+        have = _norm(meta.get('title', ''))
+        if have and (have == want or (len(have) > 20 and (have in want or want in have))):
+            return f'work/{plan.parent.name}'
+    return ''
+
+
+def project_words(db: DB, video_id: str, title: str = '') -> list[dict] | None:
+    proj = project_for(db, video_id, title)
+    f = ROOT / proj / 'words.json' if proj else None
+    if f and f.is_file():
+        try:
+            return json.loads(f.read_text())
         except ValueError:
-            pass
-    return None, it['id']
+            return None
+    return None
+
+
+def leave_point(video: dict) -> dict | None:
+    """'Where people leave': the single biggest retention drop (with the line said there when known)."""
+    drops = video.get('drops') or []
+    return max(drops, key=lambda d: d['drop']) if drops else None
+
+
+def week_numbers(yt: YouTube, now: float, reach_days: dict) -> dict:
+    """Views, watch hours, subscribers and click rate: the last 7 days vs the 7 before."""
+    day = 86400
+
+    def window(a: int, b: int) -> dict:
+        tot = yt.channel_totals(_day(now - a * day), _day(now - b * day))
+        days = [_day(now - k * day) for k in range(b, a + 1)]
+        imp = sum(reach_days.get(d, {}).get('impressions', 0) for d in days)
+        clicks = sum(reach_days.get(d, {}).get('clicks', 0) for d in days)
+        return {'views': tot.get('views', 0), 'watch_hours': round((tot.get('estimatedMinutesWatched') or 0) / 60, 1),
+                'subscribers': (tot.get('subscribersGained') or 0) - (tot.get('subscribersLost') or 0),
+                'click_rate': round(clicks / imp, 4) if imp else None}
+
+    return {'this': window(7, 1), 'last': window(14, 8), 'at': now}
 
 
 def sync(db: DB, yt: YouTube, now: float | None = None, retention_for: int = 10, log=lambda s: None) -> dict:
@@ -500,7 +585,7 @@ def sync(db: DB, yt: YouTube, now: float | None = None, retention_for: int = 10,
                 db.upsert_video(vid, {'analytics': stats})
         for v in vids[:retention_for]:
             curve = yt.retention(v['id'], start, end)
-            words, _ = project_words(db, v['id'])
+            words = project_words(db, v['id'], v['snippet']['title'])
             drops = retention_drops(curve, iso_duration(v['contentDetails'].get('duration', '')), words)
             db.upsert_video(v['id'], {'retention': curve, 'drops': drops})
     except ReelError as e:
@@ -509,16 +594,20 @@ def sync(db: DB, yt: YouTube, now: float | None = None, retention_for: int = 10,
         job = yt.reach_job()
         done = set(db.state('reach_done', []) or [])
         totals = {k: dict(v) for k, v in (db.state('reach_totals', {}) or {}).items()}
+        days = {k: dict(v) for k, v in (db.state('reach_days', {}) or {}).items()}
         for rep in yt.reach_reports(job):
             if rep['id'] in done:
                 continue
-            for vid, r in parse_reach_csv(yt.download(rep['downloadUrl'])).items():
-                o = totals.setdefault(vid, {'impressions': 0.0, 'clicks': 0.0})
-                o['impressions'] += r['impressions']
-                o['clicks'] += r['clicks']
+            per_video, per_day = parse_reach_csv(yt.download(rep['downloadUrl']))
+            for src, dst in ((per_video, totals), (per_day, days)):
+                for key, r in src.items():
+                    o = dst.setdefault(key, {'impressions': 0.0, 'clicks': 0.0})
+                    o['impressions'] += r['impressions']
+                    o['clicks'] += r['clicks']
             done.add(rep['id'])
         db.set_state('reach_done', sorted(done))
         db.set_state('reach_totals', totals)
+        db.set_state('reach_days', {k: v for k, v in sorted(days.items())[-120:]})
         for vid, o in totals.items():
             if db.video(vid) is not None:
                 db.upsert_video(vid, {'impressions': int(o['impressions']),
@@ -526,15 +615,15 @@ def sync(db: DB, yt: YouTube, now: float | None = None, retention_for: int = 10,
     except ReelError as e:
         log(f'reach report: {e} (the first report arrives ~48 h after the job is created)')
     try:
-        unanswered: dict[str, list] = {}
-        for th in yt.comment_threads(ch['id']):
-            s = th['snippet']
-            top = s['topLevelComment']['snippet']
-            if s.get('totalReplyCount', 0) == 0 and (top.get('authorChannelId') or {}).get('value') != ch['id']:
-                unanswered.setdefault(s.get('videoId', ''), []).append(
-                    {'at': top.get('publishedAt'), 'text': top.get('textDisplay', '')[:200]})
-        for v in vids:
-            db.upsert_video(v['id'], {'unanswered': unanswered.get(v['id'], [])})
+        db.set_state('week', week_numbers(yt, now, db.state('reach_days', {}) or {}))
+    except ReelError as e:
+        log(f'this week: {e}')
+    new_comments = 0
+    try:
+        from .comments import store_threads
+
+        new_comments = store_threads(db, yt.comment_threads(ch['id']), ch['id'])
+        log(f'{new_comments} new comment(s)')
     except ReelError as e:
         log(f'comments: {e}')
     linked = 0
@@ -550,7 +639,7 @@ def sync(db: DB, yt: YouTube, now: float | None = None, retention_for: int = 10,
             db.mark_published(t['id'], t['url'] or f'https://youtu.be/{t["external_id"]}', _ts(v.get('published', '')) or now,
                               external_id=t['external_id'])
     db.set_state('last_sync', now)
-    return {'videos': len(vids), 'linked': linked}
+    return {'videos': len(vids), 'linked': linked, 'new_comments': new_comments}
 
 
 # --- publish (UI button and `reel publish`) ---------------------------------------------------------------------------

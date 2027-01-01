@@ -1,8 +1,8 @@
 """The dashboard server: stdlib ThreadingHTTPServer on 127.0.0.1 only.
 
-  /                  the single-page UI (static/index.html, app.js, style.css; no build step)
-  /api/*             JSON API (the UI, scripts and agents use it; see docs/TECHNICAL.md)
-  /media?path=...    video/image previews, only files inside output/ and work/ (no traversal, Range support)
+  /                  the UI (static/index.html, app.js, style.css; no build step): YouTube | Instagram | Autopilot
+  /api/*             JSON API (see docs/TECHNICAL.md §16)
+  /media?path=...    previews/downloads, only files inside output/ and work/ (no traversal, Range support)
   /oauth/callback    Google's loopback redirect (state + PKCE)
 
 Safety: the Host header must be 127.0.0.1/localhost (DNS rebinding), every state-changing request needs the header
@@ -14,6 +14,7 @@ import json
 import mimetypes
 import re
 import secrets
+import shutil
 import sys
 import threading
 import time
@@ -22,18 +23,21 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ..studio import OUTPUT, ROOT, WORK, ReelError
+from ..studio import OUTPUT, PROFILE_FILE, ROOT, WORK, ReelError
 from . import agent as agents
-from . import checks, scheduler, thumbnails, youtube
-from .db import CHECKLIST, DB, PLATFORMS, STATUSES, import_projects
+from . import checks, comments, reels, scheduler, thumbnails, youtube
+from .db import CHECKLIST, DB, PLATFORMS, home
 
 DEFAULT_PORT = 4750
 STATIC = Path(__file__).parent / 'static'
 STATIC_FILES = {'/': 'index.html', '/index.html': 'index.html', '/static/app.js': 'app.js', '/static/style.css': 'style.css'}
 MEDIA_EXT = {'.mp4', '.mov', '.m4v', '.webm', '.jpg', '.jpeg', '.png', '.webp', '.gif', '.vtt', '.srt'}
 MAX_BODY = 5 * 1024 * 1024
-CSP = ("default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; "
-       "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+MAX_THUMB = 2 * 1024 * 1024
+VIDEO_ID = re.compile(r'^[\w-]{6,20}$')
+IDEA_PILLAR = 'from Ideas'
+CSP = ("default-src 'self'; img-src 'self' data: https://i.ytimg.com; media-src 'self'; style-src 'self'; "
+       "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
 
 def safe_media_path(path: str, roots=None) -> Path | None:
@@ -59,25 +63,19 @@ def media_url(path: str) -> str:
     return '/media?' + urllib.parse.urlencode({'path': path})
 
 
-def read_text_in_root(path: str, exts=('.md', '.txt')) -> str | None:
-    if not path:
-        return None
-    p = (ROOT / path).resolve()
-    try:
-        p.relative_to(ROOT)
-    except ValueError:
-        return None
-    return p.read_text(errors='replace')[:200_000] if p.suffix in exts and p.is_file() else None
-
-
 class App:
-    def __init__(self, db: DB, *, agent: agents.AgentRunner | None = None, transport=None, port: int = DEFAULT_PORT):
+    def __init__(self, db: DB, *, agent: agents.AgentRunner | None = None, worker: reels.ReelWorker | None = None,
+                 transport=None, port: int = DEFAULT_PORT):
         self.db, self.port, self.transport = db, port, transport
         self.agent = agent or agents.AgentRunner(db)
+        self.agent.handlers.update({'comment_replies': self._on_replies, 'ideas': lambda job: None,
+                                    'weekly_review': lambda job: None})
+        self.worker = worker or reels.ReelWorker(db, agent=self.agent)
         self.oauth_pending: dict[str, tuple[str, str, float]] = {}
         for j in db.q("SELECT id FROM jobs WHERE status IN ('queued', 'running')"):
             db.log(j['id'], 'interrupted: the dashboard restarted\n')
             db.update_job(j['id'], status='failed')
+        self.worker.resume_after_restart()
 
     @property
     def origins(self) -> set[str]:
@@ -86,48 +84,70 @@ class App:
     def youtube(self) -> youtube.YouTube:
         return youtube.YouTube(self.transport, token=youtube.OAuth(self.transport).access_token, on_quota=self.db.add_quota)
 
+    # --- what autopilot (scheduler.Actions) and the buttons start ---
+    def sync(self) -> dict:
+        def work(log):
+            res = youtube.sync(self.db, self.youtube(), log=log)
+            if res.get('new_comments') and self.db.autopilot():
+                self.draft_replies()
+            return res
+
+        return {'job': agents.run_job(self.db, 'youtube_sync', work)}
+
+    def draft_replies(self, ids: list[str] | None = None) -> dict:
+        todo = [self.db.comment(i) for i in ids] if ids else self.db.comments(['new'], limit=30)
+        todo = [c for c in todo if c['status'] in ('new', 'draft')]
+        if not todo:
+            raise ReelError('no comments waiting for a reply')
+        if self.agent.busy('comment_replies'):
+            raise ReelError('replies are already being drafted')
+        channel = (self.db.state('youtube_channel') or {}).get('title', '')
+        return {'job': self.agent.submit('comment_replies', agents.replies_prompt(todo, channel))}
+
+    def _on_replies(self, job: dict) -> None:
+        post = (lambda cid, text: self.youtube().reply(cid, text)) if youtube.connected() else None
+        comments.apply_drafts(self.db, job, post)
+
+    def weekly_review(self) -> dict:
+        if self.agent.busy('weekly_review'):
+            raise ReelError('the weekly review is already running')
+        return {'job': self.agent.submit('weekly_review', agents.weekly_prompt(scheduler.weekly_summary(self.db)))}
+
+    def refresh_ideas(self, topic: str = '') -> dict:
+        if self.agent.busy('ideas'):
+            raise ReelError('ideas are already being researched')
+        topic = topic.strip() or next(iter(self.db.settings().get('idea_topics') or []), '')
+        summary = scheduler.weekly_summary(self.db)
+        if topic and youtube.connected():
+            def work(log):
+                outs = self.youtube().outliers(topic)
+                log(f'{len(outs)} similar videos found')
+                return {'agent_job': self.agent.submit('ideas', agents.ideas_prompt(summary, outs, topic))}
+
+            return {'job': agents.run_job(self.db, 'ideas_research', work)}
+        return {'job': self.agent.submit('ideas', agents.ideas_prompt(summary, None, topic))}
+
+    def start_reel(self, reel_id: int, details: dict | None = None) -> dict:
+        r = self.db.reel(reel_id)
+        if r['status'] not in ('new', 'failed'):
+            raise ReelError('this reel is already under way')
+        if details is not None:
+            ref = (details.get('reference') or '').strip()
+            if ref and not re.match(r'https?://', ref):
+                raise ReelError('the reference must be a link (https://...)')
+            account = (details.get('account') or '').strip()
+            if account and account not in self.db.settings()['instagram_accounts']:
+                raise ReelError(f'unknown account {account} (Settings)')
+            self.db.update_reel(reel_id, reference=ref, idea=(details.get('idea') or '').strip(), account=account)
+        elif not r['account']:
+            self.db.update_reel(reel_id, account=next(iter(self.db.settings()['instagram_accounts']), ''))
+        return reels.view(self.db, self.worker.enqueue(reel_id, 'edit'), self.worker)
+
     # --- views ---
-    def item_view(self, item_id: int) -> dict:
-        db = self.db
-        it = db.item(item_id)
-        for t in it['targets']:
-            t['package'] = db.package(t['id'])
-            cs = checks.target_checks(db, t['id'])
-            t['checks'] = [c.as_dict() for c in cs]
-            t['blocked'] = len(checks.blocking(cs))
-            t['metrics'] = db.latest_metrics(t['id'])
-            t['video'] = db.video(t['external_id']) if t['external_id'] else None
-            t['file_exists'] = bool(t['file'] and safe_media_path(t['file']))
-            t['file_url'] = media_url(t['file']) if t['file_exists'] else None
-        files = []
-        for f in dict.fromkeys([*(it['outputs'] or []), *(t['file'] for t in it['targets'] if t['file'])]):
-            ok = safe_media_path(f) is not None
-            files.append({'path': f, 'exists': ok, 'url': media_url(f) if ok else None})
-        it['files'] = files
-        it['thumbnails'] = [{**th, 'url': f'/api/thumbnails/{th["id"]}/image', 'exists': Path(th['path']).is_file()}
-                            for th in db.thumbnails(item_id)]
-        it['jobs'] = [self.job_view(j, full=False) for j in db.jobs(item_id=item_id, limit=20)]
-        it['tasks'] = db.tasks(item_id=item_id)
-        it['blueprint_text'] = read_text_in_root(it['blueprint'])
-        sb = f'{it["project"]}/storyboard.jpg' if it.get('project') else ''
-        it['storyboard_url'] = media_url(sb) if sb and safe_media_path(sb) else None
-        it['checklist_labels'] = CHECKLIST
-        return it
-
-    @staticmethod
-    def job_view(j: dict, full: bool = True) -> dict:
-        m = re.search(r'^Topic: (.+)$', j.get('prompt') or '', flags=re.M)
-        out = {**j, 'topic': m.group(1) if m else None}
-        if not full:
-            out['log'] = (j.get('log') or '')[-2000:]
-            out.pop('prompt', None)
-        return out
-
     def state(self) -> dict:
-        db = self.db
-        return {'statuses': STATUSES, 'platforms': PLATFORMS, 'checklist': CHECKLIST,
-                'youtube': self.youtube_state(), 'tasks_open': len(db.tasks()),
-                'jobs_running': len(db.q("SELECT id FROM jobs WHERE status IN ('queued', 'running')"))}
+        s = self.db.settings()
+        return {'autopilot': bool(s['autopilot']), 'accounts': s['instagram_accounts'], 'youtube': self.youtube_state(),
+                'has_profile': PROFILE_FILE.exists(), 'checklist': CHECKLIST, 'platforms': PLATFORMS}
 
     def youtube_state(self) -> dict:
         db = self.db
@@ -137,75 +157,205 @@ class App:
                 'costs': youtube.COST, 'redirect_uri': f'http://127.0.0.1:{self.port}/oauth/callback',
                 'scopes': youtube.SCOPES}
 
-    def analytics(self) -> dict:
+    def _latest(self, kind: str) -> dict | None:
+        for j in self.db.jobs(kind=kind, limit=10):
+            if j['status'] in ('draft', 'applied'):
+                return j
+        return None
+
+    def _busy(self) -> list[str]:
+        return [j['kind'] for j in self.db.q("SELECT kind FROM jobs WHERE status IN ('queued', 'running')")]
+
+    def video_view(self, v: dict) -> dict:
         db = self.db
-        linked = {t['external_id']: t['item_id'] for t in db.q("SELECT external_id, item_id FROM targets WHERE external_id != ''")}
+        vid = v['id']
+        out = {k: v.get(k) for k in ('id', 'title', 'published', 'views', 'likes', 'comments', 'ctr', 'impressions',
+                                     'privacy', 'duration')}
+        out['thumb'] = f'https://i.ytimg.com/vi/{vid}/mqdefault.jpg'
+        out['leave'] = youtube.leave_point(v)
+        out['watch_hours'] = round(((v.get('analytics') or {}).get('estimatedMinutesWatched') or 0) / 60, 1)
+        out['project'] = youtube.project_for(db, vid, v.get('title', ''))
+        t = db.one("SELECT * FROM targets WHERE external_id = ?", [vid])
+        out['item_id'] = t['item_id'] if t else None
+        out['thumbnails'] = [{**th, 'url': f'/api/thumbnails/{th["id"]}/image'} for th in db.thumbnails(t['item_id'])] if t else []
+        job_id = db.state(f'meta_job:{vid}')
+        job = db.one('SELECT id, status, result FROM jobs WHERE id = ?', [job_id]) if job_id else None
+        out['draft'] = job
+        return out
+
+    def youtube_overview(self) -> dict:
+        db = self.db
+        review = self._latest('weekly_review')
+        ideas = self._latest('ideas')
         vids = sorted(db.videos(), key=lambda v: v.get('published') or '', reverse=True)
-        for v in vids:
-            v['item_id'] = linked.get(v['id'])
-        ig = []
-        for t in db.q("SELECT t.*, i.title FROM targets t JOIN items i ON i.id = t.item_id "
-                      "WHERE t.platform = 'instagram_reel' ORDER BY t.published_at DESC"):
-            m = db.latest_metrics(t['id'])
-            ig.append({**t, 'metrics': (m or {}).get('data') or {}, 'captured_at': (m or {}).get('captured_at')})
-        return {'youtube': self.youtube_state(), 'videos': vids, 'instagram': ig}
+        uploads = []
+        for t in db.q("SELECT t.*, i.title AS item_title, i.pillar FROM targets t JOIN items i ON i.id = t.item_id "
+                      "WHERE t.platform LIKE 'youtube%' AND t.external_id = '' ORDER BY t.id DESC"):
+            if t['pillar'] == IDEA_PILLAR and not t['file']:
+                continue
+            uploads.append({'target_id': t['id'], 'item_id': t['item_id'], 'title': db.package(t['id'])['title'] or t['item_title'],
+                            'platform': t['platform'], 'file': t['file'], 'file_exists': bool(t['file'] and safe_media_path(t['file']))})
+        used = {t['file'] for t in db.q("SELECT file FROM targets WHERE file != ''")}
+        files = sorted((f'output/{p.name}' for p in OUTPUT.glob('*.mp4') if not p.stem.endswith('_nomusic')), reverse=True)
+        return {
+            'youtube': self.youtube_state(),
+            'week': db.state('week'),
+            'review': {'id': review['id'], 'at': review['finished_at'], 'actions': (review['result'] or {}).get('actions') or [],
+                       'text': review['draft']} if review else None,
+            'reminders': [t for t in db.tasks() if t['kind'] in ('reminder', 'post-publish') and t['due_at'] <= time.time()][:6],
+            'videos': [self.video_view(v) for v in vids],
+            'comments': {'waiting': db.comments(['new', 'draft']),
+                         'auto': [c for c in db.comments(['posted']) if c['auto']][:20],
+                         'replied': len(db.comments(['posted']))},
+            'ideas': {'list': (ideas['result'] or {}).get('ideas') or [] if ideas else [],
+                      'at': ideas['finished_at'] if ideas else None},
+            'my_ideas': [it for it in db.items() if it['pillar'] == IDEA_PILLAR],
+            'uploads': uploads,
+            'files': [f for f in files if f not in used],
+            'busy': self._busy(),
+        }
 
-    def mentor(self) -> dict:
+    def item_view(self, item_id: int) -> dict:
         db = self.db
-        reports = [j for j in db.jobs(kind='weekly_review', limit=10) if j['status'] not in ('rejected', 'failed')]
-        return {'report': reports[0] if reports else None, 'cadence': scheduler.cadence(db), 'tasks': db.tasks(),
-                'history': [{k: j[k] for k in ('id', 'status', 'created_at')} for j in db.jobs(kind='weekly_review', limit=10)]}
+        it = db.item(item_id)
+        for t in it['targets']:
+            t['package'] = db.package(t['id'])
+            cs = checks.target_checks(db, t['id'])
+            t['checks'] = [c.as_dict() for c in cs]
+            t['blocked'] = len(checks.blocking(cs))
+            t['file_url'] = media_url(t['file']) if t['file'] and safe_media_path(t['file']) else None
+            drafts = [j for j in db.jobs(item_id=item_id, kind='package', limit=5) if j['target_id'] == t['id']]
+            t['draft'] = drafts[0] if drafts else None
+        it['thumbnails'] = [{**th, 'url': f'/api/thumbnails/{th["id"]}/image', 'exists': Path(th['path']).is_file()}
+                            for th in db.thumbnails(item_id)]
+        it['checklist_labels'] = CHECKLIST
+        return it
 
-    # --- actions ---
+    def instagram(self) -> dict:
+        order = {'canvas': 0, 'failed': 1, 'queued': 2, 'working': 2, 'rendering': 2, 'ready': 3, 'new': 4, 'posted': 5}
+        rows = sorted(self.db.reels(), key=lambda r: (order.get(r['status'], 9), -r['id']))
+        return {'reels': [reels.view(self.db, r, self.worker) for r in rows],
+                'accounts': self.db.settings()['instagram_accounts'], 'has_profile': PROFILE_FILE.exists()}
+
+    # --- YouTube actions ---
+    def _video_id(self, vid: str) -> str:
+        if not VIDEO_ID.match(vid or ''):
+            raise ReelError('bad video id')
+        return vid
+
+    def generate_meta(self, vid: str) -> dict:
+        vid = self._video_id(vid)
+        v = self.db.video(vid) or {}
+        words = ''
+        proj = youtube.project_for(self.db, vid, v.get('title', ''))
+        if proj and (ROOT / proj / 'words.txt').is_file():
+            words = (ROOT / proj / 'words.txt').read_text(errors='replace')
+        job = self.agent.submit('video_meta', agents.video_meta_prompt({**v, 'id': vid}, words))
+        self.db.set_state(f'meta_job:{vid}', job)
+        return {'job': job}
+
+    def update_meta(self, vid: str, body: dict) -> dict:
+        vid = self._video_id(vid)
+        if body.get('approve') is not True:
+            raise ReelError('updating a video needs your Approve')
+        tags = body.get('tags')
+        if isinstance(tags, str):
+            tags = [t.strip() for t in tags.split(',') if t.strip()]
+        self.youtube().update_video(vid, title=body.get('title'), description=body.get('description'), tags=tags)
+        data = {k: body[k] for k in ('title', 'description') if body.get(k) is not None}
+        self.db.upsert_video(vid, {**data, **({'tags': tags} if tags is not None else {})})
+        job = self.db.state(f'meta_job:{vid}')
+        if job:
+            try:
+                if self.db.job(job)['status'] == 'draft':
+                    self.db.update_job(job, status='applied')
+            except ReelError:
+                pass
+        return {'ok': True}
+
+    def video_item(self, vid: str) -> int:
+        """The item behind a YouTube video (created on demand) so template thumbnails can be made for it."""
+        vid = self._video_id(vid)
+        t = self.db.one('SELECT * FROM targets WHERE external_id = ?', [vid])
+        if t:
+            return t['item_id']
+        v = self.db.video(vid) or {}
+        proj = youtube.project_for(self.db, vid, v.get('title', ''))
+        if not proj:
+            raise ReelError('no project folder found for this video: upload an image instead')
+        iid = self.db.add_item(v.get('title') or vid, project=proj)
+        tid = self.db.add_target(iid, 'youtube_long', status='Published')
+        self.db.update_target(tid, external_id=vid, url=f'https://youtu.be/{vid}')
+        return iid
+
+    def make_video_thumbnail(self, vid: str, body: dict) -> dict:
+        return self.start_thumbnail(self.video_item(vid), body)
+
+    def set_video_thumbnail(self, vid: str, thumb_id: int) -> dict:
+        vid = self._video_id(vid)
+        th = self.db.thumbnail(thumb_id)
+        self.youtube().set_thumbnail(vid, Path(th['path']))
+        self.db.choose_thumbnail(thumb_id)
+        return {'ok': True}
+
+    def upload_thumbnail(self, vid: str, data: bytes) -> dict:
+        from io import BytesIO
+
+        from PIL import Image
+
+        vid = self._video_id(vid)
+        try:
+            with Image.open(BytesIO(data)) as im:
+                fmt, size = im.format, im.size
+        except OSError as e:
+            raise ReelError('that is not a JPG or PNG image') from e
+        if fmt not in ('JPEG', 'PNG'):
+            raise ReelError('use a JPG or PNG')
+        d = home() / 'thumbnails' / 'youtube'
+        d.mkdir(parents=True, exist_ok=True)
+        path = d / f'{vid}-{int(time.time())}.{"png" if fmt == "PNG" else "jpg"}'
+        path.write_bytes(data)
+        self.youtube().set_thumbnail(vid, path)
+        return {'ok': True, 'size': size, 'warning': '' if size == checks.THUMB_SIZE else
+                f'{size[0]}x{size[1]}: 1280x720 looks best'}
+
     def start_thumbnail(self, item_id: int, body: dict) -> dict:
         db = self.db
         cfg = db.settings()['thumbnail']
         at = float(body.get('at', cfg.get('at', 5)))
         text, stamp, side = body.get('text', ''), body.get('stamp'), body.get('side')
-        thumbnails.build_props(None, text, stamp=stamp or '', side=side or cfg.get('side') or 'left')  # validate now
+        thumbnails.build_props(None, text, stamp=stamp or '', side=side or cfg.get('side') or 'left')
         thumbnails.source_video(db.item(item_id))
         job = agents.run_job(db, 'thumbnail', lambda log: thumbnails.make_thumbnail(db, item_id, at=at, text=text, stamp=stamp,
                                                                                     side=side), item_id=item_id)
         return {'job': job}
 
-    def start_agent(self, item_id: int, body: dict) -> dict:
-        db = self.db
-        kind = body.get('kind')
-        it = db.item(item_id)
-        if kind == 'package':
-            tid = int(body.get('target_id') or it['targets'][0]['id'])
-            t = db.target(tid)
-            prompt = agents.package_prompt(it, t, db.package(tid))
-            return {'job': self.agent.submit('package', prompt, item_id=item_id, target_id=tid)}
-        if kind == 'research':
-            return self.start_research({'topic': body.get('topic') or it['title'], 'item_id': item_id,
-                                        'youtube': body.get('youtube', True)})
-        raise ReelError('kind is package or research')
+    def add_upload(self, body: dict) -> dict:
+        f = (body.get('file') or '').strip()
+        if not safe_media_path(f) or not f.startswith('output/'):
+            raise ReelError('pick a finished video from output/')
+        platform = body.get('platform') or 'youtube_long'
+        if platform not in ('youtube_long', 'youtube_short'):
+            raise ReelError('YouTube long video or Short')
+        title = body.get('title') or Path(f).stem.replace('-', ' ').capitalize()
+        iid = self.db.add_item(title, outputs=[f], targets=[{'platform': platform, 'file': f, 'status': 'Rendered'}])
+        return self.item_view(iid)
 
-    def start_research(self, body: dict) -> dict:
-        topic = (body.get('topic') or '').strip()
-        if not topic:
-            raise ReelError('a research topic is needed')
-        item_id = body.get('item_id')
-        if body.get('youtube') and youtube.connected():
-            def work(log):
-                outs = self.youtube().outliers(topic)
-                log(f'{len(outs)} videos; top outlier {outs[0]["outlier"] if outs else "-"}x')
-                job = self.agent.submit('research', agents.research_prompt(topic, outs), item_id=item_id)
-                return {'topic': topic, 'outliers': outs, 'agent_job': job}
-
-            return {'job': agents.run_job(self.db, 'youtube_research', work, item_id=item_id)}
-        return {'job': self.agent.submit('research', agents.research_prompt(topic), item_id=item_id)}
+    def draft_package(self, item_id: int, target_id: int) -> dict:
+        it = self.db.item(item_id)
+        t = self.db.target(target_id)
+        return {'job': self.agent.submit('package', agents.package_prompt(it, t, self.db.package(target_id)),
+                                         item_id=item_id, target_id=target_id)}
 
     def start_publish(self, target_id: int, body: dict) -> dict:
         db = self.db
         if body.get('confirm') is not True:
             raise ReelError('publishing needs the explicit confirmation')
         if not youtube.connected():
-            raise ReelError('YouTube is not connected (Settings -> YouTube)')
+            raise ReelError('YouTube is not connected')
         failed = checks.blocking(checks.target_checks(db, target_id))
         if failed:
-            raise ReelError('blocked by the pre-publish checks: ' + '; '.join(c.label for c in failed))
+            raise ReelError('not ready yet: ' + '; '.join(c.label for c in failed))
         if body.get('schedule'):
             youtube.schedule_time(body['schedule'])
         t = db.target(target_id)
@@ -214,10 +364,20 @@ class App:
             privacy=body.get('privacy') or None, log=log), item_id=t['item_id'], target_id=target_id)
         return {'job': job}
 
+    def make_idea(self, body: dict) -> dict:
+        title = (body.get('title') or '').strip()
+        proof = body.get('proof') or []
+        notes = '\n'.join(f'- {p.get("title", "")} {p.get("url", "")} {p.get("views", "")}'.strip()
+                          for p in proof if isinstance(p, dict))
+        platform = 'youtube_short' if body.get('format') == 'short' else 'youtube_long'
+        iid = self.db.add_item(title, idea=body.get('why') or '', pillar=IDEA_PILLAR, research=notes, targets=[platform])
+        return self.db.item(iid)
+
+    # --- YouTube connection ---
     def youtube_connect(self) -> dict:
         client = youtube.load_client()
         if not client:
-            raise ReelError('paste the Desktop OAuth client JSON first (Settings -> YouTube, step 6)')
+            raise ReelError('paste the client JSON first (step 4)')
         verifier, challenge = youtube.pkce()
         state = secrets.token_urlsafe(24)
         redirect = f'http://127.0.0.1:{self.port}/oauth/callback'
@@ -237,7 +397,46 @@ class App:
         if not code:
             raise ReelError('no authorization code')
         youtube.OAuth(self.transport).exchange(code, pending[0], pending[1])
+        try:
+            self.sync()
+        except ReelError:
+            pass
         return 'connected'
+
+    # --- Instagram actions ---
+    def reel_action(self, reel_id: int, action: str, body: dict) -> dict:
+        r = self.db.reel(reel_id)
+        if action == 'approve':
+            if r['status'] != 'canvas':
+                raise ReelError('there is no canvas to approve yet')
+            r = self.worker.enqueue(reel_id, 'render')
+        elif action == 'change':
+            if r['status'] != 'canvas':
+                raise ReelError('changes are made on a canvas')
+            if not (body.get('request') or '').strip():
+                raise ReelError('type what should change')
+            r = self.worker.enqueue(reel_id, 'change', body['request'])
+        elif action == 'retry':
+            if r['status'] != 'failed':
+                raise ReelError('only a reel that went wrong can be tried again')
+            r = self.worker.enqueue(reel_id, r['action'] or ('render' if r['rounds'] and r['name'] else 'edit'),
+                                    r['request'])
+        elif action == 'posted':
+            r = reels.mark_posted(self.db, reel_id, body.get('url', ''))
+        else:
+            raise ReelError(f'unknown action {action}')
+        return reels.view(self.db, r, self.worker)
+
+    def delete_reel(self, reel_id: int) -> dict:
+        r = self.db.reel(reel_id)
+        if r['status'] in ('queued', 'working', 'rendering'):
+            raise ReelError('wait until it finishes (or fails)')
+        self.db.delete_reel(reel_id)
+        return {'ok': True, 'note': f'removed from the list; the files stay in {r["project"]}/'}
+
+    def set_autopilot(self, on) -> dict:
+        self.db.save_settings({'autopilot': bool(on)})
+        return {'autopilot': self.db.autopilot()}
 
 
 # --- routes: (method, pattern, fn(app, match, body, query)) -----------------------------------------------------------
@@ -246,93 +445,59 @@ def _int(m, i=1) -> int:
     return int(m.group(i))
 
 
-def _metrics_body(body: dict) -> dict:
-    keys = ('views', 'likes', 'comments', 'saves', 'shares', 'follows', 'reach')
-    out = {}
-    for k in keys:
-        v = body.get(k)
-        if v not in (None, ''):
-            try:
-                out[k] = int(v)
-            except (TypeError, ValueError) as e:
-                raise ReelError(f'{k} must be a whole number') from e
-    if not out:
-        raise ReelError('type at least one number')
-    return out
-
-
-def _published(app: App, tid: int, body: dict) -> dict:
-    when = None
-    if body.get('date'):
-        try:
-            when = time.mktime(time.strptime(body['date'][:10], '%Y-%m-%d'))
-        except ValueError as e:
-            raise ReelError('date is YYYY-MM-DD') from e
-    if body.get('account'):
-        app.db.update_target(tid, account=body['account'])
-    return app.db.mark_published(tid, (body.get('url') or '').strip(), when)
-
-
 def _approve(app: App, job_id: int, body: dict) -> dict:
     return agents.approve(app.db, job_id, body.get('draft'))
 
 
-def _choose(app: App, thumb_id: int) -> dict:
-    return app.db.choose_thumbnail(thumb_id)
-
-
-def _new_item(app: App, body: dict) -> dict:
-    targets = body.get('targets') or []
-    iid = app.db.add_item(body.get('title', ''), idea=body.get('idea', ''), pillar=body.get('pillar', ''),
-                          project=body.get('project', ''), targets=[t if isinstance(t, dict) else {'platform': t} for t in targets])
-    return app.item_view(iid)
-
-
 ROUTES = [
     ('GET', r'/api/state', lambda a, m, b, q: a.state()),
-    ('GET', r'/api/items', lambda a, m, b, q: a.db.items()),
-    ('POST', r'/api/items', lambda a, m, b, q: _new_item(a, b)),
-    ('POST', r'/api/items/import', lambda a, m, b, q: {'created': import_projects(a.db)}),
+    ('PUT', r'/api/autopilot', lambda a, m, b, q: a.set_autopilot(b.get('on'))),
+    ('GET', r'/api/settings', lambda a, m, b, q: a.db.settings()),
+    ('PUT', r'/api/settings', lambda a, m, b, q: a.db.save_settings(b)),
+    # YouTube
+    ('GET', r'/api/youtube', lambda a, m, b, q: a.youtube_state()),
+    ('GET', r'/api/youtube/overview', lambda a, m, b, q: a.youtube_overview()),
+    ('POST', r'/api/youtube/client', lambda a, m, b, q: youtube.save_client(b.get('json', '')) and a.youtube_state()),
+    ('POST', r'/api/youtube/connect', lambda a, m, b, q: a.youtube_connect()),
+    ('POST', r'/api/youtube/disconnect', lambda a, m, b, q: youtube.OAuth(a.transport).disconnect() or a.youtube_state()),
+    ('POST', r'/api/youtube/sync', lambda a, m, b, q: a.sync()),
+    ('POST', r'/api/weekly/run', lambda a, m, b, q: a.weekly_review()),
+    ('POST', r'/api/videos/([\w-]+)/generate', lambda a, m, b, q: a.generate_meta(m.group(1))),
+    ('PUT', r'/api/videos/([\w-]+)', lambda a, m, b, q: a.update_meta(m.group(1), b)),
+    ('POST', r'/api/videos/([\w-]+)/make-thumbnail', lambda a, m, b, q: a.make_video_thumbnail(m.group(1), b)),
+    ('POST', r'/api/videos/([\w-]+)/use-thumbnail', lambda a, m, b, q: a.set_video_thumbnail(m.group(1), int(b.get('id')))),
+    ('POST', r'/api/comments/draft', lambda a, m, b, q: a.draft_replies(b.get('ids'))),
+    ('POST', r'/api/comments/([\w.-]+)/post', lambda a, m, b, q: comments.post_reply(a.db, a.youtube(), m.group(1), b.get('text', ''))),
+    ('POST', r'/api/comments/([\w.-]+)/skip', lambda a, m, b, q: a.db.update_comment(m.group(1), status='skipped')),
+    ('POST', r'/api/comments/([\w.-]+)/undo', lambda a, m, b, q: comments.undo(a.db, a.youtube(), m.group(1))),
+    ('POST', r'/api/ideas/refresh', lambda a, m, b, q: a.refresh_ideas(b.get('topic') or '')),
+    ('POST', r'/api/ideas/make', lambda a, m, b, q: a.make_idea(b)),
+    ('POST', r'/api/uploads', lambda a, m, b, q: a.add_upload(b)),
     ('GET', r'/api/items/(\d+)', lambda a, m, b, q: a.item_view(_int(m))),
     ('PATCH', r'/api/items/(\d+)', lambda a, m, b, q: a.db.update_item(_int(m), **b) and a.item_view(_int(m))),
     ('DELETE', r'/api/items/(\d+)', lambda a, m, b, q: a.db.delete_item(_int(m)) or {'ok': True}),
     ('POST', r'/api/items/(\d+)/checklist', lambda a, m, b, q: a.db.set_check(_int(m), b.get('key', ''), bool(b.get('value')))
      and a.item_view(_int(m))),
-    ('POST', r'/api/items/(\d+)/targets', lambda a, m, b, q: {'id': a.db.add_target(
-        _int(m), b.get('platform', ''), account=b.get('account', ''), file=b.get('file', ''))}),
     ('POST', r'/api/items/(\d+)/thumbnails', lambda a, m, b, q: a.start_thumbnail(_int(m), b)),
-    ('POST', r'/api/items/(\d+)/agent', lambda a, m, b, q: a.start_agent(_int(m), b)),
-    ('PATCH', r'/api/targets/(\d+)', lambda a, m, b, q: a.db.update_target(_int(m), **b)),
-    ('DELETE', r'/api/targets/(\d+)', lambda a, m, b, q: a.db.delete_target(_int(m)) or {'ok': True}),
-    ('POST', r'/api/targets/(\d+)/move', lambda a, m, b, q: a.db.set_status(_int(m), b.get('status', ''))),
+    ('POST', r'/api/items/(\d+)/draft', lambda a, m, b, q: a.draft_package(_int(m), int(b.get('target_id')))),
     ('PUT', r'/api/targets/(\d+)/package', lambda a, m, b, q: a.db.save_package(_int(m), **b)),
-    ('GET', r'/api/targets/(\d+)/checks', lambda a, m, b, q: [c.as_dict() for c in checks.target_checks(a.db, _int(m))]),
     ('POST', r'/api/targets/(\d+)/publish', lambda a, m, b, q: a.start_publish(_int(m), b)),
-    ('POST', r'/api/targets/(\d+)/published', lambda a, m, b, q: _published(a, _int(m), b)),
-    ('POST', r'/api/targets/(\d+)/metrics', lambda a, m, b, q: {'id': a.db.add_metrics(_int(m), _metrics_body(b))}),
-    ('POST', r'/api/thumbnails/(\d+)/choose', lambda a, m, b, q: _choose(a, _int(m))),
-    ('GET', r'/api/jobs', lambda a, m, b, q: [a.job_view(j, full=False) for j in a.db.jobs(
-        item_id=int(q['item_id'][0]) if q.get('item_id') else None, kind=(q.get('kind') or [None])[0])]),
-    ('GET', r'/api/jobs/(\d+)', lambda a, m, b, q: a.job_view(a.db.job(_int(m)))),
+    ('POST', r'/api/thumbnails/(\d+)/choose', lambda a, m, b, q: a.db.choose_thumbnail(_int(m))),
+    ('GET', r'/api/jobs/(\d+)', lambda a, m, b, q: a.db.job(_int(m))),
     ('POST', r'/api/jobs/(\d+)/approve', lambda a, m, b, q: _approve(a, _int(m), b)),
     ('POST', r'/api/jobs/(\d+)/reject', lambda a, m, b, q: agents.reject(a.db, _int(m))),
-    ('POST', r'/api/research', lambda a, m, b, q: a.start_research(b)),
-    ('GET', r'/api/analytics', lambda a, m, b, q: a.analytics()),
-    ('GET', r'/api/mentor', lambda a, m, b, q: a.mentor()),
-    ('POST', r'/api/mentor/run', lambda a, m, b, q: {'job': a.agent.submit(
-        'weekly_review', agents.weekly_prompt(scheduler.weekly_summary(a.db)))}),
-    ('GET', r'/api/tasks', lambda a, m, b, q: a.db.tasks()),
     ('POST', r'/api/tasks/(\d+)/done', lambda a, m, b, q: a.db.finish_task(_int(m), b.get('done', True)) or {'ok': True}),
-    ('GET', r'/api/settings', lambda a, m, b, q: a.db.settings()),
-    ('PUT', r'/api/settings', lambda a, m, b, q: a.db.save_settings(b)),
-    ('GET', r'/api/youtube', lambda a, m, b, q: a.youtube_state()),
-    ('POST', r'/api/youtube/client', lambda a, m, b, q: youtube.save_client(b.get('json', '')) and a.youtube_state()),
-    ('POST', r'/api/youtube/connect', lambda a, m, b, q: a.youtube_connect()),
-    ('POST', r'/api/youtube/disconnect', lambda a, m, b, q: youtube.OAuth(a.transport).disconnect() or a.youtube_state()),
-    ('POST', r'/api/youtube/sync', lambda a, m, b, q: {'job': agents.run_job(
-        a.db, 'youtube_sync', lambda log: youtube.sync(a.db, a.youtube(), log=log))}),
+    # Instagram
+    ('GET', r'/api/instagram', lambda a, m, b, q: a.instagram()),
+    ('POST', r'/api/reels/(\d+)/start', lambda a, m, b, q: a.start_reel(_int(m), b)),
+    ('POST', r'/api/reels/(\d+)/(approve|change|retry|posted)', lambda a, m, b, q: a.reel_action(_int(m), m.group(2), b)),
+    ('DELETE', r'/api/reels/(\d+)', lambda a, m, b, q: a.delete_reel(_int(m))),
 ]
 ROUTES = [(meth, re.compile(f'^{pat}$'), fn) for meth, pat, fn in ROUTES]
+RAW_ROUTES = [  # bodies that are files, streamed (not JSON)
+    ('POST', re.compile(r'^/api/instagram/upload$'), 'ig_upload'),
+    ('POST', re.compile(r'^/api/videos/([\w-]+)/thumbnail$'), 'yt_thumbnail'),
+]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -421,7 +586,7 @@ class Handler(BaseHTTPRequestHandler):
             if method != 'GET':
                 return self.send_json(405, {'error': 'method not allowed'})
             if path == '/media':
-                return self.media((query.get('path') or [''])[0])
+                return self.media((query.get('path') or [''])[0], bool(query.get('download')))
             if path == '/oauth/callback':
                 return self.oauth(query)
             if path in STATIC_FILES:
@@ -432,6 +597,36 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             return None
 
+    def _length(self) -> int | None:
+        try:
+            return int(self.headers.get('Content-Length') or '')
+        except ValueError:
+            return None
+
+    def raw(self, kind: str, m, query: dict) -> None:
+        n = self._length()
+        if n is None or n <= 0:
+            return self.send_json(411, {'error': 'Content-Length needed'})
+        try:
+            if kind == 'yt_thumbnail':
+                if n > MAX_THUMB:
+                    return self.send_json(413, {'error': 'YouTube thumbnails must be under 2 MB'})
+                return self.send_json(200, self.app.upload_thumbnail(m.group(1), self.rfile.read(n)))
+            name = (query.get('name') or [''])[0]
+            free = shutil.disk_usage(WORK).free
+            if n > free - 2 * 1024 ** 3:
+                return self.send_json(507, {'error': f'not enough disk space ({free / 1e9:.0f} GB free)'})
+            r, dest = reels.new_reel(self.app.db, name)
+            try:
+                reels.save_stream(self.rfile, n, dest)
+            except BaseException:
+                self.app.db.delete_reel(r['id'])
+                shutil.rmtree(dest.parent.parent, ignore_errors=True)
+                raise
+            return self.send_json(200, reels.view(self.app.db, self.app.db.reel(r['id']), self.app.worker))
+        except ReelError as e:
+            return self.send_json(400, {'error': str(e)})
+
     def api(self, method: str, path: str, query: dict) -> None:
         m = re.match(r'^/api/thumbnails/(\d+)/image$', path)
         if method == 'GET' and m:
@@ -440,9 +635,13 @@ class Handler(BaseHTTPRequestHandler):
             except ReelError:
                 return self.send_json(404, {'error': 'no such thumbnail'})
             return self.send_file(Path(th['path']))
+        for meth, rx, kind in RAW_ROUTES:
+            mm = rx.match(path)
+            if mm and meth == method:
+                return self.raw(kind, mm, query)
         body = {}
         if method in ('POST', 'PUT', 'PATCH'):
-            n = int(self.headers.get('Content-Length') or 0)
+            n = self._length() or 0
             if n > MAX_BODY:
                 return self.send_json(413, {'error': 'request too large'})
             raw = self.rfile.read(n) if n else b''
@@ -469,13 +668,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(500, {'error': f'{type(e).__name__}: {e}'})
         return self.send_json(405 if allowed else 404, {'error': 'method not allowed' if allowed else 'no such API route'})
 
-    def media(self, rel_path: str) -> None:
+    def media(self, rel_path: str, download: bool = False) -> None:
         p = safe_media_path(rel_path)
         if not p:
             return self.send_json(404, {'error': 'not found (only files inside output/ and work/)'})
-        return self.send_file(p)
+        return self.send_file(p, download)
 
-    def send_file(self, p: Path) -> None:
+    def send_file(self, p: Path, download: bool = False) -> None:
         if not p.is_file():
             return self.send_json(404, {'error': 'file missing'})
         size = p.stat().st_size
@@ -492,6 +691,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_text(416, '', extra={'Content-Range': f'bytes */{size}'})
             status = 206
         extra = {'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache'}
+        if download:
+            safe = re.sub(r'[^\w.-]', '_', p.name)
+            extra['Content-Disposition'] = f'attachment; filename="{safe}"'
         if status == 206:
             extra['Content-Range'] = f'bytes {start}-{end}/{size}'
         self._headers(status, ctype, end - start + 1, extra)
@@ -514,36 +716,38 @@ class Handler(BaseHTTPRequestHandler):
         except ReelError as e:
             msg = str(e).replace('<', '&lt;')
             return self.send_text(400, f'<!doctype html><meta charset="utf-8"><p>YouTube not connected: {msg}</p>'
-                                  '<p><a href="/#/settings">Back to the dashboard</a></p>', 'text/html; charset=utf-8')
-        return self.send_text(302, '', extra={'Location': '/#/settings'})
+                                  '<p><a href="/#/youtube">Back to the dashboard</a></p>', 'text/html; charset=utf-8')
+        return self.send_text(302, '', extra={'Location': '/#/youtube'})
 
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    app: App
 
-    def __init__(self, app: App, port: int):
+    def __init__(self, port: int):
         super().__init__(('127.0.0.1', port), Handler)
-        self.app = app
-        app.port = self.server_address[1]
 
 
 def make_server(db: DB | None = None, port: int = DEFAULT_PORT, **kw) -> Server:
-    db = db or DB()
+    """Bind 127.0.0.1:<port> (0 = any free port), then build the app with the real port (for CSRF origins)."""
     try:
-        return Server(App(db, port=port, **kw), port)
+        server = Server(port)
     except OSError as e:
         raise ReelError(f'port {port} is busy ({e.strerror}) - is the dashboard already running? Try --port') from e
+    server.app = App(db or DB(), port=server.server_address[1], **kw)
+    return server
 
 
 def serve(port: int = DEFAULT_PORT, *, open_browser: bool = True, run_scheduler: bool = True) -> None:
     httpd = make_server(port=port)
     app = httpd.app
-    sched = scheduler.Scheduler(app.db, app.agent)
+    sched = scheduler.Scheduler(app.db, app)
     if run_scheduler:
         sched.start()
     url = f'http://127.0.0.1:{app.port}/'
-    print(f'Growth Studio dashboard: {url}  (data: {app.db.path}; Ctrl+C stops it)', flush=True)
+    print(f'Growth Studio dashboard: {url}  (data: {app.db.path}; autopilot {"on" if app.db.autopilot() else "off"}; '
+          'Ctrl+C stops it)', flush=True)
     if open_browser:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     try:

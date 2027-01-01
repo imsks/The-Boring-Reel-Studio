@@ -30,19 +30,27 @@ POST_PUBLISH = [  # (hours after publishing, task)
     (48, 'CTR below 3%? Swap the thumbnail (Test & Compare in YouTube Studio)'),
     (24 * 7, 'One week: review the retention drops, write one lesson, move the item to Reviewed'),
 ]
+EDIT_AGENT_COMMAND = [  # the Instagram edit job: may write only inside its own work/<project>/ (and styles/ for a new look)
+    'copilot', '-p', '{prompt}', '-s', '--no-color', '--no-ask-user', '--allow-tool', 'read',
+    '--allow-tool', 'write({project}/**)', '--allow-tool', 'write({root}/styles/**)', '--allow-tool', 'shell(./reel:*)',
+    '--allow-tool', 'url', '--deny-tool', 'shell(git push)', '--deny-tool', 'shell(git commit)']
 DEFAULT_SETTINGS: dict = {
+    'autopilot': True,  # background work: sync, reply drafts, weekly review + ideas, dropped videos up to the canvas
+    'comment_replies': 'auto_simple',  # draft = every reply waits for Approve; auto_simple = short thanks/praise auto-post
     # {prompt} = the job prompt, {root} = the studio folder. Any agent CLI works: claude -p {prompt}, codex exec ...,
     # gemini -p {prompt}. Writes are denied: the agent only returns a draft; the dashboard applies it after approval.
     'agent_command': ['copilot', '-p', '{prompt}', '-s', '--no-color', '--no-ask-user', '--allow-tool', 'read',
                       '--allow-tool', 'shell(./reel:*)', '--allow-tool', 'url', '--deny-tool', 'write',
                       '--deny-tool', 'shell(git push)'],
+    'edit_agent_command': EDIT_AGENT_COMMAND,
     'agent_timeout': 1800,
+    'idea_topics': [],  # what Ideas researches on YouTube (empty = your channel's recent titles)
     'instagram_accounts': ['@theboringfounder', '@theboringeducation', '@liveinterviewswithsachin'],
     'cadence': {'youtube_long': 1, 'youtube_short': 5, 'instagram_reel': 5},  # per week
     'thumbnail': {'at': 5.0, 'stamp': '', 'side': 'left', 'accent': '#C8F73E', 'ink': '#0E0E0E'},
     'youtube': {'category': '27', 'privacy': 'private', 'playlist': '', 'language': 'en'},
 }
-JSON_COLS = {'outputs', 'checklist', 'titles', 'tags', 'data', 'command', 'result', 'value'}
+JSON_COLS = {'outputs', 'checklist', 'titles', 'tags', 'data', 'command', 'result', 'value', 'rounds'}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS items (
   id INTEGER PRIMARY KEY, title TEXT NOT NULL, idea TEXT DEFAULT '', pillar TEXT DEFAULT '', project TEXT DEFAULT '',
@@ -72,6 +80,16 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS videos (video_id TEXT PRIMARY KEY, data TEXT DEFAULT '{}', updated_at REAL);
 CREATE TABLE IF NOT EXISTS quota (day TEXT PRIMARY KEY, units INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS reels (
+  id INTEGER PRIMARY KEY, project TEXT UNIQUE, raw TEXT DEFAULT '', account TEXT DEFAULT '', reference TEXT DEFAULT '',
+  idea TEXT DEFAULT '', status TEXT DEFAULT 'new', step TEXT DEFAULT '', action TEXT DEFAULT '', request TEXT DEFAULT '',
+  name TEXT DEFAULT '', output TEXT DEFAULT '', item_id INTEGER, sample TEXT DEFAULT '', rounds TEXT DEFAULT '[]',
+  log TEXT DEFAULT '', error TEXT DEFAULT '', posted_url TEXT DEFAULT '', posted_at REAL, created_at REAL, updated_at REAL);
+CREATE TABLE IF NOT EXISTS comments (
+  id TEXT PRIMARY KEY, video_id TEXT, video_title TEXT DEFAULT '', author TEXT DEFAULT '', text TEXT DEFAULT '',
+  published_at TEXT DEFAULT '', status TEXT DEFAULT 'new', draft TEXT DEFAULT '', rule TEXT DEFAULT '',
+  agent_simple INTEGER, reply_id TEXT DEFAULT '', auto INTEGER DEFAULT 0, note TEXT DEFAULT '', posted_at REAL,
+  updated_at REAL);
 """
 MAX_LOG = 200_000
 
@@ -372,13 +390,19 @@ class DB:
 
     def save_settings(self, changes: dict) -> dict:
         self._check_fields(changes, set(DEFAULT_SETTINGS))
-        cmd = changes.get('agent_command')
-        if cmd is not None and (not isinstance(cmd, list) or not cmd or not all(isinstance(c, str) for c in cmd)
-                                or not any('{prompt}' in c for c in cmd)):
-            raise ReelError('agent_command must be a list of strings with a "{prompt}" placeholder')
+        for key in ('agent_command', 'edit_agent_command'):
+            cmd = changes.get(key)
+            if cmd is not None and (not isinstance(cmd, list) or not cmd or not all(isinstance(c, str) for c in cmd)
+                                    or not any('{prompt}' in c for c in cmd)):
+                raise ReelError(f'{key} must be a list of strings with a "{{prompt}}" placeholder')
+        if 'comment_replies' in changes and changes['comment_replies'] not in ('draft', 'auto_simple'):
+            raise ReelError('comment_replies is draft or auto_simple')
         for k, v in changes.items():
             self.x('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [k, json.dumps(v)])
         return self.settings()
+
+    def autopilot(self) -> bool:
+        return bool(self.settings()['autopilot'])
 
     def state(self, key: str, default=None):
         r = self.one('SELECT value FROM settings WHERE key = ?', ['_' + key])
@@ -413,6 +437,60 @@ class DB:
     def quota_used(self) -> int:
         r = self.one('SELECT units FROM quota WHERE day = ?', [self.quota_day()])
         return r['units'] if r else 0
+
+    # --- Instagram reels made from dropped raw videos (reels.py runs them) ---
+    REEL_FIELDS = {'raw', 'account', 'reference', 'idea', 'status', 'step', 'action', 'request', 'name', 'output',
+                   'item_id', 'sample', 'rounds', 'error', 'posted_url', 'posted_at'}
+
+    def add_reel(self, project: str, raw: str = '') -> int:
+        t = now()
+        return self.x('INSERT INTO reels (project, raw, created_at, updated_at) VALUES (?, ?, ?, ?)', [project, raw, t, t])
+
+    def reel(self, reel_id: int) -> dict:
+        r = self.one('SELECT * FROM reels WHERE id = ?', [reel_id])
+        if not r:
+            raise ReelError(f'no reel {reel_id}')
+        return r
+
+    def reels(self) -> list[dict]:
+        return self.q('SELECT * FROM reels ORDER BY id DESC')
+
+    def update_reel(self, reel_id: int, **fields) -> dict:
+        self._update('reels', 'id', reel_id, fields, self.REEL_FIELDS)
+        return self.reel(reel_id)
+
+    def reel_log(self, reel_id: int, text: str) -> None:
+        with self.lock:
+            self.conn.execute("UPDATE reels SET log = substr(coalesce(log, '') || ?, -?) WHERE id = ?", [text, MAX_LOG, reel_id])
+
+    def delete_reel(self, reel_id: int) -> None:
+        self.x('DELETE FROM reels WHERE id = ?', [reel_id])
+
+    # --- YouTube comments waiting for a reply (comments.py) ---
+    COMMENT_FIELDS = {'status', 'draft', 'rule', 'agent_simple', 'reply_id', 'auto', 'note', 'posted_at', 'video_title'}
+
+    def upsert_comment(self, c: dict) -> None:
+        """New comments are inserted; known ones keep their draft and status."""
+        self.x('INSERT OR IGNORE INTO comments (id, video_id, video_title, author, text, published_at, updated_at) '
+               'VALUES (?, ?, ?, ?, ?, ?, ?)', [c['id'], c.get('video_id', ''), c.get('video_title', ''), c.get('author', ''),
+                                                c.get('text', ''), c.get('published_at', ''), now()])
+
+    def comment(self, comment_id: str) -> dict:
+        c = self.one('SELECT * FROM comments WHERE id = ?', [comment_id])
+        if not c:
+            raise ReelError(f'no comment {comment_id}')
+        return c
+
+    def comments(self, statuses=None, limit: int = 200) -> list[dict]:
+        if statuses:
+            marks = ', '.join('?' * len(statuses))
+            return self.q(f'SELECT * FROM comments WHERE status IN ({marks}) ORDER BY published_at DESC LIMIT ?',
+                          [*statuses, limit])
+        return self.q('SELECT * FROM comments ORDER BY published_at DESC LIMIT ?', [limit])
+
+    def update_comment(self, comment_id: str, **fields) -> dict:
+        self._update('comments', 'id', comment_id, fields, self.COMMENT_FIELDS)
+        return self.comment(comment_id)
 
 
 # --- import existing projects ----------------------------------------------------------------------------------------

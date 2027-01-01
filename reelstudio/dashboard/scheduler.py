@@ -1,6 +1,7 @@
-"""What the always-on daemon does by itself: YouTube sync every 6 h, the weekly Analyst + Mentor review (Sunday) and
-reminders (storyboard waiting, comments unanswered > 24 h, CTR < 3 % after 48 h, a video at 2x the channel median).
-Post-publish tasks (24 h / 48 h / 7 d) are created when a target is published (db.mark_published).
+"""Autopilot (only while it is ON): YouTube sync every 6 h + reply drafts for new comments (simple ones auto-posted, see
+comments.py), the weekly review + ideas (Sunday), dropped Instagram videos taken up to the canvas, and reminders
+(comments unanswered > 24 h, CTR < 3 % after 48 h, a video at 2x the channel median). Post-publish tasks (24 h / 48 h /
+7 d) are created when something is published (db.mark_published).
 """
 from __future__ import annotations
 
@@ -9,10 +10,12 @@ import threading
 import time
 from collections.abc import Callable
 from datetime import date
+from typing import Protocol
 
+from ..studio import ReelError
 from . import youtube
-from .agent import AgentRunner, run_job, weekly_prompt
 from .db import DB
+from .reels import AUTO_START_AFTER
 
 SYNC_EVERY = 6 * 3600
 TICK = 60
@@ -54,11 +57,10 @@ def reminders(db: DB, now: float | None = None) -> list[int]:
         new.append(db.add_task(f'Storyboard waiting for your approval: {title}', now, item_id=t['item_id'], target_id=t['id'],
                                kind='reminder', key=f'storyboard:{t["id"]}:{t["updated_at"]:.0f}'))
     videos = db.videos()
-    for v in videos:
-        old = [c for c in v.get('unanswered') or [] if youtube._ts(c.get('at') or '') and now - youtube._ts(c['at']) > 86400]
-        if old:
-            new.append(db.add_task(f'{len(old)} comment(s) unanswered for > 24 h on "{v.get("title", v["id"])}"', now,
-                                   kind='reminder', key=f'comments:{v["id"]}:{time.strftime("%Y-%m-%d", time.localtime(now))}'))
+    waiting = [c for c in db.comments(['new', 'draft']) if youtube._ts(c['published_at']) and now - youtube._ts(c['published_at']) > 86400]
+    if waiting:
+        new.append(db.add_task(f'{len(waiting)} comment(s) waiting for a reply for more than a day', now, kind='reminder',
+                               key=f'comments:{time.strftime("%Y-%m-%d", time.localtime(now))}'))
     for t in db.q("SELECT * FROM targets WHERE platform = 'youtube_long' AND external_id != '' AND published_at IS NOT NULL"):
         v = db.video(t['external_id']) or {}
         if now - t['published_at'] >= 48 * 3600 and v.get('ctr') is not None and v['ctr'] < CTR_MIN:
@@ -95,26 +97,56 @@ def weekly_summary(db: DB, now: float | None = None) -> dict:
     }
 
 
+class Actions(Protocol):
+    """What the scheduler asks the app to do (server.App implements it; tests pass a fake)."""
+
+    def sync(self) -> object: ...
+    def draft_replies(self) -> object: ...
+    def weekly_review(self) -> object: ...
+    def refresh_ideas(self) -> object: ...
+    def start_reel(self, reel_id: int) -> object: ...
+
+
 class Scheduler:
-    def __init__(self, db: DB, agent: AgentRunner, *, connected: Callable[[], bool] = youtube.connected,
-                 client: Callable[[], youtube.YouTube] | None = None):
-        self.db, self.agent, self.connected = db, agent, connected
-        self.client = client or (lambda: youtube.client_for(db))
+    """Autopilot: every minute, only while Settings "autopilot" is on. It syncs, drafts and prepares canvases; it never
+    uploads, posts a non-simple reply or renders a final video (those wait for a click)."""
+
+    def __init__(self, db: DB, actions: Actions, *, connected: Callable[[], bool] = youtube.connected):
+        self.db, self.actions, self.connected = db, actions, connected
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
 
-    def tick(self, now: float | None = None, background: bool = True) -> list[str]:
+    @staticmethod
+    def _do(fn, *args) -> None:
+        try:
+            fn(*args)
+        except ReelError as e:  # e.g. already running: try again next time
+            print(f'autopilot: {e}', flush=True)
+
+    def tick(self, now: float | None = None) -> list[str]:
+        if not self.db.autopilot():
+            return []
         now = now or time.time()
         ran = []
-        if self.connected() and now - float(self.db.state('last_sync', 0) or 0) >= SYNC_EVERY:
-            self.db.set_state('last_sync', now)  # also on failure: retry in 6 h, not every minute
-            run_job(self.db, 'youtube_sync', lambda log: youtube.sync(self.db, self.client(), log=log), background=background)
-            ran.append('sync')
+        if self.connected():
+            if now - float(self.db.state('last_sync', 0) or 0) >= SYNC_EVERY:
+                self.db.set_state('last_sync', now)  # also on failure: retry in 6 h, not every minute
+                self._do(self.actions.sync)  # drafts replies for the new comments when it ends
+                ran.append('sync')
+            elif self.db.comments(['new']) and now - float(self.db.state('last_drafts', 0) or 0) >= 3600:
+                self.db.set_state('last_drafts', now)
+                self._do(self.actions.draft_replies)
+                ran.append('replies')
         wk = week_key(now)
         if time.localtime(now).tm_wday == 6 and self.db.state('last_weekly') != wk:
             self.db.set_state('last_weekly', wk)
-            self.agent.submit('weekly_review', weekly_prompt(weekly_summary(self.db, now)), start=background)
+            self._do(self.actions.weekly_review)
+            self._do(self.actions.refresh_ideas)
             ran.append('weekly')
+        for r in self.db.q("SELECT id, created_at FROM reels WHERE status = 'new'"):
+            if now - (r['created_at'] or now) >= AUTO_START_AFTER:
+                self._do(self.actions.start_reel, r['id'])
+                ran.append(f'reel {r["id"]}')
         if reminders(self.db, now):
             ran.append('reminders')
         return ran
@@ -125,10 +157,10 @@ class Scheduler:
                 try:
                     self.tick()
                 except Exception as e:  # never let one bad tick stop the daemon
-                    print(f'scheduler: {e}', flush=True)
+                    print(f'autopilot: {e}', flush=True)
                 self._stop.wait(TICK)
 
-        self._thread = threading.Thread(target=loop, name='scheduler', daemon=True)
+        self._thread = threading.Thread(target=loop, name='autopilot', daemon=True)
         self._thread.start()
 
     def stop(self) -> None:
