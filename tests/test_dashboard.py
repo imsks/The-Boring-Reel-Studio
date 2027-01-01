@@ -303,7 +303,7 @@ def test_agent_job_lifecycle_with_a_fake_cli(db):
     job = runner.submit('package', 'PROMPT', item_id=iid, target_id=tid, start=False)
     assert db.job(job)['status'] == 'queued'
     j = runner.run(job)
-    assert seen['cmd'][:3] == ['copilot', '-p', 'PROMPT'] and j['status'] == 'draft' and '[stderr] some warning' in j['log']
+    assert seen['cmd'][:5] == ['env', 'REEL_AGENT=1', 'copilot', '-p', 'PROMPT'] and j['status'] == 'draft' and '[stderr] some warning' in j['log']
     assert db.package(tid)['title'] == ''  # nothing applied before approval
     agent.approve(db, job)
     p = db.package(tid)

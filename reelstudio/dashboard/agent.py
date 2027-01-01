@@ -138,7 +138,8 @@ class AgentRunner:
 
         timeout = float(self.db.settings().get('agent_timeout') or 1800)
         try:
-            rc = self.runner(cmd, self.root, on_output, timeout)
+            # REEL_AGENT=1: `reel render` refuses final renders inside agent runs (those wait for the user's Approve)
+            rc = self.runner(['env', 'REEL_AGENT=1', *cmd], self.root, on_output, timeout)
         except FileNotFoundError:
             rc = 127
             buf.append(f'agent CLI not found: {cmd[0]} - install it or change Settings -> Agent command\n')

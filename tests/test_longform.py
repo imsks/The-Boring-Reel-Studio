@@ -39,3 +39,10 @@ def test_captions_split_by_speaker_drop_backchannels_and_apply_overrides():
     cfg = {'text_fix': [['matrix', 'metrics']], 'override': {'hi': ['It was great.']}}
     assert caption_lines(words, edl, cfg) == ['0-3 | [I] What is your stack?', '5-8 | [S] React and Node metrics.',
                                               '9-11 | [S] It was great.']
+
+
+def test_reel_render_refuses_final_renders_inside_agent_runs(monkeypatch, capsys):
+    from reelstudio import cli
+    monkeypatch.setenv('REEL_AGENT', '1')
+    assert cli.main(['render', 'work/anything', '--name', 'x', '--approved']) == 1
+    assert 'started by the user' in capsys.readouterr().err

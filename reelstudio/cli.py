@@ -87,8 +87,14 @@ def cmd_preview(a):
 
 
 def cmd_render(a):
+    import os
+
     from .render import render
     from .studio import Project
+
+    if os.environ.get('REEL_AGENT') and not a.frames:
+        raise ReelError('final renders are started by the user (dashboard Approve), not by an agent run; '
+                        'use --frames for a test render')
 
     render(Project.at(a.project), a.name, approved=a.approved, frames=a.frames, audio_only=a.audio_only,
            concurrency=a.concurrency, studio=load_profile())
