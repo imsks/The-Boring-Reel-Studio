@@ -92,6 +92,19 @@ theme works): `docs/refs/component_gallery_cinema.jpg`.
 | `tree` | map-reduce pyramid: `levels[{n, label, at, text}]` bottom → top, links draw upward | .50 / fade / swoosh_tech + pop per level |
 | `curve` | self-drawing line chart: `pts` (0..1), `xLabels`, `yLabel`, `band{from, to, at, label}` (red region), `source`, `drawDur` 1.4 | .47 / none / swoosh_tech |
 | `cend` | full-screen series outro: `kicker`, `big` ("DAY 01", hollow), `status`, `items[]`, `title` ("FOLLOW FOR *DAY 02*"), `tagline`, `emoji` | full screen / none / whoosh_cinematic |
+
+### Custom components (`renderer/src/overlays/custom/`)
+
+| type | key props (defaults) | default y / enter / sfx |
+|---|---|---|
+| `hud` | long-form replay HUD: `chapter` (kicker), `title`, `grades[{label, g, at}]` (slots fill at `at`), `slots`, `w` 1140 | .075 / fade / none |
+| `qcard` | interviewer question card: `text` (*phrase* = marker sweep at `markAt`), `label` ("Interviewer asks"), `tag` (pill after the mark, e.g. "THE REAL QUESTION"), `color`, `size` 42, `w` 1140 | .27 / slide-up / swoosh_soft |
+| `notes` | live margin notes: `items[{text, kind: good|bad|idea|info, at}]` (each pops on its word), `title`, `size` 34, `h` 440 (box height, items stack from the top), `w` 1140 | .60 / none / pop per item |
+| `grade` | letter-grade stamp: `grade` ("C+"; colour by letter), `label`, `note`, `size` 220, `w` 620 | .50 / none / impact |
+| `pause` | pause-and-answer moment: `text` ("How would *you* answer?"), `kicker`, `sub`, `secs` (countdown ring) | .50 / pop / whoosh |
+| `breakdown` | coach's breakdown: `kicker`, `title`, `blocks[{kicker, text | steps[{text, sub, at}], tone: info|good|bad|better, at}]`, `grade{value, at}`, `lesson{text, at}`, `w` 1140 | .50 / fade / swoosh_soft + pop per block |
+| `chapter` | chapter title card: `kicker` ("CHAPTER 03"), `title` (*accent*), `sub`, `size` 96 | .45 / fade / whoosh |
+| `dim` | darkens the frame under the overlays after it: `strength` 0.82, `color`, `w` (only the left w px, e.g. the camera column) | full screen / none / none |
 <!-- catalog:end -->
 
 Assets: names for `sticker`/`emoji`, `sfx`, `music` are listed in `assets/manifest.json`; Lucide icon names at

@@ -32,7 +32,7 @@ const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: Caption
       style={{
         display: 'flex',
         flexWrap: 'wrap',
-        justifyContent: 'center',
+        justifyContent: cap.align === 'left' ? 'flex-start' : 'center',
         columnGap: size * 0.36,
         rowGap: 0,
         fontFamily: family,
@@ -42,7 +42,7 @@ const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: Caption
         lineHeight: 1.12,
         letterSpacing: st.track,
         textTransform: cap.upper ?? st.upper ? 'uppercase' : 'none',
-        textAlign: 'center',
+        textAlign: cap.align === 'left' ? 'left' : 'center',
       }}
     >
       {chunk.words.map((w, i) => {
@@ -66,10 +66,15 @@ const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: Caption
 
 export const Captions: React.FC<{cap: CaptionsData; theme: Theme}> = ({cap, theme}) => {
   const frame = useCurrentFrame();
-  const {fps, height} = useVideoConfig();
+  const {fps, height, width} = useVideoConfig();
   const t = frame / fps;
   const chunk = cap.chunks.find((c) => t >= c.s && t < c.e);
   if (!chunk) return null;
+  const spk = chunk.speaker ? cap.speakers?.[chunk.speaker] : undefined;
+  const c2 = spk?.color ? {...cap, color: spk.color} : cap;
+  const boxW = cap.w ?? width - 180;
+  const left = (cap.x ?? 0.5) * width - boxW / 2;
+  const justify = cap.align === 'left' ? 'flex-start' : 'center';
   const k = spring({frame: frame - Math.round(chunk.s * fps), fps, config: {damping: 16, stiffness: 300, mass: 0.55}});
   const st = cap.style ?? 'bold-caps';
   const boxed = st === 'boxed';
@@ -78,15 +83,33 @@ export const Captions: React.FC<{cap: CaptionsData; theme: Theme}> = ({cap, them
     <div
       style={{
         position: 'absolute',
-        left: 90,
-        right: 90,
+        left,
+        width: boxW,
         top: (cap.y ?? 0.775) * height,
         transform: `translateY(-50%) scale(${lerp(0.86, 1, k)})`,
+        transformOrigin: cap.align === 'left' ? '0% 50%' : '50% 50%',
         opacity: clamp(k * 3),
         display: 'flex',
-        justifyContent: 'center',
+        flexDirection: 'column',
+        alignItems: justify,
       }}
     >
+      {spk?.label ? (
+        <div
+          style={{
+            fontFamily: theme.mono,
+            fontWeight: 700,
+            fontSize: Math.round(size * 0.36),
+            letterSpacing: size * 0.06,
+            color: spk.color ?? theme.muted,
+            textTransform: 'uppercase',
+            marginBottom: size * 0.18,
+            textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+          }}
+        >
+          {spk.label}
+        </div>
+      ) : null}
       <div
         style={{
           position: 'relative',
@@ -103,13 +126,13 @@ export const Captions: React.FC<{cap: CaptionsData; theme: Theme}> = ({cap, them
       >
         {st === 'bold-caps' ? (
           <>
-            <Line chunk={chunk} t={t} theme={theme} cap={cap} layer="stroke" />
+            <Line chunk={chunk} t={t} theme={theme} cap={c2} layer="stroke" />
             <div style={{position: 'absolute', inset: 0}}>
-              <Line chunk={chunk} t={t} theme={theme} cap={cap} layer="fill" />
+              <Line chunk={chunk} t={t} theme={theme} cap={c2} layer="fill" />
             </div>
           </>
         ) : (
-          <Line chunk={chunk} t={t} theme={theme} cap={cap} layer="fill" />
+          <Line chunk={chunk} t={t} theme={theme} cap={c2} layer="fill" />
         )}
       </div>
     </div>

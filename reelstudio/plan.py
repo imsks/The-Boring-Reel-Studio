@@ -164,6 +164,9 @@ def _rows(text: str, n_words: int):
 def parse_captions(text: str, words: list[dict]) -> list[dict]:
     chunks = []
     for i0, i1, cap in _rows(text, len(words)):
+        speaker = None
+        if cap.startswith('[') and ']' in cap[:6]:  # "[I] text" = a speaker tag (captions.speakers in the plan)
+            speaker, cap = cap[1:cap.index(']')], cap[cap.index(']') + 1:].strip()
         toks, hl = [], False
         for raw in cap.split():
             start = raw.startswith('*')
@@ -184,7 +187,7 @@ def parse_captions(text: str, words: list[dict]) -> list[dict]:
                 d = (e0 - s0) * wt / tot
                 times.append((acc, acc + d))
                 acc += d
-        chunks.append({'i0': i0, 'i1': i1, 's': s0, 'e': e0,
+        chunks.append({'i0': i0, 'i1': i1, 's': s0, 'e': e0, **({'speaker': speaker} if speaker else {}),
                        'words': [{'w': t, 's': round(a, 3), 'e': round(b, 3), **({'hl': True} if h else {})}
                                  for (t, h), (a, b) in zip(toks, times)]})
     for n, c in enumerate(chunks):  # continuous captions through short gaps, hide in long pauses
@@ -430,7 +433,8 @@ def compile_plan(plan: dict, words: list[dict], *, captions_text: str | None = N
             raise PlanError(f'{cap.get("file", "captions.txt")} is missing', 'captions')
         chunks = parse_captions(captions_text, words)
         edit['captions'] = {k: v for k, v in cap.items() if k != 'file'}
-        edit['captions']['chunks'] = [{'s': c['s'], 'e': c['e'], 'words': c['words']} for c in chunks]
+        edit['captions']['chunks'] = [{'s': c['s'], 'e': c['e'], 'words': c['words'],
+                                       **({'speaker': c['speaker']} if 'speaker' in c else {})} for c in chunks]
 
     overlays = [resolve_tree(o, res, f'overlays[{i}]') for i, o in enumerate(plan.get('overlays', []))]
     for i, o in enumerate(overlays):

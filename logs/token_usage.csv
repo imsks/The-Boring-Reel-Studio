@@ -15,4 +15,5 @@ date,video,project,agents,models,calls,input_tokens,cached_tokens,cache_write_to
 2026-12-09,career-gap-indian-hr,reel_5578,copilot,claude-opus-5.5,12,1577885,1432956,144901,15260,5617,1593145,144905,65.2,1.316,copilot,
 2026-12-09,how-computers-work-day03-logic-gates,reel_4654,copilot,claude-opus-5.5,12,1985611,1804978,180605,18780,5345,2004391,180609,106.2,1.640,copilot,
 2027-01-01,hr-call-no-offer-2nd-round,interview_call_short,copilot,claude-opus-5.5,19,2554721,2263013,291666,11461,4057,2566182,147510,38.9,2.140,copilot,
+2027-01-01,interview-replay-01-pilot,interview_replay_01,copilot,claude-opus-5.5,64,14314017,13507289,806596,78539,25970,14392556,298257,375.7,8.306,copilot,
 2027-01-01,selected-2nd-round-hr-call,interview_call_0101,copilot,claude-opus-5.5,35,3298578,3065186,233316,21129,7778,3319707,118415,96.5,2.203,copilot,

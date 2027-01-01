@@ -3,7 +3,7 @@ import type {Theme} from './theme';
 // (served through renderer/public symlinks: assets/ and work/).
 
 export type Word = {w: string; s: number; e: number; hl?: boolean};
-export type CaptionChunk = {s: number; e: number; words: Word[]};
+export type CaptionChunk = {s: number; e: number; words: Word[]; speaker?: string};
 
 export type CaptionsData = {
   style?: 'bold-caps' | 'minimal' | 'boxed' | 'cine';
@@ -14,6 +14,10 @@ export type CaptionsData = {
   upper?: boolean; // force / disable ALL CAPS (default by style)
   weight?: number;
   italic?: boolean;
+  x?: number; // horizontal centre of the caption block, 0..1 (default 0.5)
+  w?: number; // caption block width px (default: frame width - 180)
+  align?: 'center' | 'left';
+  speakers?: Record<string, {label?: string; color?: string}>; // "[I] text" chunks in captions.txt -> label + colour
   color?: string; // text colour (keywords keep the theme accent)
   bg?: string; // boxed style: pill background
   chunks: CaptionChunk[];
@@ -59,7 +63,8 @@ export type Edit = {
   // split (0..1): camera only below this line, `panel` (paper | dark | CSS) above it - split-screen explainer layout
   // fit 'panel': split-screen camera video is fitted to the bottom panel (square face crops) instead of a full frame
   // frame: the camera in a card on a full-frame `panel` (default linen) instead of filling the frame
-  source?: {video: string; anchorY?: number; split?: number; panel?: string; fit?: 'panel'; frame?: CameraFrame};
+  // size: the camera video's own [w, h] when it differs from the composition (vertical camera in a 16:9 long-form)
+  source?: {video: string; anchorY?: number; split?: number; panel?: string; fit?: 'panel'; frame?: CameraFrame; size?: [number, number]};
   background?: 'dark' | 'grid' | 'space' | 'none'; // space: starfield + nebula, with film grain + vignette over the frame
   // circular talking-head bubble (e.g. lip-synced clone), synced to t = 0; centre x/y (0..1), size px
   face?: {video: string; x?: number; y?: number; size?: number; ring?: string; hide?: {s: number; e: number}[]};

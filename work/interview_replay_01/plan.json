@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "title": "Interview Replay #01 (pilot): cold open + chapters 1-3",
+    "handle": "@theboringfounder",
+    "notes": "Long-form 16:9. assembled.mp4 from work/interview_replay_01/assemble.py (EDL by word index of work/interview_breakdown_01). Blueprint: work/yt_growth_2027/interview-breakdown-01-blueprint.md. Interviewer kept anonymous. Text-only breakdowns."
+  },
+  "theme": "tech",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "tail": 0,
+  "source": {
+    "video": "work/interview_replay_01/video.mp4",
+    "size": [
+      1080,
+      1920
+    ],
+    "panel": "radial-gradient(110% 80% at 70% 10%, #1a1c21 0%, #0b0c0e 65%)",
+    "anchorY": 0.28,
+    "frame": {
+      "border": 0,
+      "radius": 28,
+      "tape": false,
+      "eye": 0.3,
+      "keys": [
+        {
+          "t": 0,
+          "x": 0.19,
+          "y": 0.5,
+          "w": 640,
+          "h": 1000,
+          "rot": 0,
+          "zoom": 1
+        }
+      ]
+    }
+  },
+  "voice": "work/interview_replay_01/voice.wav",
+  "zooms": [],
+  "progressBar": false,
+  "music": {
+    "name": "lofi_sweet_september",
+    "gain_db": -24
+  },
+  "captions": {
+    "file": "captions.txt",
+    "style": "minimal",
+    "upper": false,
+    "size": 36,
+    "weight": 600,
+    "active": "none",
+    "x": 0.672,
+    "w": 1140,
+    "y": 0.905,
+    "align": "left",
+    "speakers": {
+      "I": {
+        "label": "Interviewer",
+        "color": "#8FB4FF"
+      },
+      "S": {
+        "label": "Sachin",
+        "color": "#FFFFFF"
+      }
+    }
+  },
+  "overlays": [
+    {
+      "type": "stat",
+      "s": 0.1,
+      "e": "@17e",
+      "x": 0.672,
+      "y": 0.46,
+      "kicker": "THE INTERVIEWER, ON HIS COMPANY",
+      "value": "$500",
+      "label": "AI BUDGET PER ENGINEER",
+      "sub": "every month, by default",
+      "scale": 1.7
+    },
+    {
+      "type": "chapter",
+      "s": "@18",
+      "e": "@50e",
+      "y": 0.46,
+      "kicker": "The interviewer, on AI-first teams",
+      "title": "“Coding has become\na *commodity*.”",
+      "size": 80,
+      "sub": "“Why put human energy on what you can buy with money?”"
+    },
+    {
+      "type": "qcard",
+      "s": "@51",
+      "e": 42.2,
+      "y": 0.3,
+      "label": "The product case",
+      "text": "Conversion is *stuck at 20% for two quarters*. What do you do?",
+      "markAt": "@57"
+    },
+    {
+      "type": "notes",
+      "s": "@74",
+      "e": 42.2,
+      "y": 0.66,
+      "h": 200,
+      "items": [
+        {
+          "text": "Straight to solutions. *No diagnosis yet.*",
+          "kind": "bad",
+          "at": "@103"
+        }
+      ]
+    },
+    {
+      "type": "dim",
+      "s": 42.2,
+      "e": 45.2,
+      "strength": 0.7
+    },
+    {
+      "type": "grade",
+      "s": 42.2,
+      "e": 45.2,
+      "grade": "C",
+      "label": "The product case",
+      "note": "Here's why, and *what I'd say now.*"
+    },
+    {
+      "type": "dim",
+      "s": 45.2,
+      "e": 51.7,
+      "strength": 0.93
+    },
+    {
+      "type": "chapter",
+      "s": 45.2,
+      "e": 51.7,
+      "x": 0.5,
+      "y": 0.46,
+      "w": 1560,
+      "size": 88,
+      "kicker": "Real interview · 6.5 years full-stack · round 1",
+      "title": "I recorded my interview.\nThen I *graded every answer.*",
+      "sub": "Pause at ⏸ and answer before I do. The grades fill in at the top."
+    },
+    {
+      "type": "hud",
+      "s": 51.7,
+      "e": "@251e",
+      "chapter": "CH 01 · Intro",
+      "title": "The 30-second intro",
+      "slots": 9,
+      "grades": [
+        {
+          "label": "Intro",
+          "g": "B",
+          "at": "@251e+0.3"
+        },
+        {
+          "label": "Stack",
+          "g": "B-",
+          "at": "@443e+0.3"
+        },
+        {
+          "label": "Alerts",
+          "g": "C+",
+          "at": 368.5
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "s": 51.7,
+      "e": 54.4,
+      "kicker": "Chapter 01",
+      "title": "The *30-second* intro",
+      "sub": "Round 1 · introductory"
+    },
+    {
+      "type": "qcard",
+      "s": 54.4,
+      "e": "@251e",
+      "text": "Let's start with a short *30-second introduction*."
+    },
+    {
+      "type": "notes",
+      "s": "@122",
+      "e": "@251e",
+      "y": 0.67,
+      "items": [
+        {
+          "text": "Years, role and team size in *15 seconds*",
+          "kind": "good",
+          "at": "@159"
+        },
+        {
+          "text": "Clear domain: signals for *US Nasdaq traders*",
+          "kind": "good",
+          "at": "@191"
+        },
+        {
+          "text": "Founding engineer before: *built the micro-frontend architecture*",
+          "kind": "info",
+          "at": "@227"
+        },
+        {
+          "text": "No outcome yet: *what did any of it achieve?*",
+          "kind": "bad",
+          "at": "@250"
+        }
+      ]
+    },
+    {
+      "type": "grade",
+      "s": "@251e",
+      "e": "@251e+3.0",
+      "grade": "B",
+      "label": "The intro",
+      "note": "Add one proof: *who → scope → one result → what's next*"
+    },
+    {
+      "type": "hud",
+      "s": "@252",
+      "e": "@443e",
+      "chapter": "CH 02 · Stack & role",
+      "title": "Stack and ownership",
+      "slots": 9,
+      "grades": [
+        {
+          "label": "Intro",
+          "g": "B",
+          "at": "@251e+0.3"
+        },
+        {
+          "label": "Stack",
+          "g": "B-",
+          "at": "@443e+0.3"
+        },
+        {
+          "label": "Alerts",
+          "g": "C+",
+          "at": 368.5
+        }
+      ]
+    },
+    {
+      "type": "qcard",
+      "s": "@251e+3.0",
+      "e": "@272",
+      "text": "Mostly backend, frontend, *or both*?"
+    },
+    {
+      "type": "qcard",
+      "s": "@272",
+      "e": "@324",
+      "text": "What's your *tech stack*?"
+    },
+    {
+      "type": "notes",
+      "s": "@278",
+      "e": "@323e+0.6",
+      "y": 0.67,
+      "items": [
+        {
+          "text": "9 tools in 18 seconds. *A list doesn't stick.*",
+          "kind": "bad",
+          "at": "@308"
+        },
+        {
+          "text": "Tie each tool to a job: *React + Next for the dashboard, Python Lambdas for the signals*",
+          "kind": "idea",
+          "at": "@323"
+        }
+      ]
+    },
+    {
+      "type": "qcard",
+      "s": "@324",
+      "e": "@443e",
+      "text": "Which part of the Finsoft system do *you own*?"
+    },
+    {
+      "type": "notes",
+      "s": "@344",
+      "e": "@443e",
+      "y": 0.67,
+      "items": [
+        {
+          "text": "Owns the core product: *dashboard UI + backend*",
+          "kind": "good",
+          "at": "@354"
+        },
+        {
+          "text": "*Frontend + backend + DevOps*: no DevOps hire, so he runs deploys",
+          "kind": "good",
+          "at": "@427"
+        },
+        {
+          "text": "Add scale: *services owned, deploys per week, uptime*",
+          "kind": "idea",
+          "at": "@443"
+        }
+      ]
+    },
+    {
+      "type": "grade",
+      "s": "@443e",
+      "e": "@443e+2.6",
+      "grade": "B-",
+      "label": "Stack & role",
+      "note": "Ownership is strong. *Lists aren't.*"
+    },
+    {
+      "type": "hud",
+      "s": "@444",
+      "e": 375.7,
+      "chapter": "CH 03 · The alerting system",
+      "title": "Did it work?",
+      "slots": 9,
+      "grades": [
+        {
+          "label": "Intro",
+          "g": "B",
+          "at": "@251e+0.3"
+        },
+        {
+          "label": "Stack",
+          "g": "B-",
+          "at": "@443e+0.3"
+        },
+        {
+          "label": "Alerts",
+          "g": "C+",
+          "at": 368.5
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "s": "@443e+2.6",
+      "e": "@443e+5.6",
+      "kicker": "Chapter 03",
+      "title": "The *alerting* system",
+      "sub": "A question with a trap in it"
+    },
+    {
+      "type": "qcard",
+      "s": "@443e+5.7",
+      "e": 357.73,
+      "size": 38,
+      "text": "Whenever you ship a feature there's a *target goal*. You track whether it's *achieving that goal*. Walk us through a project.",
+      "markAt": "@487",
+      "tag": "THE REAL QUESTION: DID IT WORK?"
+    },
+    {
+      "type": "dim",
+      "s": 213.07,
+      "e": 218.07,
+      "w": 700,
+      "strength": 0.6
+    },
+    {
+      "type": "pause",
+      "s": 213.07,
+      "e": 218.07,
+      "y": 0.69,
+      "secs": 4,
+      "text": "How would *you* answer?",
+      "sub": "Say it out loud. Then watch mine."
+    },
+    {
+      "type": "notes",
+      "s": "@506",
+      "e": 357.73,
+      "y": 0.69,
+      "size": 32,
+      "items": [
+        {
+          "text": "Problem: traders *research stocks by hand*",
+          "kind": "info",
+          "at": "@568"
+        },
+        {
+          "text": "Piloted with *enterprise customers* first",
+          "kind": "good",
+          "at": "@681"
+        },
+        {
+          "text": "A real latency budget: *under 0.5 s*",
+          "kind": "good",
+          "at": "@770"
+        },
+        {
+          "text": "*Redis* caching for pushes every 15 min",
+          "kind": "good",
+          "at": "@871"
+        },
+        {
+          "text": "2 minutes in: *how it was built*, never *whether it worked*",
+          "kind": "bad",
+          "at": "@885"
+        }
+      ]
+    },
+    {
+      "type": "dim",
+      "s": 357.73,
+      "e": 375.73,
+      "w": 700,
+      "strength": 0.6
+    },
+    {
+      "type": "breakdown",
+      "s": 357.73,
+      "e": 375.73,
+      "y": 0.55,
+      "kicker": "Breakdown · chapter 03",
+      "title": "The alerting system",
+      "blocks": [
+        {
+          "kicker": "What he asked",
+          "tone": "info",
+          "at": 358.2,
+          "text": "You shipped a feature with a target goal. *Did it achieve it?*"
+        },
+        {
+          "kicker": "What I answered",
+          "tone": "bad",
+          "at": 361.0,
+          "text": "*How it was built*: Lambdas, Elasticsearch, Redis, loads under 0.5 s. Great detail, but the goal and the result never came up."
+        },
+        {
+          "kicker": "Stronger answer",
+          "tone": "better",
+          "at": 365.0,
+          "steps": [
+            {
+              "text": "Goal",
+              "sub": "stop manual research"
+            },
+            {
+              "text": "Shipped",
+              "sub": "alerts on strong signals"
+            },
+            {
+              "text": "Metric",
+              "sub": "before → after"
+            },
+            {
+              "text": "Learned",
+              "sub": "what I'd change"
+            }
+          ]
+        }
+      ],
+      "grade": {
+        "value": "C+",
+        "at": 368.5
+      },
+      "lesson": {
+        "text": "Answer the question they asked. Then the one you wanted.",
+        "at": 370.5
+      }
+    }
+  ]
+}

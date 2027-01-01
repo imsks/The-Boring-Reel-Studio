@@ -70,9 +70,10 @@ export const frameAt = (t: number, keys: FrameKey[]): Layout => {
   return mix(from, to, to === full[0] ? 1 : easeInOut(prog(t, to.t, to.ease)));
 };
 
-const FramedCamera: React.FC<{src: string; frame: CameraFrame; zooms?: Zoom[]; anchorY: number; srcFrames: number}> = ({
+const FramedCamera: React.FC<{src: string; frame: CameraFrame; zooms?: Zoom[]; anchorY: number; srcFrames: number; size?: [number, number]}> = ({
   src,
   frame,
+  size,
   zooms,
   anchorY,
   srcFrames,
@@ -85,10 +86,11 @@ const FramedCamera: React.FC<{src: string; frame: CameraFrame; zooms?: Zoom[]; a
   const r = frame.radius ?? 30;
   const iw = f.w - 2 * b;
   const ih = f.h - 2 * b;
-  // cover the card (camera video = composition size), eye line at `eye` of the card height, centred horizontally
-  const s = Math.max(iw / width, ih / height) * f.zoom * zoomAt(t, zooms);
-  const vw = width * s;
-  const vh = height * s;
+  // cover the card (camera video = composition size unless source.size says otherwise), eye line at `eye` of the card
+  const [sw, sh] = size ?? [width, height];
+  const s = Math.max(iw / sw, ih / sh) * f.zoom * zoomAt(t, zooms);
+  const vw = sw * s;
+  const vh = sh * s;
   const left = clamp(iw / 2 - vw / 2, iw - vw, 0);
   const top = clamp((frame.eye ?? 0.42) * ih - anchorY * vh, ih - vh, 0);
   const video = <OffthreadVideo src={staticFile(src)} muted style={{position: 'absolute', left, top, width: vw, height: vh}} />;
@@ -211,7 +213,7 @@ export const Reel: React.FC<Edit & {sourceDuration?: number}> = (edit) => {
           {pages.map((o, i) => (
             <OverlayLayer key={`p${i}`} o={o} theme={theme} />
           ))}
-          <FramedCamera src={edit.source.video} frame={framed} zooms={edit.zooms} anchorY={anchorY} srcFrames={srcFrames} />
+          <FramedCamera src={edit.source.video} frame={framed} zooms={edit.zooms} anchorY={anchorY} srcFrames={srcFrames} size={edit.source.size} />
         </>
       ) : edit.source ? (
         <>

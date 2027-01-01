@@ -1,7 +1,7 @@
 """Everything before the plan: a raw video becomes a project (proxy video, clean voice, transcript, contact sheet).
 
   start      = prepare + transcribe + contact sheet, in one call
-  prepare    raw video -> work/<name>/ video.mp4 (1080x1920, CFR, BT.709), voice.wav (-16 LUFS), audio16k.wav, meta.json;
+  prepare    raw video -> work/<name>/ video.mp4 (1080x1920 or --size, CFR, BT.709), voice.wav (-16 LUFS), audio16k.wav, meta.json;
              tighten=S cuts pauses longer than S s (raw takes); keep="A-B,C-D" keeps only those source ranges (best takes)
   transcribe words.json [{"i","w","s","e","p"}] + words.txt ("[i0-i1] s-e | word(i) ...", what the agent reads).
              Audio is cut at silences into <= 12 s pieces: whisper's 30 s windows drop or *translate* code-mixed
@@ -45,7 +45,7 @@ def parse_ranges(keep: str) -> list[tuple[float, float]]:
 
 
 def prepare(src, name: str, fps: int = 30, start: float = 0.0, end: float = 0.0, tighten: float = 0.0,
-            keep: str = '', crf: int = 14) -> Project:
+            keep: str = '', crf: int = 14, size: str = '1080x1920') -> Project:
     src = Path(src).expanduser().resolve()
     if not src.exists():
         raise ReelError(f'{src} not found')
@@ -60,8 +60,9 @@ def prepare(src, name: str, fps: int = 30, start: float = 0.0, end: float = 0.0,
         raise ReelError(f'{src.name} has no video stream (for a voice recording use: reel voice import)')
     full_range = v.get('color_range') == 'pc'
 
-    scale = (f"scale=1080:1920:force_original_aspect_ratio=increase:in_range={'full' if full_range else 'limited'}"
-             ":out_range=limited:out_color_matrix=bt709,crop=1080:1920")
+    w, h = (int(x) for x in size.lower().split('x'))
+    scale = (f"scale={w}:{h}:force_original_aspect_ratio=increase:in_range={'full' if full_range else 'limited'}"
+             f":out_range=limited:out_color_matrix=bt709,crop={w}:{h}")
     ranges = parse_ranges(keep) if keep else [(start, end)]
     if tighten > 0 or keep:
         segs = [g for s, e in ranges for g in (keep_segments(src, s, e, tighten) if tighten > 0 else [(s, e)])]
@@ -83,7 +84,7 @@ def prepare(src, name: str, fps: int = 30, start: float = 0.0, end: float = 0.0,
                  out / 'voice.wav')
     media.ffmpeg('-i', out / 'voice.wav', '-ar', '16000', '-ac', '1', out / 'audio16k.wav')
     dur = media.duration(out / 'video.mp4')
-    meta = {'source': str(src), 'duration': round(dur, 3), 'fps': fps, 'cuts': segs if tighten > 0 or keep else []}
+    meta = {'source': str(src), 'duration': round(dur, 3), 'fps': fps, 'size': [w, h], 'cuts': segs if tighten > 0 or keep else []}
     (out / 'meta.json').write_text(json.dumps(meta, indent=1))
     removed = sum(e - s for s, e in ranges) - dur
     note = [f'{len(ranges)} kept ranges'] if keep else []

@@ -1,0 +1,133 @@
+0-7 | [I] So each one like has right now by
+8-11 | [I] default $500 plan. Okay.
+12-17 | [I] On Claude subscription they can use.
+18-25 | [I] Coding has become a commodity kind of thing.
+26-31 | [I] Just you pay and use it.
+32-39 | [I] Like how, why to put a human energy
+40-47 | [I] and resource on the same that you can
+48-50 | [I] buy with money.
+51-58 | [I] And you are flattened for two quarters at
+59-62 | [I] the 20% only.
+63-70 | [I] So what do you do in order to
+71-73 | [I] make it happen?
+74-80 | [S] So just have to increase the subscriptions,
+81-88 | [S] right? So basically what I am thinking for
+89-91 | [S] boring education, right?
+92-99 | [S] At this point is if users are retaining
+100-105 | [S] And you can expand the market.
+106-113 | [I] So initially we'll do a short 30 second
+114-120 | [I] introduction and then we can go ahead.
+121-121 | [S] Sure.
+122-127 | [S] Yeah, so my name is Sachin.
+128-133 | [S] I am a full stack engineer.
+134-141 | [S] It's been six and a half years working
+142-143 | [S] in tech.
+144-152 | [S] Currently, I'm at Finsoft where I'm leading a team
+153-159 | [S] of three engineers in my platform team.
+160-167 | [S] And it's been three and a half years
+168-172 | [S] working at Finsoft as well.
+173-179 | [S] We are building a sentiment analysis product,
+180-187 | [S] which empowers, you know, providing signals to US
+188-191 | [S] Nasdaq investors and traders.
+192-199 | [S] And before that, I had been part of
+200-207 | [S] founding engineer role with Another company that was
+208-213 | [S] called Sara, where I was the,
+214-221 | [S] you know, the person who built the micro-frontend
+222-227 | [S] architecture around it and then
+228-235 | [S] Owned the couple of places where like microservices
+236-242 | [S] like integration services and all of that.
+243-250 | [S] So that's what I've majorly done into it.
+251-251 | [S] Yeah.
+252-260 | [I] So you majorly worked on the backend part,
+261-265 | [I] frontend, or both?
+266-271 | [S] It's a combination of both actually.
+272-277 | [I] So what was your tech stack?
+278-284 | [S] My tech stack has been into React,
+285-292 | [S] Node, Next, Python side, I've built things with
+293-296 | [S] Django, Flask, and FastAPI.
+297-304 | [S] With AI, I've been doing things with LangChain
+305-308 | [S] and LangGraph and all.
+309-316 | [S] And apart from that, I've done some Golang
+317-323 | [S] work, like open source work as well.
+324-331 | [I] So can you more tell me about like
+332-339 | [I] Finsoft, which part of the system you worked
+340-343 | [I] on, currently working on?
+344-351 | [S] Yes. So I majorly have contributed most into
+352-354 | [S] the dashboard side.
+355-362 | [S] This is the core product that we have
+363-367 | [S] into the company right now.
+368-373 | [S] It involves building the UI experiences,
+374-381 | [S] building the backend architecture, microservices and all of
+382-386 | [S] that, whatever they are involved.
+387-394 | [S] Including DevOps as well, which means like I've
+395-400 | [S] been part of deployment as well.
+401-408 | [S] So we don't have a DevOps specific person
+409-411 | [S] at the team.
+412-416 | [S] So I am the one.
+417-424 | [S] Managing the backend side of things and as
+425-427 | [S] well as DevOps.
+428-435 | [S] So it's like a combination of all three
+436-443 | [S] of them. Frontend, backend and DevOps, all three.
+444-451 | [I] So which project can you elaborate more on
+452-459 | [I] like user side of things you worked on?
+460-463 | [I] How is it like?
+464-469 | [I] So whenever you work on feature,
+470-474 | [I] there is some target goal.
+475-478 | [I] We keep in mind.
+479-484 | [I] When ship it, we track it,
+485-492 | [I] it is achieving that goal or not and
+493-500 | [I] everything. So can you walk us through any
+501-505 | [I] project you worked on, say?
+506-513 | [S] Sure, I can tell you the recent one.
+514-521 | [S] So we basically build an alerting system for
+522-529 | [S] Finsoft where we were helping users find out
+530-537 | [S] You know, find out which signals are very
+538-545 | [S] strong and they can be converted to something
+546-553 | [S] like, you know, buy or sell signal for
+554-561 | [S] the users. So they don't have to invest
+562-568 | [S] their energy into researching about a stock.
+569-575 | [S] Now this is a pretty vague statement.
+576-583 | [S] Now if you have to build something on
+584-591 | [S] that, what we did is we started off
+592-599 | [S] building the front end and the back end
+600-602 | [S] architecture around it.
+603-610 | [S] What would it need into the front end?
+611-618 | [S] What would it need into the back end?
+619-626 | [S] And we decided that we will be moving
+627-634 | [S] ahead with serverless functions because it's like a
+635-639 | [S] fairly simple process to follow.
+640-647 | [S] We already had Lambda functions involved into it.
+648-652 | [S] AWS Lambda functions and all.
+653-659 | [S] And then we are using primary databases,
+660-667 | [S] Elasticsearch. And so this is like the base
+668-675 | [S] version we developed and we tested out with
+676-681 | [S] couple of, you know, enterprise customers.
+682-689 | [S] And then we moved with other details like
+690-695 | [S] upgrading it with custom— You know,
+696-703 | [S] so there are like settings where you can
+704-711 | [S] manipulate as a user to decide if you
+712-719 | [S] want to get a certain kind of a
+720-727 | [S] stock or certain kind of number that you
+728-731 | [S] have in your mind.
+732-737 | [S] And if it is matching that.
+738-745 | [S] It will make an alert or if it
+746-753 | [S] is not, then it will not make an
+754-759 | [S] alert. So it's like a fairly
+760-767 | [S] Complex process where you have to showcase everything
+768-776 | [S] within 0.5 seconds because user is going to
+777-782 | [S] open the dashboard for entire day.
+783-790 | [S] At the same time you also have to
+791-797 | [S] Keep pushing the notifications to the dashboard.
+798-803 | [S] Every 15 minutes as well.
+804-811 | [S] So we had to implement a caching layer
+812-816 | [S] on the top of it.
+817-824 | [S] And so it involved frontend with React and
+825-832 | [S] Next. And then it involved the backend that
+833-837 | [S] was in Python, Lambda functions.
+838-844 | [S] That also involved the database as Elasticsearch.
+845-852 | [S] It involved another microservices involved like user microservice,
+853-860 | [S] user authentication one and the stock microservice as
+861-868 | [S] well. Apart from that we added a caching
+869-871 | [S] layer with Redis.
+872-879 | [S] So Redis was also there into the picture.
+880-885 | [S] So it's like a complete system.

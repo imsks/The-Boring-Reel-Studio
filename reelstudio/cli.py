@@ -21,7 +21,7 @@ def cmd_start(a):
     from .prepare import start
 
     start(a.video, a.name, load_profile(), language=a.lang, prompt=a.prompt, engine=a.engine, sheet=not a.no_sheet,
-          fps=a.fps, start=a.start, end=a.end, tighten=a.tighten, keep=a.keep, crf=a.crf)
+          fps=a.fps, start=a.start, end=a.end, tighten=a.tighten, keep=a.keep, crf=a.crf, size=a.size)
 
 
 def cmd_transcribe(a):
@@ -291,6 +291,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('--end', type=float, default=0.0, help='0 = until the end')
     p.add_argument('--fps', type=int, default=30)
     p.add_argument('--crf', type=int, default=14)
+    p.add_argument('--size', default='1080x1920', help='proxy WxH; 1920x1080 for long-form YouTube (plan: "width"/"height")')
     p.add_argument('--lang', help='spoken language (default: studio.json)')
     p.add_argument('--prompt', help='transcription hint: names and jargon, in the spoken script (Devanagari for Hindi)')
     p.add_argument('--engine', help='mlx-whisper | faster-whisper (default: studio.json, auto)')
