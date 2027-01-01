@@ -274,3 +274,93 @@ reference clips the speech engine imitates · **voice model** the trained RVC mo
 like you · **clone** consent + footage + voice profile + voice model + face library of one person · **driving clips**
 one framed face clip per sentence, the input for lip-sync · **eval case / run / golden** a fixed test clip, one
 model's attempt, the approved edit it is scored against.
+
+## 16. Growth Studio dashboard
+
+`reelstudio/dashboard/`: a local web app + daemon for YouTube and Instagram (plan → package → thumbnails → publish →
+measure → mentor). Stdlib only (`http.server`, `sqlite3`, `urllib`); the UI is `static/` (HTML + vanilla JS, no build).
+
+```bash
+./reel dashboard [--port 4750] [--no-open] [--no-scheduler]   # serve on 127.0.0.1 (4747/4748 belong to another app)
+./reel dashboard --install | --uninstall | --status            # macOS LaunchAgent / Linux systemd --user unit
+./reel items list | add "<title>" [--platform ...] | import      # import = work/*/plan.json + output/<kebab>.mp4
+./reel items check <item-id> [--platform youtube_long]          # pre-publish checks; exit 1 if a required one fails
+./reel publish <item-id> --platform youtube_long [--schedule 2027-01-10T18:00] [--privacy private] --yes
+./reel publish <item-id> --platform instagram_reel --url <post> [--date YYYY-MM-DD] --yes
+./reel thumbnail <item-id> --at 12.5 --text "Graded *every* answer" [--stamp C] [--side right] [--choose]
+```
+
+**Data.** `~/.config/reelstudio/` (`REEL_HOME` overrides; 0700): `studio.db` (SQLite, WAL), `youtube_client.json` +
+`youtube_token.json` (0600, never logged, never in the repo), `logs/`, `thumbnails/<item>/` for items without a
+project. Tables: `items` (title, idea, pillar, project, source, outputs, blueprint, research notes, checklist),
+`targets` (platform `youtube_long|youtube_short|instagram_reel`, account, status, file, url, external_id,
+scheduled_at, published_at), `packages` (per target: titles with scores, title, description, chapters, tags, pinned
+comment), `thumbnails`, `metrics` (snapshots: `youtube` from sync, `manual` for Instagram), `tasks` (unique `key`,
+so a reminder is created once), `jobs` (kind, status, log, draft, result), `settings`, `videos` (YouTube cache),
+`quota`. Statuses: Idea → Script/Record → Editing → Storyboard → Rendered → Packaged → Scheduled → Published →
+Reviewed; Scheduled/Published need the upload/URL that makes them true. Publishing adds tasks at 24 h / 48 h / 7 d.
+
+**Checks** (`checks.py`, shared by the UI and `reel items check`). Required: title ≤ 60 chars; long-form: thumbnail
+exactly 1280×720 and < 2 MB with ≤ 4 words, a description hook in the first 150 chars, chapters from 0:00 (≥ 3, each
+≥ 10 s, the last ≥ 10 s before the end), end screen ticked; Shorts: a `youtu.be/…` link back to the long-form;
+all: captions (an .srt/.vtt in the project, or ticked), consent, facts. Warning only: "title delivered in the first
+60 s". Publishing needs every required check, YouTube connected, and an explicit confirm (`--yes` / the dialog).
+
+**Agent jobs** (`agent.py`). One background worker runs Settings → `agent_command`, a JSON list with `{prompt}` (and
+optional `{root}`), in the studio folder; stdout → the draft, stderr → the log; timeout `agent_timeout` (1800 s).
+Default (GitHub Copilot CLI, non-interactive, read-only):
+`copilot -p {prompt} -s --no-color --no-ask-user --allow-tool read --allow-tool "shell(./reel:*)" --allow-tool url
+--deny-tool write --deny-tool "shell(git push)"`. Presets in the UI for `claude -p`, `codex exec --sandbox read-only`,
+`gemini -p`. Prompts only pass inputs + the output shape and point at the skills (`skills/package`,
+`skills/viral-research`, `skills/channel-review`, `agents/PROTOCOL.md`); the reply ends with one ```json block.
+Job states: queued → running → draft | failed → applied (approve; the draft may be edited first) | rejected. Approving
+a `package` draft writes the package; `research` appends to the item's notes; `weekly_review` adds its 3 actions as
+tasks. Uploads, syncs and thumbnail renders are jobs too (done/failed + log). Tests inject a fake runner.
+
+**Thumbnails** (`thumbnails.py`). ffmpeg grabs a frame (`--at`), the Remotion composition `Thumbnail`
+(`renderer/src/Thumbnail.tsx`: ink #0E0E0E, lime #C8F73E, Montserrat 900 uppercase, `*word*` = accent, stamp badge)
+renders it with `npx remotion still` (~10 s) to `work/<project>/thumbnails/*.png`; over 2 MB → JPEG.
+
+**YouTube** (`youtube.py`, all HTTP through a `Transport`; `FakeTransport` in tests). OAuth for an installed app:
+loopback redirect `http://127.0.0.1:<port>/oauth/callback`, PKCE S256, `state` checked, offline refresh token.
+Scopes: `youtube.upload`, `youtube.force-ssl`, `yt-analytics.readonly`. Data API: resumable `videos.insert`
+(`status.privacyStatus`, `status.publishAt` → private until then), `thumbnails.set`, `playlistItems.insert`,
+`channels`/`playlistItems`/`videos` list, `commentThreads` (unanswered > 24 h), `search` (Research: outlier = views ÷
+median views of the channel's last 15 uploads). Analytics API `reports.query`: views, estimatedMinutesWatched,
+averageViewDuration, subscribersGained per video; `audienceWatchRatio` by `elapsedVideoTimeRatio` for the latest 10
+videos; the 3 steepest drops get the transcript line from `work/<p>/words.json`. Reporting API: a
+`channel_reach_basic_a1` job, its daily CSVs → thumbnail impressions + CTR (first report ~48 h after the job is
+created). Quota: 10,000 units/day (reset midnight PT), upload 1,600, thumbnail 50, playlist 50, search 100, lists 1;
+tracked per day in `quota`, checked before an upload. Not in the API → links to YouTube Studio: Test & Compare
+thumbnails, end-screen elements, pinning the comment.
+
+**Connecting YouTube (one time, ~10 min, free).**
+1. [console.cloud.google.com](https://console.cloud.google.com/projectcreate) → new project (no billing needed).
+2. APIs & Services → Library → enable **YouTube Data API v3**, **YouTube Analytics API**, **YouTube Reporting API**.
+3. OAuth consent screen (in newer consoles: Google Auth Platform → Branding / Audience): **External**, app name +
+   your email, add yourself as a **test user**. In "Testing" the refresh token expires after 7 days → press Connect
+   again (or publish the app; a personal app with only you as user needs no verification to keep working for you).
+4. Credentials (Clients) → Create → **OAuth client ID** → **Desktop app** → download the JSON.
+5. Dashboard → Settings → YouTube: paste the JSON → Save → **Connect** → choose the channel's account → allow.
+
+**Daemon** (`scheduler.py`, a thread in `reel dashboard`; every minute): YouTube sync every 6 h when connected; the
+weekly Analyst + Mentor review on Sunday (agent job with the channel summary, `skills/channel-review/SKILL.md`);
+reminders: a target waiting in Storyboard, comments unanswered > 24 h, CTR < 3 % 48 h after publishing (swap the
+thumbnail), a video under 48 h old at ≥ 2× the channel median (make a follow-up/Short). `--install` writes
+`~/Library/LaunchAgents/com.reelstudio.dashboard.plist` (RunAtLoad, KeepAlive, logs in `~/.config/reelstudio/logs/`)
+and loads it with `launchctl bootstrap gui/<uid>`; on Linux `~/.config/systemd/user/reelstudio-dashboard.service`.
+
+**API** (JSON; every POST/PUT/PATCH/DELETE needs `X-Reel: 1` and a same-origin `Origin`; the `Host` must be
+127.0.0.1/localhost). `GET /api/state · /api/items · /api/items/<id>` (targets with package, checks, metrics;
+thumbnails, jobs, tasks, blueprint) `· /api/targets/<id>/checks · /api/jobs[?item_id=&kind=] · /api/jobs/<id> ·
+/api/analytics · /api/mentor · /api/tasks · /api/settings · /api/youtube · /api/thumbnails/<id>/image`;
+`POST /api/items · /api/items/import · /api/items/<id>/checklist {key, value} · /api/items/<id>/targets ·
+/api/items/<id>/thumbnails {at, text, stamp, side} · /api/items/<id>/agent {kind: package|research, target_id} ·
+/api/targets/<id>/move {status} · /api/targets/<id>/publish {confirm: true, schedule, privacy} ·
+/api/targets/<id>/published {url, date, account} · /api/targets/<id>/metrics {views, likes, ...} ·
+/api/thumbnails/<id>/choose · /api/jobs/<id>/approve {draft?} · /api/jobs/<id>/reject · /api/research {topic, youtube,
+item_id} · /api/mentor/run · /api/tasks/<id>/done · /api/youtube/client {json} · /api/youtube/connect ·
+/api/youtube/disconnect · /api/youtube/sync`; `PATCH /api/items/<id> · /api/targets/<id>`; `PUT
+/api/targets/<id>/package · /api/settings`; `DELETE /api/items/<id> · /api/targets/<id>`. `GET /media?path=output/…`
+serves previews (Range requests) only for files inside `output/` and `work/` after resolving `..` and symlinks.
+Tests: `tests/test_dashboard.py` (no network, no agent CLI, no render).

@@ -39,6 +39,18 @@ def cmd_align(a):
     print(f'{len(align(a.wav, a.lang or p.language, p.transcriber))} words -> {Path(a.wav).parent}/words.txt')
 
 
+def cmd_longform(a):
+    from . import longform
+    from .studio import Project
+
+    if a.action == 'find':
+        longform.find_cmd(a.target, a.phrases)
+    elif a.action == 'assemble':
+        longform.assemble(Project.at(a.target))
+    else:
+        longform.captions(Project.at(a.target))
+
+
 def cmd_sheet(a):
     from .media import contact_sheet
 
@@ -267,6 +279,32 @@ def cmd_eval(a):
         report.publish()
 
 
+# --- growth studio: dashboard, items, publishing (reelstudio/dashboard/) ----------------------------------------------
+
+def cmd_dashboard(a):
+    from .dashboard import commands
+
+    return commands.dashboard(a)
+
+
+def cmd_items(a):
+    from .dashboard import commands
+
+    return commands.items(a)
+
+
+def cmd_publish(a):
+    from .dashboard import commands
+
+    return commands.publish(a)
+
+
+def cmd_thumbnail(a):
+    from .dashboard import commands
+
+    return commands.thumbnail(a)
+
+
 # --- the parser ---------------------------------------------------------------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
@@ -304,6 +342,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = cmd('align', cmd_align, 'script-first word timings for a voiceover (needs <wav>.segments.json)')
     p.add_argument('wav')
     p.add_argument('--lang')
+    p = cmd('longform', cmd_longform, '16:9 long-form: find phrases, assemble a cut (cut.json), speaker captions (skills/edit-longform)')
+    p.add_argument('action', choices=['find', 'assemble', 'captions'])
+    p.add_argument('target', help='work/<p> (or a words.json for find)')
+    p.add_argument('phrases', nargs='*', help='find: phrases to locate')
     p = cmd('sheet', cmd_sheet, 'contact sheet (timestamped frame grid) of any video')
     p.add_argument('video')
     p.add_argument('-o', '--out', required=True)
@@ -474,6 +516,45 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('case')
     p.add_argument('--rater')
     g.add_parser('report', help='rebuild evals/README.md and report.html')
+
+    # growth studio (docs/TECHNICAL.md "Growth Studio dashboard")
+    platforms = ['youtube_long', 'youtube_short', 'instagram_reel']
+    p = cmd('dashboard', cmd_dashboard, 'Growth Studio: the local dashboard on 127.0.0.1 (pipeline, packages, YouTube, mentor)')
+    p.add_argument('--port', type=int, default=4750)
+    p.add_argument('--no-open', action='store_true', help="don't open the browser")
+    p.add_argument('--no-scheduler', action='store_true', help='no background sync, weekly review or reminders')
+    x = p.add_mutually_exclusive_group()
+    x.add_argument('--install', action='store_true', help='keep it running: macOS LaunchAgent / Linux systemd --user unit')
+    x.add_argument('--uninstall', action='store_true')
+    x.add_argument('--status', action='store_true')
+    g = group('items', 'content items of the dashboard: list, add, import work/ projects, pre-publish checks', cmd_items)
+    g.add_parser('list', help='every item with its platforms and status')
+    p = g.add_parser('add', help='a new item (idea)')
+    p.add_argument('title')
+    p.add_argument('--platform', action='append', choices=platforms, help='repeatable; default youtube_long')
+    p.add_argument('--account', default='', help='Instagram account, e.g. @theboringfounder')
+    p.add_argument('--idea', default='')
+    p.add_argument('--pillar', default='')
+    p.add_argument('--project', default='', help='work/<name>')
+    g.add_parser('import', help='work/*/plan.json + output/*.mp4 -> items (once per project)')
+    p = g.add_parser('check', help='pre-publish checks; exits 1 when a required check fails')
+    p.add_argument('item', type=int)
+    p.add_argument('--platform', choices=platforms, help='default: every platform of the item')
+    p = cmd('publish', cmd_publish, 'upload to YouTube (checks must pass) or mark an Instagram post as published')
+    p.add_argument('item', type=int)
+    p.add_argument('--platform', required=True, choices=platforms)
+    p.add_argument('--schedule', help='YouTube: ISO time to go public, e.g. 2027-01-10T18:00 (local) or ...+05:30')
+    p.add_argument('--privacy', choices=['private', 'unlisted', 'public'], help='YouTube without --schedule (default: Settings)')
+    p.add_argument('--url', help='Instagram: the post URL')
+    p.add_argument('--date', help='Instagram: YYYY-MM-DD (default today)')
+    p.add_argument('--yes', action='store_true', help='confirm: nothing is published without it')
+    p = cmd('thumbnail', cmd_thumbnail, 'a 1280x720 template thumbnail: face frame + <= 4 words + stamp (Remotion still)')
+    p.add_argument('item', type=int)
+    p.add_argument('--at', type=float, required=True, help='seconds into the video for the face frame')
+    p.add_argument('--text', required=True, help='<= 4 words; *word* = accent colour')
+    p.add_argument('--stamp', help='a grade or number, e.g. C or 7/10')
+    p.add_argument('--side', choices=['left', 'right'], help='where the text goes (default: Settings)')
+    p.add_argument('--choose', action='store_true', help='make it the chosen thumbnail')
     return ap
 
 

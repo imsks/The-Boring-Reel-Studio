@@ -1,6 +1,6 @@
 0-7 | [I] So each one like has right now by
-8-11 | [I] default $500 plan. Okay.
-12-17 | [I] On Claude subscription they can use.
+8-10 | [I] default $500 plan.
+11-17 | [I] Okay. On Claude subscription they can use.
 18-25 | [I] Coding has become a commodity kind of thing.
 26-31 | [I] Just you pay and use it.
 32-39 | [I] Like how, why to put a human energy
@@ -17,15 +17,13 @@
 100-105 | [S] And you can expand the market.
 106-113 | [I] So initially we'll do a short 30 second
 114-120 | [I] introduction and then we can go ahead.
-121-121 | [S] Sure.
-122-127 | [S] Yeah, so my name is Sachin.
+121-127 | [S] Sure. Yeah, so my name is Sachin.
 128-133 | [S] I am a full stack engineer.
 134-141 | [S] It's been six and a half years working
-142-143 | [S] in tech.
-144-152 | [S] Currently, I'm at Finsoft where I'm leading a team
-153-159 | [S] of three engineers in my platform team.
-160-167 | [S] And it's been three and a half years
-168-172 | [S] working at Finsoft as well.
+142-149 | [S] in tech. Currently, I'm at Finsoft where I'm
+150-158 | [S] leading a team of three engineers in my platform
+159-166 | [S] team. And it's been three and a half
+167-172 | [S] years working at Finsoft as well.
 173-179 | [S] We are building a sentiment analysis product,
 180-187 | [S] which empowers, you know, providing signals to US
 188-191 | [S] Nasdaq investors and traders.
@@ -33,11 +31,10 @@
 200-207 | [S] founding engineer role with Another company that was
 208-213 | [S] called Sara, where I was the,
 214-221 | [S] you know, the person who built the micro-frontend
-222-227 | [S] architecture around it and then
-228-235 | [S] Owned the couple of places where like microservices
-236-242 | [S] like integration services and all of that.
+222-230 | [S] architecture around it and then Owned the couple
+231-238 | [S] of places where like microservices like integration services
+239-242 | [S] and all of that.
 243-250 | [S] So that's what I've majorly done into it.
-251-251 | [S] Yeah.
 252-260 | [I] So you majorly worked on the backend part,
 261-265 | [I] frontend, or both?
 266-271 | [S] It's a combination of both actually.
@@ -112,10 +109,10 @@
 732-737 | [S] And if it is matching that.
 738-745 | [S] It will make an alert or if it
 746-753 | [S] is not, then it will not make an
-754-759 | [S] alert. So it's like a fairly
-760-767 | [S] Complex process where you have to showcase everything
-768-776 | [S] within 0.5 seconds because user is going to
-777-782 | [S] open the dashboard for entire day.
+754-761 | [S] alert. So it's like a fairly Complex process
+762-770 | [S] where you have to showcase everything within 0.5
+771-778 | [S] seconds because user is going to open the
+779-782 | [S] dashboard for entire day.
 783-790 | [S] At the same time you also have to
 791-797 | [S] Keep pushing the notifications to the dashboard.
 798-803 | [S] Every 15 minutes as well.
@@ -131,3 +128,636 @@
 869-871 | [S] layer with Redis.
 872-879 | [S] So Redis was also there into the picture.
 880-885 | [S] So it's like a complete system.
+886-893 | [I] So, any product, this Sara B2C, or...?
+894-898 | [S] It was B2B2C actually.
+899-905 | [I] So how does, can you explain like,
+906-913 | [I] I see it says, helps manage and reduce
+914-916 | [I] e -commerce return.
+917-923 | [I] Yeah. Yeah. What is the core logic?
+924-929 | [S] So the problem statement, you know,
+930-937 | [S] Shopify merchants face is if somebody purchases a
+938-941 | [S] product, they make money.
+942-948 | [S] If somebody returns it, they lose money.
+949-952 | [S] That's fairly straight problem.
+953-960 | [S] So what we were doing is helping them
+961-968 | [S] with the dashboard and with the widget and
+969-976 | [S] platform. That can be interacted by any of
+977-981 | [S] their users of these merchants.
+982-986 | [S] So basically it's a B,
+987-991 | [S] C part basically in this.
+992-999 | [S] Now they can, they have like a complete
+1000-1007 | [S] workflow where they can decide if they want
+1008-1015 | [S] to return it or maybe exchange it or
+1016-1023 | [S] maybe get some credits in some other way
+1024-1031 | [S] or they can utilize it or all of
+1032-1039 | [S] that. So this is like an entire process
+1040-1047 | [S] was involved into it with the C side.
+1048-1055 | [S] On the business side, we had like a
+1056-1060 | [S] merchant dashboard for the users.
+1061-1068 | [S] And it was also involved with some machine
+1069-1076 | [S] learning part as well, where we would be
+1077-1080 | [S] tracking each and every...
+1081-1088 | [S] You know, input that user is making and
+1089-1093 | [S] then we are flagging each,
+1094-1098 | [S] you know, request that, okay,
+1099-1106 | [S] this request is more like maybe user is
+1107-1114 | [S] highly likely to return this product or something.
+1115-1121 | [S] So there's like a one way to...
+1122-1127 | [I] What we do in the case,
+1128-1135 | [I] like if there is a flag for a
+1136-1143 | [I] return, like... This customer is highly likely to
+1144-1146 | [I] return this product.
+1147-1154 | [S] We would be flagging that to the merchant
+1155-1162 | [S] first. And if they're deciding to move ahead
+1163-1166 | [S] with that as well.
+1167-1174 | [S] Then let's say if they return it right,
+1175-1182 | [S] then we had like integrations involved into it
+1183-1190 | [S] where it would be picked up from their
+1191-1198 | [S] place. Be it international or be it India
+1199-1206 | [S] anywhere. So we had like a couple of
+1207-1212 | [S] integrations involved into it. Like Shopify.
+1213-1218 | [I] How do we track a metric?
+1219-1223 | [I] Like so you need to...
+1224-1231 | [I] Like your product is you are claiming to
+1232-1235 | [I] be reducing order returns.
+1236-1243 | [I] Correct? Right. How do we track that metric?
+1244-1251 | [I] To show the merchant that your product is
+1252-1256 | [I] adding a value, whatever, like,
+1257-1261 | [I] for your subscription, $10, $20,
+1262-1266 | [I] whatever they're paying for, $100,
+1267-1274 | [I] whatever. So how you are showing that value
+1275-1277 | [I] to the customer?
+1278-1285 | [I] Like is there any metric you are tracking
+1286-1286 | [I] for?
+1287-1291 | [S] Yeah, so in product side,
+1292-1299 | [S] we were tracking number of reduced returns basically.
+1300-1307 | [S] So if user is, if the merchant is
+1308-1315 | [S] getting, let's say, 100 returns before using the
+1316-1320 | [S] product, later on when we...
+1321-1327 | [S] We integrated their setup into our product.
+1328-1335 | [S] What happens is that they are getting somewhere
+1336-1339 | [S] between, let's say 60.
+1340-1346 | [S] Now it is the 40 % reduction.
+1347-1353 | [S] So that is how we are tracking.
+1354-1358 | [S] This reduction is also involved.
+1359-1366 | [S] So this whole thing is involved with the
+1367-1371 | [S] workflow that user can create,
+1372-1378 | [S] the merchant can create for the customers.
+1379-1386 | [S] So they can give incentives or some other
+1387-1394 | [S] way to keep them hooked but not returning
+1395-1400 | [S] the product at the same time.
+1401-1408 | [I] Can we... How we show in term of
+1409-1416 | [I] the value, like number of return is the
+1417-1419 | [I] one, right? Yeah.
+1420-1427 | [I] One metric. If I say in term of,
+1428-1435 | [I] uh, Money. The amount of dollars we save
+1436-1442 | [I] if there is something,
+1443-1450 | [I] we are shipping it, there is shipping cost,
+1451-1454 | [I] commission cost and everything.
+1455-1460 | [I] How do we show that number?
+1461-1468 | [I] Because everyone looks more into the money part
+1469-1470 | [I] of it.
+1471-1473 | [S] Right, of course.
+1474-1481 | [S] Of course. How much we save with this.
+1482-1489 | [S] So, to be precise, we had like verticals,
+1490-1495 | [S] you know, different verticals of customers.
+1496-1501 | [S] So, some would be, you know,
+1502-1508 | [S] from a different region, some would be.
+1509-1511 | [S] Be from different.
+1512-1519 | [S] So if you're talking about the exact number
+1520-1525 | [S] of dollar, I'm not quite sure,
+1526-1533 | [S] but, and we also did not track that
+1534-1538 | [S] part as a, as a,
+1539-1543 | [S] you know, tech team, right?
+1544-1549 | [S] But the reason is, you know,
+1550-1557 | [S] sometime if you, so it depends on multiple
+1558-1565 | [S] things. So let's say, For the same merchant,
+1566-1573 | [S] what can happen is they can save $10
+1574-1581 | [S] with one client and maybe $20 on another.
+1582-1588 | [S] So it will depend on multiple factors.
+1589-1596 | [S] These factors were like the integration you have
+1597-1604 | [S] to build where it will be basically checking
+1605-1607 | [S] the pricing first.
+1608-1615 | [S] So if you have to return this product,
+1616-1621 | [S] how much it will cost you?
+1622-1625 | [S] That is one number.
+1626-1633 | [S] Second number is how much time it will
+1634-1641 | [S] take and are they willing to go ahead
+1642-1649 | [S] with the exchange offer or maybe incentive offer
+1650-1657 | [S] or not. So these are like two other
+1658-1661 | [S] separate cases as well.
+1662-1666 | [S] So it will totally differ,
+1667-1674 | [S] but it is not exact number we had
+1675-1678 | [S] like streamlined in there.
+1679-1683 | [I] So Assume, like, you built,
+1684-1688 | [I] I see you have, when,
+1689-1695 | [I] Website for this interview preparation and all.
+1696-1700 | [I] Right? Right. This boring education.
+1701-1706 | [I] Right. So assume, you place some...
+1707-1713 | [I] Pricing on it, you are selling some,
+1714-1720 | [I] right now it's free preparation and everything.
+1721-1727 | [I] And you start selling some subscription for,
+1728-1735 | [I] like, there is an interview with it or.
+1736-1738 | [I] Intermediate another thing.
+1739-1746 | [I] So subscription -bait thing or for a particular
+1747-1750 | [I] video course or something.
+1754-1761 | [I] So you released it, you put it on
+1762-1765 | [I] your Instagram and everything.
+1766-1768 | [I] You did yours.
+1769-1774 | [I] Marketing, organic marketing, whatever you do.
+1775-1781 | [I] And you got the conversion of 20%.
+1782-1789 | [I] 100 users are coming on your platform and
+1790-1795 | [I] 20 people are buying your course.
+1799-1806 | [I] And you are flattened for two quarters at
+1807-1810 | [I] the 20 % only.
+1811-1818 | [I] So there is a fluctuation of 1 -2
+1819-1823 | [I] % like 18 to 22.
+1824-1829 | [I] Fluctuation. Now you want to like.
+1830-1834 | [I] Grow your business as well.
+1835-1842 | [I] Correct? Yeah. So you want to increase the
+1843-1848 | [I] conversion rate of your paid customer.
+1849-1855 | [I] Correct? You want to increase 2 .25,
+1856-1863 | [I] 30%. So what do you do in order
+1864-1867 | [I] to make it happen?
+1868-1875 | [S] Is this a tech question or like a
+1876-1880 | [S] product question? I'm not sure.
+1881-1884 | [S] It's like a general...
+1885-1888 | [I] Product side. Product side.
+1889-1895 | [S] So just have to increase the subscriptions,
+1896-1903 | [S] right? So basically what I am thinking for
+1904-1906 | [S] boring education, right?
+1907-1914 | [S] At this point is if users are retaining
+1915-1920 | [S] And you can expand the market.
+1921-1928 | [S] Now to expand the market you can implement
+1929-1936 | [S] in certain horizontal areas where you can Bring
+1937-1944 | [S] more of, you know, content like interview prep
+1945-1947 | [S] for XYZ, right?
+1948-1955 | [S] You can add them into the product and
+1956-1963 | [S] that can be like a very straightforward way.
+1964-1967 | [S] To gain more users.
+1968-1975 | [S] And if you're building it around freemium model,
+1976-1982 | [S] it can work for you as well.
+1983-1990 | [S] Right? You have to track down the metrics,
+1991-1998 | [S] you know, matrices and everything that what is
+1999-2006 | [S] going on with the new launched versions of
+2007-2009 | [S] the courses. Right?
+2010-2017 | [S] Second would be basically I think upsell can
+2018-2025 | [S] be something where you are trying to Upsell
+2026-2033 | [S] a subscription or maybe a product to existing
+2034-2041 | [S] set of customers if you have to increase
+2042-2049 | [S] the revenue from 20 % to something like
+2050-2057 | [S] that, right? So upselling is something that I
+2058-2060 | [S] can think of.
+2061-2065 | [S] Other than that, you know,
+2066-2073 | [S] We have to look at the matrices and
+2074-2081 | [S] see what users are doing onto the product.
+2082-2085 | [S] How are they performing?
+2086-2093 | [S] What are the core features they are using?
+2094-2100 | [S] And how can we strengthen them with...
+2101-2108 | [S] A -B testing with new of the features,
+2109-2115 | [S] with feature flags and all of that.
+2116-2121 | [S] Release with a set of users.
+2122-2128 | [S] And also covering the markets as well.
+2129-2136 | [S] In EdTech specifically, what happens is a market
+2137-2144 | [S] plays a very important role if you're targeting
+2145-2147 | [S] an Indian student.
+2148-2152 | [S] They have a different mindset.
+2153-2158 | [S] If you're targeting a European student,
+2159-2163 | [S] they have a different mindset.
+2164-2171 | [S] So if you're building it for European people,
+2172-2179 | [S] you would be building more around hands -on
+2180-2187 | [S] learning and maybe you know how do they
+2188-2192 | [S] implement something. In Indian market,
+2193-2200 | [S] you have to implement, you have to think
+2201-2208 | [S] in terms of how can you teach something.
+2209-2216 | [S] So it's more like a learning phase for
+2217-2224 | [S] them. So that's like a very different thing.
+2225-2232 | [S] So everything you have to cover that up.
+2233-2238 | [S] Another thing you can do is,
+2239-2246 | [S] you know, maybe building one subscription for entire
+2247-2254 | [S] product. Like you can utilize whatever you feel
+2255-2262 | [S] like. Right? Let's say you have like DC
+2263-2270 | [S] platform, you have like interview prep and you
+2271-2278 | [S] have like on campus and all of that.
+2279-2286 | [S] If you want to target all of them,
+2287-2294 | [S] basically you have to bundle this up in
+2295-2302 | [S] a way that it can bring more users.
+2303-2307 | [I] One subscription for your platform.
+2308-2313 | [S] Yeah, one subscription for your platform.
+2314-2321 | [S] Right. Right. And under the whatever new courses
+2322-2324 | [S] or old courses.
+2325-2327 | [S] Everything will come.
+2328-2333 | [S] Yeah, they will be getting it.
+2334-2341 | [S] Right. So that is one way to deal
+2342-2343 | [S] with it.
+2344-2351 | [I] Metric, can you elaborate on what metric you'll
+2352-2359 | [I] be tracking in order to get insight on
+2360-2364 | [I] what need to be taken?
+2365-2372 | [I] Because that metric itself will give you a
+2373-2380 | [I] next. what needs to be done in order
+2381-2385 | [I] to increase your uptick number.
+2386-2391 | [S] Yeah, from the product management perspective,
+2392-2397 | [S] if I have to say that.
+2398-2405 | [S] I would be tracking the primary metrics as
+2406-2413 | [S] percentage of users spending time on certain courses,
+2414-2421 | [S] certain content. So it will tell me like
+2422-2429 | [S] how many people are spending time and how
+2430-2433 | [S] much they are spending.
+2434-2441 | [S] The guardrail metrics for that problem would be
+2442-2449 | [S] is that if there is any like Percentage
+2450-2455 | [S] drop in the entire subscription basically.
+2456-2463 | [S] So if you develop a new feature and
+2464-2471 | [S] subscription rates drop, that means the new feature
+2472-2476 | [S] or maybe something else that.
+2477-2484 | [S] They signed up for they are not getting
+2485-2491 | [S] it. The value they are not getting.
+2492-2499 | [S] So value proposition is going bad in that.
+2500-2505 | [S] So yeah, I mean, this is.
+2506-2513 | [S] Like a guardrail metrics I would be tracking.
+2514-2521 | [S] But in our product what we are doing
+2522-2526 | [S] is we are building activation,
+2527-2534 | [S] we are trying to build activation very quickly
+2535-2542 | [S] where We just want user to sign up
+2543-2550 | [S] and then they just get their first set
+2551-2553 | [S] of tasks immediately.
+2554-2561 | [S] And we are yet to build agentic systems
+2562-2569 | [S] around it. But if it happens like this,
+2570-2577 | [S] it can be A very good start for
+2578-2580 | [S] anybody to come.
+2581-2588 | [S] So if you want to do interview prep
+2589-2594 | [S] or you are like complete pressure,
+2595-2600 | [S] you don't know what to do.
+2601-2605 | [S] Go on to the app,
+2606-2613 | [S] you tell your thing and it will create
+2614-2621 | [S] something for you and you just start immediately.
+2622-2629 | [S] From there. So that activation moment is what
+2630-2633 | [S] will keep user hooks.
+2634-2639 | [S] To the next day as well.
+2640-2645 | [S] Once you have that activation moment,
+2646-2648 | [S] you can build.
+2649-2656 | [S] So basically we have like a primary metrics
+2657-2661 | [S] as a number of users.
+2662-2669 | [S] You're basically achieving a certain X number of
+2670-2674 | [S] XP's, right? So we create,
+2675-2682 | [S] we get, we give them XP's for every
+2683-2686 | [S] task that they do.
+2687-2694 | [S] So be it either completing a course or
+2695-2697 | [S] maybe completing a...
+2698-2702 | [S] Chapter or something like that.
+2703-2706 | [S] We give them XP.
+2707-2711 | [S] And how many users are,
+2712-2717 | [S] you know, engaging with that content.
+2718-2725 | [S] So that is like a product metrics we
+2726-2726 | [S] have.
+2727-2734 | [I] You're using any agentic coding agent or something,
+2735-2735 | [I] Claude?
+2736-2740 | [S] Yeah, I use Claude Code.
+2741-2748 | [S] I use, you know, GitHub Copilot for code
+2749-2754 | [S] review. I use Cursor as well.
+2755-2760 | [S] Yeah, for research and other purposes,
+2761-2767 | [S] I use Claude and Gemini for that.
+2768-2775 | [I] So how is it you're like in workflow?
+2776-2783 | [I] Assume there is a problem statement comes to
+2784-2791 | [I] you and you start working on the same.
+2792-2798 | [I] So what is the like a whole?
+2799-2805 | [I] Overflow from problem statement to the delivery,
+2806-2811 | [I] but that's how you follow it.
+2812-2819 | [S] So, let's say, I'm assuming you are asking
+2820-2824 | [S] me from my professional experience,
+2825-2828 | [S] right? The Finsoft one.
+2829-2836 | [S] Yes. Right. So the way it happens is
+2837-2844 | [S] we have like a meeting where we plan
+2845-2852 | [S] the agenda. Big statement we are we may
+2853-2860 | [S] be getting from the founders or maybe the
+2861-2868 | [S] sales team. Sometime it also comes from you
+2869-2876 | [S] know the feedback as well that we get.
+2877-2884 | [S] And through that we basically sit with the
+2885-2892 | [S] product managers to plan this out like what.
+2893-2900 | [S] We need to build and what we need
+2901-2904 | [S] to prioritize and deprioritize.
+2905-2909 | [S] Once the feature is finalized,
+2910-2917 | [S] we also have to look at the backend
+2918-2922 | [S] architecture, what it would take.
+2923-2930 | [S] So what I would do is I would
+2931-2938 | [S] be going to Claude first to figure it
+2939-2945 | [S] out what is going on with that.
+2946-2953 | [S] We have all the MCPs ready there to
+2954-2957 | [S] understand like if the...
+2958-2963 | [S] Like how do we prioritize this?
+2964-2971 | [S] Now once the feature is finalized we have
+2972-2978 | [S] to develop the PRDs out of it.
+2979-2986 | [S] So PRD is basically developed by It's like
+2987-2994 | [S] a code developed by me and the product
+2995-3002 | [S] manager to, you know, on a level where
+3003-3010 | [S] we understand what we are going to do.
+3011-3018 | [S] Then if you have to deliver it to,
+3019-3026 | [S] you know, if you have to move to
+3027-3033 | [S] delivery, what we do is we build.
+3034-3039 | [S] We build specs out of it.
+3040-3047 | [S] So we follow a spec -driven design at
+3048-3055 | [S] this point where we are using Matt Pakak
+3056-3062 | [S] skills for each spec that we create.
+3063-3070 | [S] And let's say we have like 10 specs
+3071-3073 | [S] out of it.
+3074-3079 | [S] Then we put them on Jira.
+3080-3085 | [S] And from there we move into,
+3086-3090 | [S] you know, building those blocks.
+3091-3098 | [S] So it's like certain pieces can be picked
+3099-3106 | [S] independently by each individual team members as well.
+3107-3114 | [S] Sometime also have to write some code as
+3115-3118 | [S] well alongside to deliver.
+3119-3126 | [S] And then each of these requests are basically
+3127-3134 | [S] each of these PR requests have to be
+3135-3142 | [S] manually reviewed and tested by another team member.
+3143-3147 | [S] And once they are done,
+3148-3153 | [S] then we move ahead with that.
+3154-3161 | [I] How does your coding agent come in the
+3162-3167 | [I] picture? Which step you take from?
+3168-3175 | [S] Yeah, so there are two things we do.
+3176-3183 | [S] First one is when we have to develop
+3184-3188 | [S] the PRD, that is one,
+3189-3194 | [S] then we have to get it,
+3195-3202 | [S] basically we have to sit down with the
+3203-3209 | [S] founder and the product manager to decide,
+3210-3217 | [S] okay, what changes we will need to make.
+3218-3225 | [S] What services we need to create or something
+3226-3228 | [S] like that, right?
+3229-3231 | [S] Every entire picture.
+3232-3239 | [S] Then we create some kind of like a
+3240-3246 | [S] technical document, like architectural document around it,
+3247-3252 | [S] which is again done by AI.
+3253-3260 | [S] We have to just review it at ease
+3261-3265 | [S] just to say that, okay,
+3266-3271 | [S] this is right, this is wrong,
+3272-3274 | [S] all of that.
+3275-3282 | [S] Then once it is done from PRD in
+3283-3289 | [S] this architectural diagram we create the specs.
+3290-3297 | [S] So for specs we have to use cloud
+3298-3303 | [S] code naturally. To develop the specs.
+3304-3308 | [S] Once the specs are developed,
+3309-3314 | [S] we can utilize a smaller model.
+3315-3320 | [S] And then it can be built.
+3321-3328 | [S] So specs are designed in such a way
+3329-3335 | [S] that it defines everything in what file,
+3336-3343 | [S] what changes need to be made and everything.
+3344-3351 | [S] So it is fairly straight process after that.
+3352-3357 | [S] And then it goes to development.
+3358-3365 | [S] We have CI -CD setup that was done
+3366-3370 | [S] when I joined, you know,
+3371-3377 | [S] when I started working on AI part.
+3378-3385 | [S] So we had a chance to do that.
+3386-3393 | [S] Then we have integrated testing setup as well.
+3394-3397 | [S] So it is there.
+3398-3403 | [S] So once it goes to development,
+3404-3409 | [S] then it can be reviewed by,
+3410-3417 | [S] you know, by product managers and founders as
+3418-3425 | [S] well. Then it goes to production after that.
+3426-3433 | [I] What is the size of your tech team
+3434-3435 | [I] right now?
+3436-3442 | [S] Currently we are dealing with 10 people.
+3443-3445 | [S] And so? Entirely.
+3446-3451 | [S] Yeah, we are fairly lean team.
+3452-3456 | [S] We are 20 people overall,
+3457-3461 | [S] 10 people in tech team.
+3462-3469 | [I] So, this has been like a three year
+3470-3476 | [I] you are working with the Finsoft.
+3477-3482 | [I] Right. So, what kind of like...
+3483-3490 | [I] Change you are looking for in the next
+3491-3491 | [I] role.
+3492-3497 | [S] Yeah. So in the next role,
+3498-3505 | [S] I'm looking where I am not the most
+3506-3510 | [S] senior person in the team.
+3511-3517 | [S] Actually, so where I'm building things autonomously,
+3518-3522 | [S] but at the same time,
+3523-3528 | [S] I want a direction as well.
+3529-3534 | [S] Even though I'm leading a team,
+3535-3539 | [S] but at the same time,
+3540-3547 | [S] there are a few places where I feel
+3548-3555 | [S] I require more in -depth analysis and maybe...
+3556-3563 | [S] Second dive when it comes to experience and
+3564-3571 | [S] perspective. So this is what I am kind
+3572-3579 | [S] of missing. And second thing is working with
+3580-3585 | [S] three and more than a year,
+3586-3591 | [S] you know, more than three years,
+3592-3595 | [S] what happening is that.
+3596-3602 | [S] Lot of things have changed after AI.
+3603-3610 | [S] So with AI, what is happening is we
+3611-3618 | [S] are able to release a lot of code,
+3619-3623 | [S] but at the same time,
+3624-3628 | [S] We need more of a,
+3629-3636 | [S] you know, area where I can own more
+3637-3639 | [S] product as well.
+3640-3647 | [S] So it doesn't have to be specifically a
+3648-3655 | [S] leadership position, but it has to be where
+3656-3661 | [S] I can... Build cross -functional basically.
+3662-3669 | [S] So I can take more ownership of that.
+3670-3677 | [S] So that would be something that I would
+3678-3680 | [S] be looking at.
+3681-3685 | [I] That's all from my end.
+3686-3690 | [I] If you have any questions,
+3691-3694 | [I] I can take them.
+3695-3702 | [S] Sure. You can tell me more about the...
+3703-3707 | [S] Same question I'll ask you,
+3708-3715 | [S] right? So it's like if you get a
+3716-3719 | [S] vague problem statement, right?
+3720-3725 | [S] How do you go from there?
+3726-3730 | [S] To the problem, you know,
+3731-3736 | [S] from the problem to the delivery.
+3737-3744 | [S] How does that happen currently in your team?
+3745-3748 | [I] How we work is.
+3749-3755 | [I] We work in a set of pods.
+3756-3759 | [I] So there are pods.
+3760-3767 | [I] In each pod there can be a group
+3768-3775 | [I] of people. Maybe there is a single person
+3776-3783 | [I] in the pod or there can be six,
+3784-3788 | [I] seven people in the pod.
+3789-3796 | [I] That's totally depend on the problem statement and
+3797-3803 | [I] their gravity. What kind of problem statement,
+3804-3810 | [I] what is the scope you're looking for.
+3811-3816 | [I] If it's a single resource thing,
+3817-3824 | [I] so you can have one pod and you
+3825-3828 | [I] can work on it.
+3829-3832 | [I] And these pods are.
+3833-3839 | [I] It depends on the goal and outcome.
+3840-3847 | [I] So assume a pod is created in this
+3848-3855 | [I] quarter and you can solve that problem within
+3856-3861 | [I] like a week or two weeks.
+3862-3866 | [I] So that pod gets created,
+3867-3870 | [I] you solve that problem.
+3871-3875 | [I] If you have a problem,
+3876-3883 | [I] your outcome has achieved and that pod gets
+3884-3891 | [I] dissolved, you work on the new problem statement.
+3892-3899 | [I] Right. So either you assign to a different
+3900-3907 | [I] pod or you will get a new problem
+3908-3910 | [I] statement altogether. Okay.
+3911-3918 | [I] And we don't measure the success in term
+3919-3925 | [I] of number of features we are shipping.
+3926-3931 | [I] Right. So it doesn't depend like.
+3932-3939 | [I] Like engineering wise also, we doesn't count on
+3940-3947 | [I] number of PRC post, number of lazy -duty
+3948-3955 | [I] posts. It's our, we target based on like,
+3956-3963 | [I] Each pod has a business outcome related target
+3964-3971 | [I] goals. Okay. So just we took example of
+3972-3974 | [I] your pricing thing.
+3975-3982 | [I] Right? So similar, we also have a pricing
+3983-3987 | [I] thing. Right? So right now,
+3988-3994 | [I] if we have a conversion of 20%,
+3995-4001 | [I] your target would be as a pod,
+4002-4009 | [I] like there are three, four people who's working
+4010-4017 | [I] on it. And the target would be increased
+4018-4022 | [I] 5 % conversion on this.
+4023-4026 | [I] So there are anything.
+4027-4034 | [I] Anything you would be designing with the pod
+4035-4038 | [I] itself, looking at your...
+4039-4043 | [I] User sessions, events and everything,
+4044-4051 | [I] pulling up data and getting insight out of
+4052-4059 | [I] it, what actionable we need to do in
+4060-4064 | [I] order to increase that update.
+4065-4072 | [I] Right? So this is like how we work.
+4073-4080 | [S] Makes sense. And then it is planned like,
+4081-4088 | [S] okay, this is the feature we are going
+4089-4093 | [S] to plan. Then let's say,
+4094-4099 | [S] If you are in a team,
+4100-4106 | [S] right, then how would it move from,
+4107-4111 | [S] so how, okay, let me,
+4112-4115 | [S] let me rephrase it.
+4116-4120 | [S] How much effort is, uh,
+4121-4128 | [S] You know, there to put in terms of
+4129-4136 | [S] development when it comes to AI and how
+4137-4144 | [S] it is getting managed by the entire team.
+4145-4152 | [I] So each one like has right now by
+4153-4155 | [I] default $500 plan.
+4156-4162 | [I] Okay. On Claude subscription they can use.
+4163-4167 | [I] And if you need more,
+4168-4175 | [I] so there are some heavy intensive projects something.
+4176-4181 | [I] So you are more working on...
+4182-4189 | [I] Pulling up data from different sources and everything,
+4190-4193 | [I] your consumption is higher.
+4194-4201 | [I] So you can request the team to have
+4202-4209 | [I] an higher plan so they can add more
+4210-4212 | [I] credits and all.
+4213-4220 | [I] Yeah. And right now, everything is more of
+4221-4224 | [I] the... AI first thing.
+4225-4229 | [I] So whatever you are doing,
+4230-4233 | [I] any planning and everything.
+4234-4238 | [I] Assume because AI is work.
+4239-4246 | [I] Parallel work with you at a different level.
+4247-4251 | [I] Whatever seniority you want from.
+4252-4254 | [I] Right, of course.
+4255-4262 | [I] So if you want to work as a
+4263-4267 | [I] research assistant, he can work.
+4268-4275 | [I] If you want him as a work as
+4276-4283 | [I] a staff engineer, he can work along with
+4284-4286 | [I] you. Right. Okay.
+4287-4292 | [I] So it's up to you how,
+4293-4300 | [I] which level of expertise you want from the
+4301-4308 | [I] cloud. So if you are designing a tech
+4309-4316 | [I] spec. Everything, you designing something is a big
+4317-4324 | [I] option. Like are you designing an event pipeline
+4325-4331 | [I] itself? And you need an expert label.
+4332-4339 | [I] So you'll put another prompt and you are
+4340-4344 | [I] a designer, a staff engineer,
+4345-4352 | [I] everything. Look at this code base and everything
+4353-4357 | [I] and give me a suggestion.
+4358-4361 | [I] Then you'll get your...
+4362-4369 | [I] You put your insight, you put your thoughts
+4370-4375 | [I] and everything. You caution as well.
+4376-4379 | [I] Counter -Question as well.
+4380-4385 | [I] Why you decided this and this.
+4386-4393 | [I] So there will be a final tech spec
+4394-4401 | [I] plan and you put there is a tech
+4402-4407 | [I] council as well So tech council.
+4408-4414 | [I] So they are staff engineers and EMs.
+4415-4420 | [I] So you can put it in.
+4421-4428 | [I] They can give your thoughts on the same
+4429-4433 | [I] key. Consider this edge case,
+4434-4436 | [I] this edge case.
+4437-4443 | [I] And when it's approved, then you can.
+4444-4447 | [I] Code with your implementation.
+4448-4455 | [I] Right. So more of like a high plot
+4456-4459 | [I] your AI agent uses.
+4460-4465 | [I] Because we need to move faster.
+4466-4473 | [I] Coding has become a commodity kind of thing.
+4474-4481 | [I] Of course. Just you pay and use it.
+4482-4489 | [I] Like how, why to put a human energy
+4490-4497 | [I] and resource on the same that you can
+4498-4500 | [I] buy with money.
+4501-4508 | [I] Assume your website is burning up and you
+4509-4511 | [I] just tell Claude.
+4512-4519 | [I] It's really called Chrome extension and tell them,
+4520-4527 | [I] just go and explore and find what are
+4528-4535 | [I] the friction point, what are the top 10
+4536-4540 | [I] friction point or top three.
+4541-4547 | [I] Bugs on your system kind of thing.
+4548-4555 | [I] So he can go and explore and everything.
+4556-4563 | [I] So you can put on a team like
+4564-4571 | [I] I did. I put my clout agent on
+4572-4575 | [I] this, this, this, this.
+4576-4579 | [I] I found out this.
+4580-4586 | [I] So we should be working on this.
+4590-4597 | [I] So there is no hard and fast thing.
+4598-4602 | [I] You have to use there,
+4603-4608 | [I] there, there. It's up to you.
+4609-4615 | [I] Okay. Any harness, anything you can use.
+4616-4623 | [I] So each one of the engineers also have
+4624-4627 | [I] their own customized harness.
+4628-4635 | [I] Some are using conductors, some are using lot
+4636-4643 | [I] codes, some are using flab over and all.
+4644-4651 | [I] So each one has gas -tonged gas -tonged.
+4652-4658 | [I] So each one has their own custom.
+4659-4663 | [I] I think working on it.
+4664-4671 | [I] And each one has set up their own
+4672-4679 | [I] agent as well to send out like a
+4680-4685 | [I] weekly report of kind of thinking.
+4686-4693 | [I] I need to like manually checking it is
+4694-4698 | [I] a more of Conversant, talk,
+4699-4706 | [I] right? Weekly, you would need to tap on
+4707-4714 | [I] the metrics. So they spin up an agent,
+4715-4721 | [I] schedule it, they will give a metric,
+4722-4725 | [I] a daily metric or...
+4726-4733 | [I] Right now there is a more of security
+4734-4736 | [I] incident happening, right?
+4737-4739 | [I] Over the globe.
+4740-4742 | [I] Yeah, of course.
+4743-4750 | [I] So... So we spin up a security agent
+4751-4756 | [I] that is tracking every three hours.
+4757-4764 | [I] Our system is healthy, there is a breach
+4765-4772 | [I] or something. So instead of manually putting a
+4773-4780 | [I] tab on... Going to console the check -in.
+4781-4785 | [I] So it's minimize the task,
+4786-4791 | [I] automate it. Like, whatever be possible,
+4792-4795 | [I] we can use it.
+4796-4800 | [I] So we are using it.
+4801-4805 | [S] Right. I think it is.
+4806-4811 | [S] Pretty AI heavy in that case.
+4812-4816 | [S] If it is getting utilized.
+4817-4820 | [S] Yeah. Yeah. Makes sense.
+4821-4823 | [S] Makes sense. Yes.
+4824-4830 | [S] Yeah. That clearly helps me understand this.
+4831-4838 | [S] It's part of how does that work actually
+4839-4839 | [S] inside.
+4840-4847 | [I] Okay, cool. So just give us some time.
+4848-4853 | [I] We'll get back on the feedback.
+4854-4859 | [S] Sure. Sure. Thank you so much.
+4860-4864 | [S] Cool. Have a good day.
+4865-4871 | [S] I have another interview at 4:30.
+4872-4878 | [S] That one's the system design round.
+4879-4885 | [S] It'll be more interesting —
+4886-4892 | [S] system design always is.
+4893-4899 | [S] Offer conversion is usually really bad.
+4900-4906 | [S] It's never like: 500 interviews,
+4907-4913 | [S] so you'll get 50 offers.
+4914-4920 | [S] You won't get 50.
+4921-4927 | [S] If I've given ~550 interviews,
+4928-4934 | [S] I'd have got maybe 20.
+4935-4942 | [S] That's how it is.
+4943-4947 | [S] I am not automating anything.
+4948-4954 | [S] I am not doing any of that.
+4955-4964 | [S] “How are you applying for PM roles?”
+4965-4974 | [S] Just normally. I update my resume,
+4975-4984 | [S] apply on Naukri, and the calls come.
+4985-4994 | [S] Even today I got a call
+4995-5005 | [S] for a product management role.
+5006-5012 | [S] Anyways, thank you so much for joining.
+5013-5020 | [S] I'll show you the next interview at 4
+5021-5026 | [S] .30. Let's meet then. Bye -bye.

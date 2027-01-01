@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 include = ["reelstudio*"]
 
 [tool.setuptools.package-data]
-reelstudio = ["engine_scripts/*.py"]
+reelstudio = ["engine_scripts/*.py", "dashboard/static/*"]
 
 [tool.ruff]
 line-length = 140

@@ -6,7 +6,8 @@ description: Edits raw videos into finished vertical reels (Instagram, TikTok, S
 # Edit reel
 
 Root = the repo this skill is linked from: `cd "$(readlink -f ~/.agents/skills/edit-reel)/../.."`. Its `AGENTS.md`
-rules are mandatory (know the creator, storyboard gate, clone only the user, token diet). Read `docs/STYLE.md` +
+rules are mandatory (know the creator, storyboard gate, clone only the user, token diet), and so is
+[agents/PROTOCOL.md](../../agents/PROTOCOL.md) (ask if inputs are missing → share the design → build only after "yes"). Read `docs/STYLE.md` +
 `docs/COMPONENTS.md` before writing a plan; `docs/TECHNICAL.md` only for gotchas and QA. Every command: `./reel --help`.
 
 ## First: who is this for?

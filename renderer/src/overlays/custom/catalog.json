@@ -92,6 +92,70 @@
       "exit": "none",
       "sfx": null,
       "props": "darkens the frame under the overlays after it: `strength` 0.82, `color`, `w` (only the left w px, e.g. the camera column)"
+    },
+    "funnel": {
+      "group": "custom",
+      "kind": "card",
+      "x": 0.672,
+      "y": 0.5,
+      "enter": "fade",
+      "sfx": "swoosh_soft",
+      "gain": 0.35,
+      "cues": [
+        {
+          "each": "stages",
+          "sfx": "pop",
+          "gain": 0.3
+        }
+      ],
+      "props": "conversion funnel: `kicker`, `title`, `stages[{label, sub, at}]` (narrowing bars), `leak{idx, at, label}` (biggest drop in red), `w` 1140",
+      "sounds": "pop per stage"
+    },
+    "formula": {
+      "group": "custom",
+      "kind": "card",
+      "x": 0.672,
+      "y": 0.5,
+      "enter": "fade",
+      "sfx": "swoosh_soft",
+      "gain": 0.35,
+      "cues": [
+        {
+          "each": "terms",
+          "sfx": "pop",
+          "gain": 0.3
+        }
+      ],
+      "props": "equation of chips: `kicker`, `title`, `terms[{text, op (= × + −), tone: accent|ok|danger|muted, at}]`, `sub` + `subAt`, `size` 32",
+      "sounds": "pop per term"
+    },
+    "tree": {
+      "group": "custom",
+      "kind": "card",
+      "x": 0.672,
+      "y": 0.5,
+      "enter": "fade",
+      "sfx": "swoosh_soft",
+      "gain": 0.35,
+      "props": "metric tree: `kicker`, `title`, `rows[{kicker, tone: north|primary|input|guard, items[{text, at}]}]`"
+    },
+    "report": {
+      "group": "custom",
+      "kind": "card",
+      "x": 0.5,
+      "y": 0.5,
+      "enter": "fade",
+      "sfx": "whoosh",
+      "gain": 0.4,
+      "props": "final report card: `kicker`, `title`, `grades[{label, g}]` revealed from `at` every `stagger` s, `overall{g, at}`, `fixes[{text, at}]`, `w` 1700"
+    },
+    "endscreen": {
+      "group": "custom",
+      "kind": "fullscreen",
+      "enter": "none",
+      "sfx": "whoosh",
+      "gain": 0.35,
+      "props": "YouTube end screen: `kicker`, `title` (*accent*), `sub`, dashed slots for YouTube's video + subscribe elements (`videoLabel`, `subLabel`)"
     }
   }
 }

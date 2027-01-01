@@ -4,6 +4,12 @@ Agent-operated pipeline: a raw video (or a script) -> a finished vertical reel. 
 ([skills/edit-reel/SKILL.md](skills/edit-reel/SKILL.md)) · editing style: [docs/STYLE.md](docs/STYLE.md) · plan and
 caption format: [docs/COMPONENTS.md](docs/COMPONENTS.md) · every command: `./reel --help`.
 
+Beyond reels: long-form 16:9 ([skills/edit-longform](skills/edit-longform/SKILL.md)), graded interview episodes
+([skills/interview-breakdown](skills/interview-breakdown/SKILL.md)), Shorts from long-form, packaging, viral research,
+channel review and publishing (`skills/*`), run by the role specs in [agents/](agents/README.md) and the dashboard
+(`./reel dashboard`). **Every skill and agent follows [agents/PROTOCOL.md](agents/PROTOCOL.md): ask if inputs are
+missing (once, with defaults) → share the final design → build only after approval → verify → report.**
+
 ## Rules (mandatory)
 
 1. **Know the creator.** Run `./reel profile` once per chat: who, spoken language, how captions read, brand, looks,

@@ -1,0 +1,367 @@
+import http.client
+import json
+import plistlib
+import threading
+import time
+
+import pytest
+from PIL import Image
+
+from reelstudio.cli import main
+from reelstudio.dashboard import agent, checks, scheduler, server, service, thumbnails, youtube
+from reelstudio.dashboard import db as dbm
+from reelstudio.studio import ReelError
+
+GOOD_DESC = 'I recorded my real interview and graded every answer, so you can skip my mistakes in yours.\nMore below.'
+GOOD_CHAPTERS = '0:00 Cold open\n0:45 The question\n3:10 My answer, graded'
+
+
+@pytest.fixture
+def db(tmp_path, monkeypatch):
+    monkeypatch.setenv('REEL_HOME', str(tmp_path / 'home'))
+    return dbm.DB()
+
+
+@pytest.fixture
+def studio(tmp_path, monkeypatch):
+    """A fake studio root with output/ and work/ for the modules that resolve files."""
+    root = tmp_path / 'studio'
+    (root / 'output').mkdir(parents=True)
+    (root / 'work').mkdir()
+    for mod in (server, checks, youtube, thumbnails):
+        monkeypatch.setattr(mod, 'ROOT', root)
+    monkeypatch.setattr(server, 'OUTPUT', root / 'output')
+    monkeypatch.setattr(server, 'WORK', root / 'work')
+    return root
+
+
+def png(path, size=(1280, 720)):
+    Image.new('RGB', size, (20, 20, 20)).save(path)
+    return path
+
+
+def ready_item(db, root, platform='youtube_long'):
+    """An item whose target passes every required check."""
+    (root / 'output' / 'v.mp4').write_bytes(b'\0' * 1000)
+    iid = db.add_item('Replay', targets=[{'platform': platform, 'file': 'output/v.mp4'}])
+    tid = db.item(iid)['targets'][0]['id']
+    db.save_package(tid, title='I graded my own interview', description=GOOD_DESC + '\nhttps://youtu.be/abcdefgh',
+                    chapters=GOOD_CHAPTERS, tags='interview, pm')
+    th = db.add_thumbnail(iid, png(root / 'thumb.png'), at=3, text='Graded every answer', stamp='C')
+    db.choose_thumbnail(th)
+    for k in ('consent', 'facts', 'captions', 'end_screen', 'title_promise'):
+        db.set_check(iid, k, True)
+    return iid, tid
+
+
+# --- store ---------------------------------------------------------------------------------------------------------
+
+def test_items_targets_and_status_rules(db):
+    iid = db.add_item('Interview Replay #01', idea='graded', targets=['youtube_long', {'platform': 'instagram_reel', 'account': '@x'}])
+    it = db.item(iid)
+    assert [t['platform'] for t in it['targets']] == ['youtube_long', 'instagram_reel'] and it['outputs'] == []
+    yt, ig = (t['id'] for t in it['targets'])
+    assert db.set_status(yt, 'Editing')['status'] == 'Editing'
+    with pytest.raises(ReelError, match='unknown status'):
+        db.set_status(yt, 'Done')
+    with pytest.raises(ReelError, match='needs the published URL'):
+        db.set_status(ig, 'Published')
+    with pytest.raises(ReelError, match='Scheduled needs'):
+        db.set_status(yt, 'Scheduled')
+    with pytest.raises(ReelError, match='unknown field'):
+        db.add_item('x', secret=1)
+    t = db.mark_published(ig, 'https://www.instagram.com/reel/abc/')
+    assert t['status'] == 'Published' and t['published_at']
+    db.mark_published(ig, 'https://www.instagram.com/reel/abc/')  # again: the post-publish tasks are not duplicated
+    assert sorted(x['kind'] for x in db.tasks()) == ['post-publish'] * 3
+    assert db.update_item(iid, pillar='Real interviews')['pillar'] == 'Real interviews'
+    db.delete_item(iid)
+    assert db.items() == [] and db.q('SELECT * FROM targets') == []
+
+
+def test_settings_defaults_and_validation(db):
+    s = db.settings()
+    assert '@liveinterviewswithsachin' in s['instagram_accounts'] and s['agent_command'][0] == 'copilot'
+    db.save_settings({'cadence': {'youtube_short': 3}})
+    assert db.settings()['cadence'] == {'youtube_long': 1, 'youtube_short': 3, 'instagram_reel': 5}
+    with pytest.raises(ReelError, match='placeholder'):
+        db.save_settings({'agent_command': ['copilot', '-p']})
+
+
+def test_import_work_projects(db, tmp_path):
+    work, out = tmp_path / 'w', tmp_path / 'o'
+    (work / 'interview_replay_01').mkdir(parents=True)
+    out.mkdir()
+    (work / 'interview_replay_01' / 'plan.json').write_text(json.dumps({
+        'width': 1920, 'height': 1080,
+        'meta': {'title': 'I recorded my interview', 'notes': 'Blueprint: work/yt_growth_2027/bp.md. more'}}))
+    (work / 'hr_call').mkdir()
+    (work / 'hr_call' / 'plan.json').write_text(json.dumps({'meta': {'handle': '@liveinterviewswithsachin'}}))
+    (work / 'hr_call' / 'storyboard.jpg').write_bytes(b'x')
+    (work / 'eval_x').mkdir()
+    (work / 'eval_x' / 'plan.json').write_text('{}')
+    ids = dbm.import_projects(db, work, out)
+    assert len(ids) == 2 and dbm.import_projects(db, work, out) == []
+    replay = next(db.item(i) for i in ids if db.item(i)['project'] == 'work/interview_replay_01')
+    assert replay['title'] == 'Interview Replay #01' and replay['blueprint'] == 'work/yt_growth_2027/bp.md'
+    t = replay['targets'][0]
+    assert (t['platform'], t['status'], t['file']) == ('youtube_long', 'Editing', 'output/interview-replay-01.mp4')
+    assert db.package(t['id'])['title'] == 'I recorded my interview'
+    call = next(db.item(i) for i in ids if db.item(i)['project'] == 'work/hr_call')
+    assert {(t['platform'], t['account'], t['status']) for t in call['targets']} == {
+        ('instagram_reel', '@liveinterviewswithsachin', 'Storyboard'), ('youtube_short', '', 'Storyboard')}
+
+
+# --- checks --------------------------------------------------------------------------------------------------------
+
+def test_single_checks_edges(tmp_path):
+    assert checks.title_check('x' * 60)[0] and not checks.title_check('x' * 61)[0] and not checks.title_check(' ')[0]
+    assert checks.chapters_check(GOOD_CHAPTERS)[0]
+    assert not checks.chapters_check('0:05 a\n1:00 b\n2:00 c')[0]  # not from 0:00
+    assert not checks.chapters_check('0:00 a\n1:00 b')[0]  # too few
+    assert not checks.chapters_check('0:00 a\n0:05 b\n1:00 c')[0]  # 5 s chapter
+    assert not checks.chapters_check(GOOD_CHAPTERS, duration=195)[0]  # the last one ends after 5 s
+    assert checks.hook_check(GOOD_DESC)[0]
+    assert not checks.hook_check('https://youtu.be/x ' + GOOD_DESC)[0] and not checks.hook_check('Hi!')[0]
+    assert checks.thumbnail_file_check(png(tmp_path / 'a.png'))[0]
+    assert not checks.thumbnail_file_check(png(tmp_path / 'b.png', (1280, 719)))[0]
+    assert checks.thumbnail_words_check('Graded *every* answer')[0] and not checks.thumbnail_words_check('one two three four five')[0]
+    assert checks.full_description({'description': 'Hook.', 'chapters': '0:00 a'}) == 'Hook.\n\n0:00 a'
+
+
+def test_target_checks_block_until_everything_passes(db, studio):
+    iid, tid = ready_item(db, studio)
+    assert checks.blocking(checks.target_checks(db, tid)) == []
+    db.set_check(iid, 'consent', False)
+    db.save_package(tid, title='x' * 61)
+    assert {c.id for c in checks.blocking(checks.target_checks(db, tid))} == {'consent', 'title'}
+    db.set_check(iid, 'title_promise', False)  # a warning, never blocking
+    assert 'title_promise' not in {c.id for c in checks.blocking(checks.target_checks(db, tid))}
+    db.set_check(iid, 'consent', True)
+    short = db.add_target(iid, 'youtube_short')
+    db.save_package(short, title='Short', description='A short cut of the replay with the best answer in it. Watch it.')
+    assert [c.id for c in checks.blocking(checks.target_checks(db, short))] == ['shorts_link']
+
+
+def test_items_check_cli_exit_code(db, studio, capsys):
+    iid, tid = ready_item(db, studio)
+    assert main(['items', 'check', str(iid), '--platform', 'youtube_long']) == 0
+    db.set_check(iid, 'facts', False)
+    assert main(['items', 'check', str(iid)]) == 1
+    out = capsys.readouterr().out
+    assert 'FAIL  Facts, numbers and names checked' in out and 'PASS  Title' in out and 'blocked' in out
+
+
+# --- the server: media traversal, CSRF, host --------------------------------------------------------------------------
+
+@pytest.fixture
+def live(db, studio):
+    httpd = server.make_server(db, port=0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield httpd
+    httpd.shutdown()
+    httpd.server_close()
+
+
+def req(httpd, method, path, body=None, headers=None):
+    c = http.client.HTTPConnection('127.0.0.1', httpd.app.port, timeout=10)
+    h = dict(headers or {})
+    data = json.dumps(body).encode() if body is not None else None
+    if data:
+        h['Content-Type'] = 'application/json'
+    c.request(method, path, body=data, headers=h)
+    r = c.getresponse()
+    out = r.status, dict(r.getheaders()), r.read()
+    c.close()
+    return out
+
+
+def test_media_route_rejects_traversal(live, studio, tmp_path):
+    (studio / 'output' / 'ok.mp4').write_bytes(b'0123456789')
+    (tmp_path / 'secret.mp4').write_bytes(b'secret')
+    (studio / 'work' / 'link.mp4').symlink_to(tmp_path / 'secret.mp4')
+    for bad in ('../secret.mp4', 'output/../../secret.mp4', str(tmp_path / 'secret.mp4'), 'work/link.mp4',
+                'output/%2e%2e/%2e%2e/secret.mp4', 'output/ok.mp4%00.txt'):
+        assert server.safe_media_path(bad) is None
+        assert req(live, 'GET', '/media?path=' + bad)[0] == 404
+    status, _, body = req(live, 'GET', '/media?path=output/ok.mp4')
+    assert status == 200 and body == b'0123456789'
+    status, headers, body = req(live, 'GET', '/media?path=output/ok.mp4', headers={'Range': 'bytes=2-4'})
+    assert status == 206 and body == b'234' and headers['Content-Range'] == 'bytes 2-4/10'
+
+
+def test_state_changes_need_the_csrf_header_and_same_origin(live, db):
+    origin = f'http://127.0.0.1:{live.app.port}'
+    assert req(live, 'POST', '/api/items', {'title': 'A'})[0] == 403
+    assert req(live, 'POST', '/api/items', {'title': 'A'}, {'X-Reel': '1', 'Origin': 'https://evil.example'})[0] == 403
+    assert req(live, 'POST', '/api/items', {'title': 'A'}, {'X-Reel': '1', 'Sec-Fetch-Site': 'cross-site'})[0] == 403
+    assert req(live, 'GET', '/api/items', headers={'Host': 'evil.example:80'})[0] == 403  # DNS rebinding
+    assert db.items() == []
+    status, _, body = req(live, 'POST', '/api/items', {'title': 'A', 'targets': ['youtube_long']}, {'X-Reel': '1', 'Origin': origin})
+    assert status == 200 and json.loads(body)['title'] == 'A'
+    status, _, body = req(live, 'GET', '/')
+    assert status == 200 and b'Growth Studio' in body
+    assert req(live, 'POST', '/api/items', {'title': ''}, {'X-Reel': '1'})[0] == 400
+
+
+# --- YouTube ---------------------------------------------------------------------------------------------------------
+
+def test_youtube_upload_schedule_and_thumbnail_requests(tmp_path):
+    video = tmp_path / 'v.mp4'
+    video.write_bytes(b'x' * 300)
+    fake = (youtube.FakeTransport()
+            .add('POST https://www.googleapis.com/upload/youtube/v3/videos', headers={'location': 'https://up/session1'})
+            .add('PUT https://up/session1', 308, b'', {'range': 'bytes=0-99'})
+            .add('PUT https://up/session1', 200, {'id': 'vid123'})
+            .add('thumbnails/set', 200, {'items': []}))
+    used = []
+    yt = youtube.YouTube(fake, token=lambda: 'TOKEN', on_quota=used.append)
+    at = youtube.schedule_time('2030-01-05T18:00:00+05:30')
+    assert at == '2030-01-05T12:30:00.000Z'
+    res = yt.send_file(yt.start_upload(video, youtube.video_resource(title='T', description='D', tags=['a'], privacy='public',
+                                                                       publish_at=at)), video, chunk=100)
+    assert res == {'id': 'vid123'}
+    init, first, second = fake.calls[:3]
+    assert 'uploadType=resumable' in init['url'] and 'part=snippet%2Cstatus' in init['url']
+    assert init['headers']['X-Upload-Content-Length'] == '300' and init['headers']['Authorization'] == 'Bearer TOKEN'
+    meta = json.loads(init['body'])
+    assert meta['status'] == {'privacyStatus': 'private', 'publishAt': at, 'selfDeclaredMadeForKids': False}
+    assert first['headers']['Content-Range'] == 'bytes 0-99/300' and second['headers']['Content-Range'] == 'bytes 100-199/300'
+    thumb = png(tmp_path / 't.png')
+    yt.set_thumbnail('vid123', thumb)
+    last = fake.calls[-1]
+    assert last['url'].endswith('/thumbnails/set?videoId=vid123') and last['headers']['Content-Type'] == 'image/png'
+    assert last['body'] == thumb.read_bytes() and used == [1600, 50]
+    with pytest.raises(ReelError, match='future'):
+        youtube.schedule_time('2001-01-01T00:00')
+
+
+def test_publish_is_gated_then_uploads_and_schedules(db, studio, monkeypatch):
+    iid, tid = ready_item(db, studio)
+    fake = (youtube.FakeTransport()
+            .add('POST https://www.googleapis.com/upload/youtube/v3/videos', headers={'location': 'https://up/s'})
+            .add('PUT https://up/s', 200, {'id': 'vid9'})
+            .add('thumbnails/set', 200, {}))
+    yt = youtube.YouTube(fake, token=lambda: 'T', on_quota=db.add_quota)
+    with pytest.raises(ReelError, match='confirmation'):
+        youtube.publish(db, yt, tid, confirm=False)
+    db.set_check(iid, 'consent', False)
+    with pytest.raises(ReelError, match='blocked'):
+        youtube.publish(db, yt, tid, confirm=True)
+    assert fake.calls == []
+    db.set_check(iid, 'consent', True)
+    t = youtube.publish(db, yt, tid, confirm=True, schedule='2030-06-01T10:00+00:00', log=lambda s: None)
+    assert (t['status'], t['external_id'], t['scheduled_at']) == ('Scheduled', 'vid9', '2030-06-01T10:00:00.000Z')
+    assert db.quota_used() == 1650
+    with pytest.raises(ReelError, match='already uploaded'):
+        youtube.publish(db, yt, tid, confirm=True)
+
+
+def test_oauth_pkce_url_and_private_token_files(db):
+    youtube.save_client(json.dumps({'installed': {'client_id': 'cid', 'client_secret': 'sec'}}))
+    assert oct(youtube.client_path().stat().st_mode & 0o777) == '0o600'
+    verifier, challenge = youtube.pkce()
+    url = youtube.auth_url(youtube.load_client(), 'http://127.0.0.1:4750/oauth/callback', 'st', challenge)
+    assert 'code_challenge_method=S256' in url and 'yt-analytics.readonly' in url and 'access_type=offline' in url
+    fake = youtube.FakeTransport().add('POST https://oauth2.googleapis.com/token', 200,
+                                       {'access_token': 'a1', 'refresh_token': 'r1', 'expires_in': 3600})
+    youtube.OAuth(fake).exchange('code', verifier, 'http://127.0.0.1:4750/oauth/callback')
+    assert f'code_verifier={verifier}' in fake.calls[0]['body'].decode()
+    assert youtube.connected() and oct(youtube.token_path().stat().st_mode & 0o777) == '0o600'
+    with pytest.raises(ReelError, match='Desktop app'):
+        youtube.parse_client(json.dumps({'web': {'client_id': 'x', 'client_secret': 'y'}}))
+
+
+def test_retention_drops_carry_the_transcript_line():
+    curve = [[0.0, 1.0], [0.1, 0.8], [0.2, 0.78], [0.3, 0.5], [0.4, 0.49]]
+    words = [{'w': 'and', 's': 28.0}, {'w': 'then', 's': 29.0}, {'w': 'boom', 's': 30.5}, {'w': 'later', 's': 80.0}]
+    drops = youtube.retention_drops(curve, 100, words, n=1)
+    assert drops == [{'ratio': 0.3, 'drop': 0.28, 't': 30.0, 'line': 'and then boom'}]
+
+
+# --- agent runner: job -> draft -> approve -> applied -------------------------------------------------------------------
+
+def test_agent_job_lifecycle_with_a_fake_cli(db):
+    iid = db.add_item('Replay', targets=['youtube_long'])
+    tid = db.item(iid)['targets'][0]['id']
+    seen = {}
+
+    def fake(cmd, cwd, on_output, timeout):
+        seen['cmd'] = cmd
+        on_output('Rationale: curiosity gap.\n', 'out')
+        on_output('```json\n{"titles": [{"text": "I graded my own interview", "score": 9}], "description": "Hook",'
+                  ' "chapters": [{"t": "0:00", "title": "Intro"}], "tags": ["pm"]}\n```\n', 'out')
+        on_output('some warning\n', 'err')
+        return 0
+
+    runner = agent.AgentRunner(db, runner=fake)
+    job = runner.submit('package', 'PROMPT', item_id=iid, target_id=tid, start=False)
+    assert db.job(job)['status'] == 'queued'
+    j = runner.run(job)
+    assert seen['cmd'][:3] == ['copilot', '-p', 'PROMPT'] and j['status'] == 'draft' and '[stderr] some warning' in j['log']
+    assert db.package(tid)['title'] == ''  # nothing applied before approval
+    agent.approve(db, job)
+    p = db.package(tid)
+    assert (p['title'], p['chapters'], p['tags']) == ('I graded my own interview', '0:00 Intro', ['pm'])
+    assert db.job(job)['status'] == 'applied'
+    with pytest.raises(ReelError, match='only drafts'):
+        agent.approve(db, job)
+    bad = agent.AgentRunner(db, runner=lambda *a: 1).submit('package', 'P', target_id=tid, start=False)
+    assert agent.AgentRunner(db, runner=lambda *a: 1).run(bad)['status'] == 'failed'
+
+
+def test_agent_command_template_is_portable():
+    assert agent.build_command(['claude', '-p', '{prompt}', '--cwd', '{root}'], 'hi', root='/s') == ['claude', '-p', 'hi', '--cwd', '/s']
+    with pytest.raises(ReelError):
+        agent.build_command(['codex', 'exec'], 'hi')
+
+
+# --- thumbnails, scheduler, service ---------------------------------------------------------------------------------
+
+def test_thumbnail_props_commands_and_render_flow(db, studio):
+    with pytest.raises(ReelError, match='1-4 words'):
+        thumbnails.build_props(None, 'one two three four five')
+    assert thumbnails.still_cmd('p.json', 'o.png')[:5] == ['npx', 'remotion', 'still', 'src/index.ts', 'Thumbnail']
+    assert '-ss' in thumbnails.frame_cmd('v.mp4', 12.5, 'f.jpg') and '12.50' in thumbnails.frame_cmd('v.mp4', 12.5, 'f.jpg')
+    (studio / 'output' / 'v.mp4').write_bytes(b'x')
+    iid = db.add_item('Replay', outputs=['output/v.mp4'])
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        if cmd[0] == 'ffmpeg':
+            Image.new('RGB', (1920, 1080)).save(cmd[-1], 'JPEG')
+        else:
+            props = json.loads(open(cmd[6].split('=', 1)[1]).read())
+            assert props['image'].startswith('data:image/jpeg;base64,') and props['stamp'] == 'C'
+            png(cmd[5])
+
+    th = thumbnails.make_thumbnail(db, iid, at=3, text='Graded *every* answer', stamp='C', run=fake_run)
+    assert (th['width'], th['height'], th['text']) == (1280, 720, 'Graded *every* answer') and len(calls) == 2
+    assert not list((thumbnails.home() / 'thumbnails' / str(iid)).glob('*.json'))  # temp props cleaned up
+
+
+def test_reminders_ctr_and_storyboard(db):
+    iid = db.add_item('Replay', targets=['youtube_long'])
+    tid = db.item(iid)['targets'][0]['id']
+    now = time.time()
+    db.mark_published(tid, 'https://youtu.be/v1', published_at=now - 50 * 3600, external_id='v1')
+    db.upsert_video('v1', {'title': 'Replay', 'ctr': 0.021, 'views': 10, 'published': '2020-01-01T00:00:00Z'})
+    sb = db.add_item('Call', targets=[{'platform': 'instagram_reel', 'status': 'Storyboard'}])
+    assert len(scheduler.reminders(db, now)) == 2 and scheduler.reminders(db, now) == []
+    titles = [t['title'] for t in db.tasks() if t['kind'] == 'reminder']
+    assert any('CTR 2.1%' in t for t in titles) and any('Storyboard waiting' in t for t in titles)
+    db.set_status(db.item(sb)['targets'][0]['id'], 'Rendered')
+    scheduler.reminders(db, now)
+    assert not any('Storyboard waiting' in t['title'] for t in db.tasks())
+
+
+def test_launchd_plist_and_systemd_unit(db, tmp_path):
+    text = service.launchd_plist(4750, python='/s/.venv/bin/python', root=tmp_path, logs=tmp_path / 'logs')
+    p = plistlib.loads(text.encode())
+    assert p['Label'] == 'com.reelstudio.dashboard' and p['KeepAlive'] is True and p['RunAtLoad'] is True
+    assert p['ProgramArguments'] == ['/s/.venv/bin/python', '-m', 'reelstudio', 'dashboard', '--port', '4750', '--no-open']
+    assert p['WorkingDirectory'] == str(tmp_path) and p['StandardErrorPath'] == str(tmp_path / 'logs' / 'dashboard.err.log')
+    assert p['EnvironmentVariables']['PATH'].startswith('/s/.venv/bin:')
+    unit = service.systemd_unit(4750, python='/s/.venv/bin/python', root=tmp_path, logs=tmp_path / 'logs')
+    assert 'ExecStart=/s/.venv/bin/python -m reelstudio dashboard --port 4750 --no-open' in unit and 'Restart=always' in unit

@@ -89,7 +89,6 @@ theme works): `docs/refs/component_gallery_cinema.jpg`.
 | `turns` | chat re-send staircase: `items[{at, label}]` (row n = n blocks), `per` 500 tokens per message, `unit`, `kicker` | .48 / fade / coins per row |
 | `pages` | 3D page stack dropping in and turning: `title` (top sheet), `n` 30, `w` 420, `h` 560, `rx` 56, `rz` -36, `turn` 10, `tint` + `tintAt` | .45 / none / paper_page |
 | `chunks` | clause cards flying out of the centre into a grid: `n` 12, `cols` 4, `labels`, `hl{at, idx}` | .47 / none / paper_slide + ding at hl |
-| `tree` | map-reduce pyramid: `levels[{n, label, at, text}]` bottom → top, links draw upward | .50 / fade / swoosh_tech + pop per level |
 | `curve` | self-drawing line chart: `pts` (0..1), `xLabels`, `yLabel`, `band{from, to, at, label}` (red region), `source`, `drawDur` 1.4 | .47 / none / swoosh_tech |
 | `cend` | full-screen series outro: `kicker`, `big` ("DAY 01", hollow), `status`, `items[]`, `title` ("FOLLOW FOR *DAY 02*"), `tagline`, `emoji` | full screen / none / whoosh_cinematic |
 
@@ -97,6 +96,7 @@ theme works): `docs/refs/component_gallery_cinema.jpg`.
 
 | type | key props (defaults) | default y / enter / sfx |
 |---|---|---|
+| `tree` | metric tree: `kicker`, `title`, `rows[{kicker, tone: north|primary|input|guard, items[{text, at}]}]` | .50 / fade / swoosh_soft |
 | `hud` | long-form replay HUD: `chapter` (kicker), `title`, `grades[{label, g, at}]` (slots fill at `at`), `slots`, `w` 1140 | .075 / fade / none |
 | `qcard` | interviewer question card: `text` (*phrase* = marker sweep at `markAt`), `label` ("Interviewer asks"), `tag` (pill after the mark, e.g. "THE REAL QUESTION"), `color`, `size` 42, `w` 1140 | .27 / slide-up / swoosh_soft |
 | `notes` | live margin notes: `items[{text, kind: good|bad|idea|info, at}]` (each pops on its word), `title`, `size` 34, `h` 440 (box height, items stack from the top), `w` 1140 | .60 / none / pop per item |
@@ -105,6 +105,10 @@ theme works): `docs/refs/component_gallery_cinema.jpg`.
 | `breakdown` | coach's breakdown: `kicker`, `title`, `blocks[{kicker, text | steps[{text, sub, at}], tone: info|good|bad|better, at}]`, `grade{value, at}`, `lesson{text, at}`, `w` 1140 | .50 / fade / swoosh_soft + pop per block |
 | `chapter` | chapter title card: `kicker` ("CHAPTER 03"), `title` (*accent*), `sub`, `size` 96 | .45 / fade / whoosh |
 | `dim` | darkens the frame under the overlays after it: `strength` 0.82, `color`, `w` (only the left w px, e.g. the camera column) | full screen / none / none |
+| `funnel` | conversion funnel: `kicker`, `title`, `stages[{label, sub, at}]` (narrowing bars), `leak{idx, at, label}` (biggest drop in red), `w` 1140 | .50 / fade / swoosh_soft + pop per stage |
+| `formula` | equation of chips: `kicker`, `title`, `terms[{text, op (= × + −), tone: accent|ok|danger|muted, at}]`, `sub` + `subAt`, `size` 32 | .50 / fade / swoosh_soft + pop per term |
+| `report` | final report card: `kicker`, `title`, `grades[{label, g}]` revealed from `at` every `stagger` s, `overall{g, at}`, `fixes[{text, at}]`, `w` 1700 | .50 / fade / whoosh |
+| `endscreen` | YouTube end screen: `kicker`, `title` (*accent*), `sub`, dashed slots for YouTube's video + subscribe elements (`videoLabel`, `subLabel`) | full screen / none / whoosh |
 <!-- catalog:end -->
 
 Assets: names for `sticker`/`emoji`, `sfx`, `music` are listed in `assets/manifest.json`; Lucide icon names at

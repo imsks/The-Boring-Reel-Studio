@@ -1,465 +1,2040 @@
 {
-  "meta": {
-    "title": "Interview Replay #01 (pilot): cold open + chapters 1-3",
-    "handle": "@theboringfounder",
-    "notes": "Long-form 16:9. assembled.mp4 from work/interview_replay_01/assemble.py (EDL by word index of work/interview_breakdown_01). Blueprint: work/yt_growth_2027/interview-breakdown-01-blueprint.md. Interviewer kept anonymous. Text-only breakdowns."
-  },
-  "theme": "tech",
-  "width": 1920,
-  "height": 1080,
-  "fps": 30,
-  "tail": 0,
-  "source": {
-    "video": "work/interview_replay_01/video.mp4",
-    "size": [
-      1080,
-      1920
-    ],
-    "panel": "radial-gradient(110% 80% at 70% 10%, #1a1c21 0%, #0b0c0e 65%)",
-    "anchorY": 0.28,
-    "frame": {
-      "border": 0,
-      "radius": 28,
-      "tape": false,
-      "eye": 0.3,
-      "keys": [
-        {
-          "t": 0,
-          "x": 0.19,
-          "y": 0.5,
-          "w": 640,
-          "h": 1000,
-          "rot": 0,
-          "zoom": 1
-        }
-      ]
+ "meta": {
+  "title": "Interview Replay #01: I recorded my interview, then graded every answer",
+  "handle": "@theboringfounder",
+  "notes": "Long-form 16:9. assemble.py (EDL) -> make_captions.py -> build_plan.py. Blueprint: work/yt_growth_2027/interview-breakdown-01-blueprint.md. Interviewer anonymous (company + unit names cut). Text-only breakdowns."
+ },
+ "theme": "tech",
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "tail": 0,
+ "source": {
+  "video": "work/interview_replay_01/video.mp4",
+  "size": [
+   1080,
+   1920
+  ],
+  "panel": "radial-gradient(110% 80% at 70% 10%, #1a1c21 0%, #0b0c0e 65%)",
+  "anchorY": 0.28,
+  "frame": {
+   "border": 0,
+   "radius": 28,
+   "tape": false,
+   "eye": 0.3,
+   "keys": [
+    {
+     "t": 0,
+     "x": 0.19,
+     "y": 0.5,
+     "w": 640,
+     "h": 1000,
+     "rot": 0,
+     "zoom": 1
     }
+   ]
+  }
+ },
+ "voice": "work/interview_replay_01/voice.wav",
+ "zooms": [],
+ "progressBar": false,
+ "music": {
+  "name": "lofi_sweet_september",
+  "gain_db": -24
+ },
+ "captions": {
+  "file": "captions.txt",
+  "style": "minimal",
+  "upper": false,
+  "size": 36,
+  "weight": 600,
+  "active": "none",
+  "x": 0.672,
+  "w": 1140,
+  "y": 0.905,
+  "align": "left",
+  "speakers": {
+   "I": {
+    "label": "Interviewer",
+    "color": "#8FB4FF"
+   },
+   "S": {
+    "label": "Sachin",
+    "color": "#FFFFFF"
+   }
+  }
+ },
+ "overlays": [
+  {
+   "type": "stat",
+   "s": 0.1,
+   "e": "@17e",
+   "x": 0.672,
+   "y": 0.46,
+   "scale": 1.7,
+   "kicker": "THE INTERVIEWER, ON HIS COMPANY",
+   "value": "$500",
+   "label": "AI BUDGET PER ENGINEER",
+   "sub": "every month, by default"
   },
-  "voice": "work/interview_replay_01/voice.wav",
-  "zooms": [],
-  "progressBar": false,
-  "music": {
-    "name": "lofi_sweet_september",
-    "gain_db": -24
+  {
+   "type": "chapter",
+   "s": 10.214,
+   "e": 20.014,
+   "y": 0.46,
+   "kicker": "The interviewer, on AI-first teams",
+   "title": "“Coding has become\na *commodity*.”",
+   "size": 80,
+   "sub": "“Why put human energy on what you can buy with money?”"
   },
-  "captions": {
-    "file": "captions.txt",
-    "style": "minimal",
-    "upper": false,
-    "size": 36,
-    "weight": 600,
-    "active": "none",
-    "x": 0.672,
-    "w": 1140,
-    "y": 0.905,
-    "align": "left",
-    "speakers": {
-      "I": {
-        "label": "Interviewer",
-        "color": "#8FB4FF"
+  {
+   "type": "qcard",
+   "s": 20.014,
+   "e": 40.955,
+   "text": "Conversion is *stuck at 20% for two quarters*. What do you do?",
+   "y": 0.3,
+   "label": "The product case",
+   "markAt": "@54"
+  },
+  {
+   "type": "notes",
+   "s": "@74",
+   "e": 40.955,
+   "y": 0.66,
+   "items": [
+    {
+     "text": "Straight to solutions. *No diagnosis yet.*",
+     "kind": "bad",
+     "at": "@103"
+    }
+   ],
+   "h": 200
+  },
+  {
+   "type": "dim",
+   "s": 40.955,
+   "e": 43.955,
+   "w": 1920,
+   "strength": 0.7
+  },
+  {
+   "type": "grade",
+   "s": 40.955,
+   "e": 43.955,
+   "grade": "C",
+   "label": "The product case",
+   "note": "Here's why, and *what I'd say now.*"
+  },
+  {
+   "type": "dim",
+   "s": 43.955,
+   "e": 50.455,
+   "w": 1920,
+   "strength": 0.93
+  },
+  {
+   "type": "chapter",
+   "s": 43.955,
+   "e": 50.455,
+   "x": 0.5,
+   "y": 0.46,
+   "w": 1560,
+   "size": 88,
+   "kicker": "Real interview · 6.5 years full-stack · round 1",
+   "title": "I recorded my interview.\nThen I *graded every answer.*",
+   "sub": "Pause at ⏸ and answer before I do. The grades fill in at the top."
+  },
+  {
+   "type": "chapter",
+   "s": 50.455,
+   "e": 53.155,
+   "kicker": "Chapter 01",
+   "title": "The *30-second* intro",
+   "sub": "Round 1 · introductory"
+  },
+  {
+   "type": "qcard",
+   "s": 53.155,
+   "e": 107.888,
+   "text": "Let's start with a short *30-second introduction*."
+  },
+  {
+   "type": "notes",
+   "s": "@122",
+   "e": 107.888,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Years, role and team size in *15 seconds*",
+     "kind": "good",
+     "at": "@159e"
+    },
+    {
+     "text": "Clear domain: signals for *US Nasdaq traders*",
+     "kind": "good",
+     "at": "@191e"
+    },
+    {
+     "text": "Founding engineer before: *built the micro-frontend architecture*",
+     "kind": "info",
+     "at": "@223"
+    },
+    {
+     "text": "No outcome yet: *what did any of it achieve?*",
+     "kind": "bad",
+     "at": "@250e"
+    }
+   ]
+  },
+  {
+   "type": "grade",
+   "s": 107.888,
+   "e": 110.888,
+   "grade": "B",
+   "label": "The intro",
+   "note": "Add one proof: *who → scope → one result → what's next*",
+   "y": 0.5,
+   "size": 220
+  },
+  {
+   "type": "qcard",
+   "s": 110.888,
+   "e": 114.888,
+   "text": "Mostly backend, frontend, *or both*?"
+  },
+  {
+   "type": "qcard",
+   "s": 114.888,
+   "e": 132.855,
+   "text": "What's your *tech stack*?"
+  },
+  {
+   "type": "notes",
+   "s": 116.888,
+   "e": 133.455,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "9 tools in 18 seconds. *A list doesn't stick.*",
+     "kind": "bad",
+     "at": "@306"
+    },
+    {
+     "text": "Tie each tool to a job: *React + Next for the dashboard, Python Lambdas for the signals*",
+     "kind": "idea",
+     "at": "@323e"
+    }
+   ]
+  },
+  {
+   "type": "qcard",
+   "s": 132.855,
+   "e": 179.855,
+   "text": "Which part of the Finsoft system do *you own*?"
+  },
+  {
+   "type": "notes",
+   "s": 140.322,
+   "e": 179.855,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Owns the core product: *dashboard UI + backend*",
+     "kind": "good",
+     "at": "@354e"
+    },
+    {
+     "text": "*Frontend + backend + DevOps*: no DevOps hire, so he runs deploys",
+     "kind": "good",
+     "at": "@427e"
+    },
+    {
+     "text": "Add scale: *services owned, deploys per week, uptime*",
+     "kind": "idea",
+     "at": "@435e"
+    }
+   ]
+  },
+  {
+   "type": "grade",
+   "s": 179.855,
+   "e": 182.455,
+   "grade": "B-",
+   "label": "Stack & role",
+   "note": "Ownership is strong. *Lists aren't.*",
+   "y": 0.5,
+   "size": 220
+  },
+  {
+   "type": "chapter",
+   "s": 182.455,
+   "e": 185.455,
+   "kicker": "Chapter 03",
+   "title": "The *alerting* system",
+   "sub": "A question with a trap in it"
+  },
+  {
+   "type": "qcard",
+   "s": 185.555,
+   "e": 344.011,
+   "text": "Whenever you ship a feature there's a *target goal*. You track whether it's *achieving that goal*. Walk us through a project.",
+   "size": 38,
+   "markAt": "@487",
+   "tag": "THE REAL QUESTION: DID IT WORK?"
+  },
+  {
+   "type": "dim",
+   "s": 202.411,
+   "e": 207.411,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "pause",
+   "s": 202.411,
+   "e": 207.411,
+   "y": 0.69,
+   "secs": 4,
+   "text": "How would *you* answer?",
+   "sub": "Say it out loud. Then watch mine."
+  },
+  {
+   "type": "notes",
+   "s": 207.411,
+   "e": 344.011,
+   "y": 0.69,
+   "items": [
+    {
+     "text": "Problem: traders *research stocks by hand*",
+     "kind": "info",
+     "at": "@565"
+    },
+    {
+     "text": "Piloted with *enterprise customers* first",
+     "kind": "good",
+     "at": "@681e"
+    },
+    {
+     "text": "A real latency budget: *under 0.5 s*",
+     "kind": "good",
+     "at": "@771e"
+    },
+    {
+     "text": "*Redis* caching for pushes every 15 min",
+     "kind": "good",
+     "at": "@871e"
+    },
+    {
+     "text": "2 minutes in: *how it was built*, never *whether it worked*",
+     "kind": "bad",
+     "at": "@885e"
+    }
+   ],
+   "size": 32
+  },
+  {
+   "type": "dim",
+   "s": 344.011,
+   "e": 362.011,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 344.011,
+   "e": 362.011,
+   "y": 0.55,
+   "kicker": "Breakdown · chapter 03",
+   "title": "The alerting system",
+   "blocks": [
+    {
+     "kicker": "What he asked",
+     "tone": "info",
+     "at": 344.51,
+     "text": "You shipped a feature with a target goal. *Did it achieve it?*"
+    },
+    {
+     "kicker": "What I answered",
+     "tone": "bad",
+     "at": 347.31,
+     "text": "*How it was built*: Lambdas, Elasticsearch, Redis, loads under 0.5 s. Great detail, but the goal and the result never came up."
+    },
+    {
+     "kicker": "Stronger answer",
+     "tone": "better",
+     "at": 351.31,
+     "steps": [
+      {
+       "text": "Goal",
+       "sub": "stop manual research"
       },
-      "S": {
-        "label": "Sachin",
-        "color": "#FFFFFF"
-      }
-    }
-  },
-  "overlays": [
-    {
-      "type": "stat",
-      "s": 0.1,
-      "e": "@17e",
-      "x": 0.672,
-      "y": 0.46,
-      "kicker": "THE INTERVIEWER, ON HIS COMPANY",
-      "value": "$500",
-      "label": "AI BUDGET PER ENGINEER",
-      "sub": "every month, by default",
-      "scale": 1.7
-    },
-    {
-      "type": "chapter",
-      "s": "@18",
-      "e": "@50e",
-      "y": 0.46,
-      "kicker": "The interviewer, on AI-first teams",
-      "title": "“Coding has become\na *commodity*.”",
-      "size": 80,
-      "sub": "“Why put human energy on what you can buy with money?”"
-    },
-    {
-      "type": "qcard",
-      "s": "@51",
-      "e": 42.2,
-      "y": 0.3,
-      "label": "The product case",
-      "text": "Conversion is *stuck at 20% for two quarters*. What do you do?",
-      "markAt": "@57"
-    },
-    {
-      "type": "notes",
-      "s": "@74",
-      "e": 42.2,
-      "y": 0.66,
-      "h": 200,
-      "items": [
-        {
-          "text": "Straight to solutions. *No diagnosis yet.*",
-          "kind": "bad",
-          "at": "@103"
-        }
-      ]
-    },
-    {
-      "type": "dim",
-      "s": 42.2,
-      "e": 45.2,
-      "strength": 0.7
-    },
-    {
-      "type": "grade",
-      "s": 42.2,
-      "e": 45.2,
-      "grade": "C",
-      "label": "The product case",
-      "note": "Here's why, and *what I'd say now.*"
-    },
-    {
-      "type": "dim",
-      "s": 45.2,
-      "e": 51.7,
-      "strength": 0.93
-    },
-    {
-      "type": "chapter",
-      "s": 45.2,
-      "e": 51.7,
-      "x": 0.5,
-      "y": 0.46,
-      "w": 1560,
-      "size": 88,
-      "kicker": "Real interview · 6.5 years full-stack · round 1",
-      "title": "I recorded my interview.\nThen I *graded every answer.*",
-      "sub": "Pause at ⏸ and answer before I do. The grades fill in at the top."
-    },
-    {
-      "type": "hud",
-      "s": 51.7,
-      "e": "@251e",
-      "chapter": "CH 01 · Intro",
-      "title": "The 30-second intro",
-      "slots": 9,
-      "grades": [
-        {
-          "label": "Intro",
-          "g": "B",
-          "at": "@251e+0.3"
-        },
-        {
-          "label": "Stack",
-          "g": "B-",
-          "at": "@443e+0.3"
-        },
-        {
-          "label": "Alerts",
-          "g": "C+",
-          "at": 368.5
-        }
-      ]
-    },
-    {
-      "type": "chapter",
-      "s": 51.7,
-      "e": 54.4,
-      "kicker": "Chapter 01",
-      "title": "The *30-second* intro",
-      "sub": "Round 1 · introductory"
-    },
-    {
-      "type": "qcard",
-      "s": 54.4,
-      "e": "@251e",
-      "text": "Let's start with a short *30-second introduction*."
-    },
-    {
-      "type": "notes",
-      "s": "@122",
-      "e": "@251e",
-      "y": 0.67,
-      "items": [
-        {
-          "text": "Years, role and team size in *15 seconds*",
-          "kind": "good",
-          "at": "@159"
-        },
-        {
-          "text": "Clear domain: signals for *US Nasdaq traders*",
-          "kind": "good",
-          "at": "@191"
-        },
-        {
-          "text": "Founding engineer before: *built the micro-frontend architecture*",
-          "kind": "info",
-          "at": "@227"
-        },
-        {
-          "text": "No outcome yet: *what did any of it achieve?*",
-          "kind": "bad",
-          "at": "@250"
-        }
-      ]
-    },
-    {
-      "type": "grade",
-      "s": "@251e",
-      "e": "@251e+3.0",
-      "grade": "B",
-      "label": "The intro",
-      "note": "Add one proof: *who → scope → one result → what's next*"
-    },
-    {
-      "type": "hud",
-      "s": "@252",
-      "e": "@443e",
-      "chapter": "CH 02 · Stack & role",
-      "title": "Stack and ownership",
-      "slots": 9,
-      "grades": [
-        {
-          "label": "Intro",
-          "g": "B",
-          "at": "@251e+0.3"
-        },
-        {
-          "label": "Stack",
-          "g": "B-",
-          "at": "@443e+0.3"
-        },
-        {
-          "label": "Alerts",
-          "g": "C+",
-          "at": 368.5
-        }
-      ]
-    },
-    {
-      "type": "qcard",
-      "s": "@251e+3.0",
-      "e": "@272",
-      "text": "Mostly backend, frontend, *or both*?"
-    },
-    {
-      "type": "qcard",
-      "s": "@272",
-      "e": "@324",
-      "text": "What's your *tech stack*?"
-    },
-    {
-      "type": "notes",
-      "s": "@278",
-      "e": "@323e+0.6",
-      "y": 0.67,
-      "items": [
-        {
-          "text": "9 tools in 18 seconds. *A list doesn't stick.*",
-          "kind": "bad",
-          "at": "@308"
-        },
-        {
-          "text": "Tie each tool to a job: *React + Next for the dashboard, Python Lambdas for the signals*",
-          "kind": "idea",
-          "at": "@323"
-        }
-      ]
-    },
-    {
-      "type": "qcard",
-      "s": "@324",
-      "e": "@443e",
-      "text": "Which part of the Finsoft system do *you own*?"
-    },
-    {
-      "type": "notes",
-      "s": "@344",
-      "e": "@443e",
-      "y": 0.67,
-      "items": [
-        {
-          "text": "Owns the core product: *dashboard UI + backend*",
-          "kind": "good",
-          "at": "@354"
-        },
-        {
-          "text": "*Frontend + backend + DevOps*: no DevOps hire, so he runs deploys",
-          "kind": "good",
-          "at": "@427"
-        },
-        {
-          "text": "Add scale: *services owned, deploys per week, uptime*",
-          "kind": "idea",
-          "at": "@443"
-        }
-      ]
-    },
-    {
-      "type": "grade",
-      "s": "@443e",
-      "e": "@443e+2.6",
-      "grade": "B-",
-      "label": "Stack & role",
-      "note": "Ownership is strong. *Lists aren't.*"
-    },
-    {
-      "type": "hud",
-      "s": "@444",
-      "e": 375.7,
-      "chapter": "CH 03 · The alerting system",
-      "title": "Did it work?",
-      "slots": 9,
-      "grades": [
-        {
-          "label": "Intro",
-          "g": "B",
-          "at": "@251e+0.3"
-        },
-        {
-          "label": "Stack",
-          "g": "B-",
-          "at": "@443e+0.3"
-        },
-        {
-          "label": "Alerts",
-          "g": "C+",
-          "at": 368.5
-        }
-      ]
-    },
-    {
-      "type": "chapter",
-      "s": "@443e+2.6",
-      "e": "@443e+5.6",
-      "kicker": "Chapter 03",
-      "title": "The *alerting* system",
-      "sub": "A question with a trap in it"
-    },
-    {
-      "type": "qcard",
-      "s": "@443e+5.7",
-      "e": 357.73,
-      "size": 38,
-      "text": "Whenever you ship a feature there's a *target goal*. You track whether it's *achieving that goal*. Walk us through a project.",
-      "markAt": "@487",
-      "tag": "THE REAL QUESTION: DID IT WORK?"
-    },
-    {
-      "type": "dim",
-      "s": 213.07,
-      "e": 218.07,
-      "w": 700,
-      "strength": 0.6
-    },
-    {
-      "type": "pause",
-      "s": 213.07,
-      "e": 218.07,
-      "y": 0.69,
-      "secs": 4,
-      "text": "How would *you* answer?",
-      "sub": "Say it out loud. Then watch mine."
-    },
-    {
-      "type": "notes",
-      "s": "@506",
-      "e": 357.73,
-      "y": 0.69,
-      "size": 32,
-      "items": [
-        {
-          "text": "Problem: traders *research stocks by hand*",
-          "kind": "info",
-          "at": "@568"
-        },
-        {
-          "text": "Piloted with *enterprise customers* first",
-          "kind": "good",
-          "at": "@681"
-        },
-        {
-          "text": "A real latency budget: *under 0.5 s*",
-          "kind": "good",
-          "at": "@770"
-        },
-        {
-          "text": "*Redis* caching for pushes every 15 min",
-          "kind": "good",
-          "at": "@871"
-        },
-        {
-          "text": "2 minutes in: *how it was built*, never *whether it worked*",
-          "kind": "bad",
-          "at": "@885"
-        }
-      ]
-    },
-    {
-      "type": "dim",
-      "s": 357.73,
-      "e": 375.73,
-      "w": 700,
-      "strength": 0.6
-    },
-    {
-      "type": "breakdown",
-      "s": 357.73,
-      "e": 375.73,
-      "y": 0.55,
-      "kicker": "Breakdown · chapter 03",
-      "title": "The alerting system",
-      "blocks": [
-        {
-          "kicker": "What he asked",
-          "tone": "info",
-          "at": 358.2,
-          "text": "You shipped a feature with a target goal. *Did it achieve it?*"
-        },
-        {
-          "kicker": "What I answered",
-          "tone": "bad",
-          "at": 361.0,
-          "text": "*How it was built*: Lambdas, Elasticsearch, Redis, loads under 0.5 s. Great detail, but the goal and the result never came up."
-        },
-        {
-          "kicker": "Stronger answer",
-          "tone": "better",
-          "at": 365.0,
-          "steps": [
-            {
-              "text": "Goal",
-              "sub": "stop manual research"
-            },
-            {
-              "text": "Shipped",
-              "sub": "alerts on strong signals"
-            },
-            {
-              "text": "Metric",
-              "sub": "before → after"
-            },
-            {
-              "text": "Learned",
-              "sub": "what I'd change"
-            }
-          ]
-        }
-      ],
-      "grade": {
-        "value": "C+",
-        "at": 368.5
+      {
+       "text": "Shipped",
+       "sub": "alerts on strong signals"
       },
-      "lesson": {
-        "text": "Answer the question they asked. Then the one you wanted.",
-        "at": 370.5
+      {
+       "text": "Metric",
+       "sub": "before → after"
+      },
+      {
+       "text": "Learned",
+       "sub": "what I'd change"
       }
+     ]
     }
-  ]
+   ],
+   "grade": {
+    "value": "C+",
+    "at": 354.81
+   },
+   "lesson": {
+    "text": "Answer the question they asked. Then the one you wanted.",
+    "at": 356.81
+   }
+  },
+  {
+   "type": "chapter",
+   "s": 362.011,
+   "e": 364.811,
+   "kicker": "Chapter 04",
+   "title": "Cutting *returns*",
+   "sub": "Founding engineer at Sara, a Shopify returns product"
+  },
+  {
+   "type": "qcard",
+   "s": 364.811,
+   "e": 370.171,
+   "text": "Sara: *B2C*, or...?"
+  },
+  {
+   "type": "qcard",
+   "s": 370.171,
+   "e": 446.903,
+   "text": "It reduces e-commerce returns. *What is the core logic?*"
+  },
+  {
+   "type": "notes",
+   "s": 379.543,
+   "e": 446.903,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "*The money problem in one line*: a sale earns, a return loses",
+     "kind": "good",
+     "at": "@948e"
+    },
+    {
+     "text": "B2B2C: a *merchant dashboard* + a *shopper widget*",
+     "kind": "info",
+     "at": "@967"
+    },
+    {
+     "text": "Shoppers choose: *return, exchange or store credit*",
+     "kind": "info",
+     "at": "@1013"
+    },
+    {
+     "text": "ML *flags likely returns* before they happen",
+     "kind": "idea",
+     "at": "@1068"
+    }
+   ]
+  },
+  {
+   "type": "qcard",
+   "s": 446.903,
+   "e": 477.103,
+   "text": "A shopper is flagged as *likely to return*. What happens next?"
+  },
+  {
+   "type": "notes",
+   "s": 456.227,
+   "e": 477.103,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Merchant decides first, then *pickup integrations* (India + international)",
+     "kind": "good",
+     "at": "@1179"
+    }
+   ],
+   "h": 200
+  },
+  {
+   "type": "grade",
+   "s": 477.103,
+   "e": 480.103,
+   "grade": "A-",
+   "label": "Returns at Sara",
+   "note": "Open every product story *with the money problem.*",
+   "y": 0.5,
+   "size": 220
+  },
+  {
+   "type": "chapter",
+   "s": 480.103,
+   "e": 483.103,
+   "kicker": "Chapter 05",
+   "title": "Proving *ROI*",
+   "sub": "The follow-up that matters"
+  },
+  {
+   "type": "qcard",
+   "s": 483.103,
+   "e": 546.314,
+   "text": "You claim to *reduce returns*. How do you *show the merchant the value*?"
+  },
+  {
+   "type": "notes",
+   "s": 507.007,
+   "e": 546.314,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Right first metric: *returns before vs after*",
+     "kind": "good",
+     "at": "@1297"
+    },
+    {
+     "text": "Example: 100 → 60 returns = *40% fewer*",
+     "kind": "info",
+     "at": "@1346e"
+    }
+   ],
+   "h": 260
+  },
+  {
+   "type": "qcard",
+   "s": 546.314,
+   "e": 645.368,
+   "text": "And in *dollars*? Shipping, commission... *everyone looks at the money.*",
+   "markAt": "@1467"
+  },
+  {
+   "type": "dim",
+   "s": 573.58,
+   "e": 578.58,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "pause",
+   "s": 573.58,
+   "e": 578.58,
+   "y": 0.69,
+   "secs": 4,
+   "text": "Put a *dollar number* on it.",
+   "sub": "What would you say? Then watch mine."
+  },
+  {
+   "type": "notes",
+   "s": 578.58,
+   "e": 645.368,
+   "y": 0.69,
+   "items": [
+    {
+     "text": "*I'm not quite sure*: stops at the missing number",
+     "kind": "bad",
+     "at": "@1523"
+    },
+    {
+     "text": "Names the factors: *cost to return, time, exchange offers*",
+     "kind": "info",
+     "at": "@1648"
+    },
+    {
+     "text": "No formula, *no estimate*",
+     "kind": "bad",
+     "at": "@1678e"
+    }
+   ]
+  },
+  {
+   "type": "dim",
+   "s": 645.368,
+   "e": 665.368,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 645.368,
+   "e": 653.37,
+   "y": 0.5,
+   "kicker": "Breakdown · chapter 05",
+   "title": "Proving ROI",
+   "blocks": [
+    {
+     "kicker": "What he asked",
+     "tone": "info",
+     "at": 645.87,
+     "text": "Your product cuts returns. *How many dollars does the merchant save?*"
+    },
+    {
+     "kicker": "What I answered",
+     "tone": "bad",
+     "at": 648.37,
+     "text": "A 40% drop in returns, then *“I'm not quite sure, the tech team didn't track that.”*"
+    }
+   ]
+  },
+  {
+   "type": "formula",
+   "s": 653.37,
+   "e": 665.368,
+   "y": 0.42,
+   "kicker": "Stronger answer",
+   "title": "Reason it out loud",
+   "terms": [
+    {
+     "text": "$ saved",
+     "tone": "ok",
+     "at": 653.77
+    },
+    {
+     "op": "=",
+     "text": "avoided returns × (reverse shipping + restocking + lost margin)",
+     "at": 654.57
+    },
+    {
+     "op": "+",
+     "text": "revenue kept via exchanges",
+     "at": 655.77
+    },
+    {
+     "op": "−",
+     "text": "cost of incentives",
+     "tone": "danger",
+     "at": 656.77
+    }
+   ],
+   "sub": "“I don't have the exact number, *but this is how I'd compute it*, and these are the inputs we had.”",
+   "subAt": 657.97
+  },
+  {
+   "type": "grade",
+   "s": 659.87,
+   "e": 665.368,
+   "grade": "C",
+   "label": "Proving ROI",
+   "note": "Interviewers forgive missing data. *Not missing reasoning.*",
+   "y": 0.83,
+   "size": 100
+  },
+  {
+   "type": "chapter",
+   "s": 665.368,
+   "e": 668.368,
+   "kicker": "Chapter 06",
+   "title": "The *product* case",
+   "sub": "The big one"
+  },
+  {
+   "type": "qcard",
+   "s": 668.368,
+   "e": 904.579,
+   "text": "Your course converts *20%, flat for two quarters*. How do you *grow the conversion rate*?",
+   "markAt": "@1802"
+  },
+  {
+   "type": "notes",
+   "s": 734.501,
+   "e": 741.368,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Asks *tech or product?* Good clarifying instinct",
+     "kind": "good",
+     "at": "@1877e"
+    }
+   ],
+   "h": 200
+  },
+  {
+   "type": "dim",
+   "s": 741.368,
+   "e": 747.368,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "pause",
+   "s": 741.368,
+   "e": 747.368,
+   "y": 0.69,
+   "secs": 5,
+   "text": "What would *you* do first?",
+   "sub": "Answer before I do. This is the big one."
+  },
+  {
+   "type": "notes",
+   "s": 747.368,
+   "e": 904.579,
+   "y": 0.69,
+   "items": [
+    {
+     "text": "Ideas: *new verticals, freemium, upsell, A/B tests*",
+     "kind": "info",
+     "at": "@2016"
+    },
+    {
+     "text": "Upsell raises *revenue per user*, not the *conversion rate*",
+     "kind": "bad",
+     "at": "@2053"
+    },
+    {
+     "text": "Market insight: *learners in different countries* learn differently",
+     "kind": "idea",
+     "at": "@2157"
+    },
+    {
+     "text": "Bundle: *one subscription* for everything",
+     "kind": "good",
+     "at": "@2291"
+    },
+    {
+     "text": "Never asked: *where does the funnel leak?*",
+     "kind": "bad",
+     "at": "@2343e"
+    }
+   ],
+   "size": 32
+  },
+  {
+   "type": "dim",
+   "s": 904.579,
+   "e": 928.579,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 904.579,
+   "e": 913.58,
+   "y": 0.5,
+   "kicker": "Breakdown · chapter 06",
+   "title": "The product case",
+   "blocks": [
+    {
+     "kicker": "What he asked",
+     "tone": "info",
+     "at": 905.08,
+     "text": "Conversion is flat at 20%. *Grow the conversion rate.*"
+    },
+    {
+     "kicker": "What I answered",
+     "tone": "bad",
+     "at": 907.58,
+     "text": "Five solutions in a row. *No diagnosis*, and upsell doesn't move conversion."
+    },
+    {
+     "kicker": "Stronger answer",
+     "tone": "better",
+     "at": 910.18,
+     "steps": [
+      {
+       "text": "Clarify"
+      },
+      {
+       "text": "Funnel"
+      },
+      {
+       "text": "Segment"
+      },
+      {
+       "text": "Hypotheses"
+      },
+      {
+       "text": "Prioritise"
+      },
+      {
+       "text": "Experiment"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "funnel",
+   "s": 913.58,
+   "e": 928.579,
+   "y": 0.42,
+   "kicker": "Stronger answer",
+   "title": "Find the leak first",
+   "stages": [
+    {
+     "label": "Landing page",
+     "sub": "Instagram, search",
+     "at": 913.98
+    },
+    {
+     "label": "Sign-up",
+     "sub": "visitor → account",
+     "at": 914.58
+    },
+    {
+     "label": "Activation",
+     "sub": "first task done",
+     "at": 915.18
+    },
+    {
+     "label": "Paywall view",
+     "sub": "sees the price",
+     "at": 915.78
+    },
+    {
+     "label": "Checkout",
+     "sub": "starts paying",
+     "at": 916.38
+    },
+    {
+     "label": "Paid",
+     "sub": "20%",
+     "at": 916.98
+    }
+   ],
+   "leak": {
+    "idx": 3,
+    "at": 918.58,
+    "label": "FIND THE BIGGEST DROP"
+   }
+  },
+  {
+   "type": "grade",
+   "s": 922.08,
+   "e": 928.579,
+   "grade": "C",
+   "label": "The product case",
+   "note": "Diagnose before you solve: *clarify → funnel → segment → test.*",
+   "y": 0.86,
+   "size": 100
+  },
+  {
+   "type": "chapter",
+   "s": 928.579,
+   "e": 931.579,
+   "kicker": "Chapter 07",
+   "title": "Primary vs *guardrail*",
+   "sub": "Which number tells you what to do next?"
+  },
+  {
+   "type": "qcard",
+   "s": 931.579,
+   "e": 1051.679,
+   "text": "Which *metric* would you track to know *what to do next*?"
+  },
+  {
+   "type": "notes",
+   "s": 941.879,
+   "e": 1051.679,
+   "y": 0.69,
+   "items": [
+    {
+     "text": "Primary: *time spent on courses*",
+     "kind": "info",
+     "at": "@2403"
+    },
+    {
+     "text": "Time spent is an *input*. The goal is *paid conversion*",
+     "kind": "bad",
+     "at": "@2433e"
+    },
+    {
+     "text": "Guardrail = subscriptions drop: that's the goal falling, *not a guardrail*",
+     "kind": "bad",
+     "at": "@2434"
+    },
+    {
+     "text": "Real insight: *activation in the first minute*",
+     "kind": "good",
+     "at": "@2532"
+    },
+    {
+     "text": "XP for every task: *a real engagement loop*",
+     "kind": "good",
+     "at": "@2680"
+    }
+   ],
+   "size": 32
+  },
+  {
+   "type": "dim",
+   "s": 1051.679,
+   "e": 1065.679,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "tree",
+   "s": 1051.679,
+   "e": 1065.679,
+   "y": 0.42,
+   "kicker": "Stronger answer · chapter 07",
+   "title": "The metric tree",
+   "rows": [
+    {
+     "kicker": "North star",
+     "tone": "north",
+     "items": [
+      {
+       "text": "Paid conversion rate",
+       "at": 1052.28
+      }
+     ]
+    },
+    {
+     "kicker": "Inputs",
+     "tone": "input",
+     "items": [
+      {
+       "text": "Activation",
+       "at": 1053.48
+      },
+      {
+       "text": "Time on content",
+       "at": 1053.98
+      },
+      {
+       "text": "XP earned",
+       "at": 1054.48
+      },
+      {
+       "text": "Paywall views",
+       "at": 1054.98
+      }
+     ]
+    },
+    {
+     "kicker": "Guardrails",
+     "tone": "guard",
+     "items": [
+      {
+       "text": "Refund rate",
+       "at": 1056.28
+      },
+      {
+       "text": "Churn",
+       "at": 1056.78
+      },
+      {
+       "text": "Support tickets",
+       "at": 1057.28
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "grade",
+   "s": 1059.68,
+   "e": 1065.679,
+   "grade": "B-",
+   "label": "Metrics",
+   "note": "Primary = the goal. Guardrail = *what a win could hurt.*",
+   "y": 0.82,
+   "size": 100
+  },
+  {
+   "type": "chapter",
+   "s": 1065.679,
+   "e": 1068.279,
+   "kicker": "Chapter 08",
+   "title": "The *AI* workflow",
+   "sub": "The strongest answer of the interview"
+  },
+  {
+   "type": "qcard",
+   "s": 1068.279,
+   "e": 1084.179,
+   "text": "Are you using any *AI coding agents*?"
+  },
+  {
+   "type": "notes",
+   "s": 1070.079,
+   "e": 1084.179,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Claude Code · Copilot for reviews · Cursor · Claude + Gemini for research",
+     "kind": "info",
+     "at": "@2765"
+    }
+   ],
+   "h": 200
+  },
+  {
+   "type": "qcard",
+   "s": 1084.179,
+   "e": 1204.546,
+   "text": "Walk me through it: *problem statement → delivery*."
+  },
+  {
+   "type": "notes",
+   "s": 1099.546,
+   "e": 1204.546,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Starts with founders, sales and *customer feedback*",
+     "kind": "info",
+     "at": "@2871"
+    },
+    {
+     "text": "*MCPs* give Claude the context first",
+     "kind": "good",
+     "at": "@2950"
+    },
+    {
+     "text": "*Spec-driven design*: specs name every file and change",
+     "kind": "good",
+     "at": "@3044"
+    },
+    {
+     "text": "Every PR is *reviewed and tested by a human*",
+     "kind": "good",
+     "at": "@3135"
+    }
+   ]
+  },
+  {
+   "type": "qcard",
+   "s": 1204.546,
+   "e": 1287.025,
+   "text": "Where exactly does the *coding agent* come in?"
+  },
+  {
+   "type": "notes",
+   "s": 1212.879,
+   "e": 1287.025,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "AI drafts the architecture doc, *humans review every step*",
+     "kind": "good",
+     "at": "@3257"
+    },
+    {
+     "text": "Big model writes the specs, *a smaller model builds*",
+     "kind": "good",
+     "at": "@3314e"
+    },
+    {
+     "text": "CI/CD + integration tests before production",
+     "kind": "good",
+     "at": "@3389"
+    },
+    {
+     "text": "Missing: *one number*. Cycle time? Bugs? PRs per week?",
+     "kind": "bad",
+     "at": "@3425e"
+    }
+   ]
+  },
+  {
+   "type": "dim",
+   "s": 1287.025,
+   "e": 1299.025,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 1287.025,
+   "e": 1299.025,
+   "y": 0.5,
+   "kicker": "Breakdown · chapter 08",
+   "title": "From PRD to production",
+   "blocks": [
+    {
+     "kicker": "What I answered",
+     "tone": "good",
+     "at": 1287.53,
+     "steps": [
+      {
+       "text": "PRD"
+      },
+      {
+       "text": "Architecture doc",
+       "sub": "AI drafts, humans review"
+      },
+      {
+       "text": "Specs",
+       "sub": "Claude Code"
+      },
+      {
+       "text": "Build",
+       "sub": "smaller model"
+      },
+      {
+       "text": "PR review"
+      },
+      {
+       "text": "CI/CD"
+      },
+      {
+       "text": "Prod"
+      }
+     ]
+    }
+   ],
+   "grade": {
+    "value": "A-",
+    "at": 1293.03
+   },
+   "lesson": {
+    "text": "Add one number: how much faster did you ship?",
+    "at": 1294.53
+   }
+  },
+  {
+   "type": "qcard",
+   "s": 1299.025,
+   "e": 1308.359,
+   "text": "What's the *size* of your tech team?"
+  },
+  {
+   "type": "notes",
+   "s": 1301.825,
+   "e": 1308.359,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "10 in tech, 20 overall, *all on AWS*",
+     "kind": "info",
+     "at": "@3461e"
+    }
+   ],
+   "h": 200
+  },
+  {
+   "type": "qcard",
+   "s": 1308.359,
+   "e": 1378.551,
+   "text": "What change are you looking for *in your next role*?"
+  },
+  {
+   "type": "notes",
+   "s": 1316.884,
+   "e": 1378.551,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Honest: *I don't want to be the most senior person*",
+     "kind": "good",
+     "at": "@3505"
+    },
+    {
+     "text": "Wants *product ownership*, cross-functional",
+     "kind": "good",
+     "at": "@3659"
+    },
+    {
+     "text": "Add what you'll *bring*: hands-on AI-first delivery",
+     "kind": "idea",
+     "at": "@3680e"
+    }
+   ]
+  },
+  {
+   "type": "grade",
+   "s": 1378.551,
+   "e": 1381.551,
+   "grade": "B+",
+   "label": "Next role",
+   "note": "Say what you want, *and what you'll bring.*",
+   "y": 0.5,
+   "size": 220
+  },
+  {
+   "type": "chapter",
+   "s": 1381.551,
+   "e": 1384.551,
+   "kicker": "Chapter 10",
+   "title": "The *goldmine*",
+   "sub": "My turn to ask: how an AI-first company actually runs"
+  },
+  {
+   "type": "qcard",
+   "s": 1384.551,
+   "e": 1507.318,
+   "text": "Vague problem → delivery: *how does it work in your team?*",
+   "label": "Sachin asks",
+   "color": "#C8F73E"
+  },
+  {
+   "type": "notes",
+   "s": 1397.051,
+   "e": 1507.318,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Work happens in *pods* of 1 to 7 people",
+     "kind": "idea",
+     "at": "@3753"
+    },
+    {
+     "text": "A pod forms for one problem and *dissolves when it is solved*",
+     "kind": "idea",
+     "at": "@3884"
+    },
+    {
+     "text": "*We don't count PRs or releases.* Only business outcomes",
+     "kind": "idea",
+     "at": "@3912"
+    },
+    {
+     "text": "Example: a pod owns *+5% conversion*",
+     "kind": "info",
+     "at": "@3969"
+    }
+   ],
+   "title": "How they work"
+  },
+  {
+   "type": "qcard",
+   "s": 1507.318,
+   "e": 1751.061,
+   "text": "How much of development is *AI*, and how is it managed?",
+   "label": "Sachin asks",
+   "color": "#C8F73E"
+  },
+  {
+   "type": "notes",
+   "s": 1532.818,
+   "e": 1657.028,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "*$500/month AI budget* per engineer, by default",
+     "kind": "idea",
+     "at": "@4154"
+    },
+    {
+     "text": "Heavy projects can ask for *a higher plan*",
+     "kind": "info",
+     "at": "@4203"
+    },
+    {
+     "text": "Pick the AI's seniority: *research assistant → staff engineer*",
+     "kind": "idea",
+     "at": "@4277"
+    },
+    {
+     "text": "Big tech specs go to a *tech council* (staff engineers + EMs)",
+     "kind": "info",
+     "at": "@4411"
+    },
+    {
+     "text": "“Coding has become *a commodity*”",
+     "kind": "idea",
+     "at": "@4470"
+    }
+   ],
+   "title": "How they use AI",
+   "size": 32
+  },
+  {
+   "type": "notes",
+   "s": 1657.028,
+   "e": 1751.061,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "An agent explores the product in Chrome: *top friction points + bugs*",
+     "kind": "idea",
+     "at": "@4529"
+    },
+    {
+     "text": "Every engineer builds *their own harness*",
+     "kind": "info",
+     "at": "@4626"
+    },
+    {
+     "text": "Scheduled agents send *weekly metric reports*",
+     "kind": "idea",
+     "at": "@4680"
+    },
+    {
+     "text": "A *security agent* checks the system every 3 hours",
+     "kind": "idea",
+     "at": "@4755"
+    }
+   ],
+   "title": "Agents in production",
+   "size": 32
+  },
+  {
+   "type": "dim",
+   "s": 1773.401,
+   "e": 1789.401,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 1773.401,
+   "e": 1789.401,
+   "y": 0.52,
+   "kicker": "Steal this · chapter 10",
+   "title": "Run your team like this",
+   "blocks": [
+    {
+     "kicker": "1 · Outcomes",
+     "tone": "better",
+     "at": 1774.0,
+     "text": "Give every pod *one business outcome*, not a feature list."
+    },
+    {
+     "kicker": "2 · AI budget",
+     "tone": "better",
+     "at": 1777.0,
+     "text": "Budget AI like any tool: *a default per engineer*, more on request."
+    },
+    {
+     "kicker": "3 · Agents",
+     "tone": "better",
+     "at": 1780.0,
+     "text": "Automate the boring checks: *weekly metrics, product friction, system health*."
+    }
+   ],
+   "lesson": {
+    "text": "Outcomes over output.",
+    "at": 1783.4
+   }
+  },
+  {
+   "type": "chapter",
+   "s": 1789.401,
+   "e": 1792.901,
+   "kicker": "Chapter 11",
+   "title": "After the *call*",
+   "sub": "Unedited, in Hinglish (English subtitles)"
+  },
+  {
+   "type": "notes",
+   "s": 1792.901,
+   "e": 1818.735,
+   "y": 0.3,
+   "items": [
+    {
+     "text": "Next: the *system design round* at 4:30",
+     "kind": "info",
+     "at": "@4877"
+    }
+   ],
+   "h": 200
+  },
+  {
+   "type": "stat",
+   "s": "@4894",
+   "e": 1822.635,
+   "x": 0.672,
+   "y": 0.55,
+   "scale": 1.2,
+   "kicker": "THE REAL NUMBERS",
+   "value": "≈550 → ≈20",
+   "label": "INTERVIEWS → OFFERS",
+   "sub": "my rough count"
+  },
+  {
+   "type": "notes",
+   "s": 1822.635,
+   "e": 1850.441,
+   "y": 0.5,
+   "items": [
+    {
+     "text": "Applies the normal way: *an updated resume + Naukri*",
+     "kind": "info",
+     "at": "@4974"
+    }
+   ],
+   "h": 200
+  },
+  {
+   "type": "dim",
+   "s": 1850.441,
+   "e": 1864.441,
+   "w": 1920,
+   "strength": 0.95
+  },
+  {
+   "type": "report",
+   "s": 1850.441,
+   "e": 1864.441,
+   "y": 0.5,
+   "kicker": "Interview replay #01 · report card",
+   "title": "The final grades",
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B"
+    },
+    {
+     "label": "Stack",
+     "g": "B-"
+    },
+    {
+     "label": "Alerts",
+     "g": "C+"
+    },
+    {
+     "label": "Returns",
+     "g": "A-"
+    },
+    {
+     "label": "ROI",
+     "g": "C"
+    },
+    {
+     "label": "Case",
+     "g": "C"
+    },
+    {
+     "label": "Metrics",
+     "g": "B-"
+    },
+    {
+     "label": "AI flow",
+     "g": "A-"
+    },
+    {
+     "label": "Next role",
+     "g": "B+"
+    }
+   ],
+   "at": 1851.04,
+   "stagger": 0.35,
+   "overall": {
+    "g": "B-",
+    "at": 1854.64
+   },
+   "fixes": [
+    {
+     "text": "Answer the *goal and the metric* first",
+     "at": 1856.44
+    },
+    {
+     "text": "*Diagnose* before you solve",
+     "at": 1857.84
+    },
+    {
+     "text": "Know the *money number* of everything you build",
+     "at": 1859.24
+    }
+   ]
+  },
+  {
+   "type": "endscreen",
+   "s": 1864.441,
+   "e": 1876.441,
+   "kicker": "Next episode",
+   "title": "Round 2: *system design*",
+   "sub": "Same week, same me. Let's see if I do better."
+  },
+  {
+   "type": "hud",
+   "s": 50.455,
+   "e": 107.888,
+   "chapter": "CH 01 · Intro",
+   "title": "The 30-second intro",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 107.888,
+   "e": 179.855,
+   "chapter": "CH 02 · Stack & role",
+   "title": "Stack and ownership",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 179.855,
+   "e": 362.011,
+   "chapter": "CH 03 · The alerting system",
+   "title": "Did it work?",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 362.011,
+   "e": 477.103,
+   "chapter": "CH 04 · Returns at Sara",
+   "title": "The money problem in one line",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 477.103,
+   "e": 665.368,
+   "chapter": "CH 05 · Proving ROI",
+   "title": "Show me the dollars",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 665.368,
+   "e": 928.579,
+   "chapter": "CH 06 · The product case",
+   "title": "Stuck at 20%",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 928.579,
+   "e": 1065.679,
+   "chapter": "CH 07 · Metrics",
+   "title": "Primary vs guardrail",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 1065.679,
+   "e": 1299.025,
+   "chapter": "CH 08 · AI workflow",
+   "title": "From PRD to production",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 1299.025,
+   "e": 1378.551,
+   "chapter": "CH 09 · Next role",
+   "title": "What do you want next?",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 1378.551,
+   "e": 1789.401,
+   "chapter": "CH 10 · Reverse interview",
+   "title": "How an AI-first company runs",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 1789.401,
+   "e": 1850.441,
+   "chapter": "CH 11 · After the call",
+   "title": "The real numbers",
+   "slots": 9,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "B",
+     "at": "@122e+0.3"
+    },
+    {
+     "label": "Stack",
+     "g": "B-",
+     "at": 180.155
+    },
+    {
+     "label": "Alerts",
+     "g": "C+",
+     "at": 354.81
+    },
+    {
+     "label": "Returns",
+     "g": "A-",
+     "at": 477.403
+    },
+    {
+     "label": "ROI",
+     "g": "C",
+     "at": 659.87
+    },
+    {
+     "label": "Case",
+     "g": "C",
+     "at": 922.08
+    },
+    {
+     "label": "Metrics",
+     "g": "B-",
+     "at": 1059.68
+    },
+    {
+     "label": "AI flow",
+     "g": "A-",
+     "at": 1293.03
+    },
+    {
+     "label": "Next role",
+     "g": "B+",
+     "at": 1378.851
+    }
+   ]
+  }
+ ]
 }

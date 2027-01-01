@@ -49,6 +49,13 @@ saves it as a private reference and copies its look into a new style you can ask
 | Update your profile | `Update my profile: captions in Spanish, accent colour #FF5A36` |
 | See what each reel cost in AI | `How many tokens and dollars did my edits use?` |
 | Move your clone to another Mac | `Export my clone bundle` (AirDrop it, then `Import my clone bundle`) |
+| Edit a long YouTube video (16:9) | `Edit ~/Downloads/podcast.mp4 as a long-form YouTube episode` |
+| Turn an interview into a graded episode | `Review my interview ~/Downloads/interview.mp4 and grade every answer` |
+| Cut Shorts from a long video | `Make 6 Shorts from work/interview_replay_01` |
+| Titles, thumbnails, description | `Package interview replay 01 for YouTube` |
+| What to make next | `Research what's going viral about AI interviews` |
+| Weekly growth review | `Review my channel this week` |
+| Publish | `Publish interview replay 01 on YouTube, Tuesday 6:30 pm` (asks before it posts) |
 
 Tip: start a new chat for every video. It is faster and uses far less AI.
 
@@ -58,6 +65,23 @@ Give the assistant 10-15 minutes of your own videos and it trains a clone of **y
 confirm your consent in your own words first; cloning anyone else is not allowed
 ([responsible use](docs/RESPONSIBLE_USE.md)). Turn on the platform's AI label when you post. Your clone never leaves
 your computer unless you export it.
+
+## Growth Studio dashboard
+
+One page on your own computer to run the channel: an idea board (Idea → … → Published → Reviewed) for YouTube
+long-form, Shorts and Instagram Reels, the package of every video (titles, description, chapters, tags), template
+thumbnails with your face, the checks to pass before publishing, YouTube upload and scheduling, your numbers
+(views, CTR, where people stop watching) and a weekly mentor note with 3 things to do next.
+
+- Open it: `./reel dashboard` (it opens http://127.0.0.1:4750 in your browser; only your computer can see it).
+- Keep it always running, with the background jobs (sync every 6 h, Sunday review, reminders):
+  `./reel dashboard --install` (remove with `--uninstall`).
+- Bring in the videos you already edited: **Import projects** on the board.
+- Connect YouTube: Settings → YouTube walks you through it (about 10 minutes, free, your own Google project).
+- Instagram has no connection: mark a post as published, paste its link and type its numbers.
+- The AI parts (titles, research, weekly review) run your coding agent in the background (GitHub Copilot CLI by
+  default, or Claude Code, Codex, Gemini: Settings → Agent). They are drafts: nothing changes until you approve.
+  Nothing is ever published without you pressing the button and confirming.
 
 ## Where your files are
 

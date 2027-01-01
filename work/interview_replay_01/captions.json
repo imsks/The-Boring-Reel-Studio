@@ -1,0 +1,125 @@
+{
+ "word_fix": {
+  "60": "20%",
+  "61": "",
+  "149": "I'm",
+  "150": "",
+  "151": "leading",
+  "152": "a team",
+  "203": "with",
+  "221": "micro-frontend",
+  "222": "",
+  "258": "backend",
+  "259": "",
+  "261": "frontend,",
+  "262": "",
+  "263": "or",
+  "264": "",
+  "288": "side,",
+  "289": "I've",
+  "290": "built",
+  "562": "their",
+  "563": "energy",
+  "566": "about",
+  "567": "a",
+  "568": "stock.",
+  "693": "custom—",
+  "769": "",
+  "770": "0.5",
+  "798": "",
+  "829": "involved",
+  "840": "involved"
+ },
+ "text_fix": [
+  [
+   "Sara is B2C or?",
+   "Sara B2C, or...?"
+  ],
+  [
+   "B2, B2C",
+   "B2B2C"
+  ],
+  [
+   "matrix",
+   "metrics"
+  ],
+  [
+   "uptake",
+   "uptick"
+  ],
+  [
+   "DC platform",
+   "DSA platform"
+  ],
+  [
+   "Azim",
+   "assume"
+  ],
+  [
+   "shipping cord",
+   "shipping cost"
+  ],
+  [
+   "in the lake,",
+   ""
+  ],
+  [
+   "there are spots",
+   "there are pods"
+  ],
+  [
+   "In each part",
+   "In each pod"
+  ],
+  [
+   "Pakak skills",
+   "skills"
+  ],
+  [
+   "lot codes",
+   "Claude Code"
+  ],
+  [
+   "from the cloud",
+   "from Claude"
+  ],
+  [
+   "Finsoft AI",
+   "Finsoft"
+  ],
+  [
+   "tech -spack",
+   "tech spec"
+  ],
+  [
+   "What needs to be",
+   "what needs to be"
+  ],
+  [
+   "So, what's my trick?",
+   ""
+  ]
+ ],
+ "override": {
+  "ch11_a": [
+   "I have another interview at 4:30.",
+   "That one's the system design round.",
+   "It'll be more interesting —",
+   "system design always is.",
+   "Offer conversion is usually really bad.",
+   "It's never like: 500 interviews,",
+   "so you'll get 50 offers.",
+   "You won't get 50.",
+   "If I've given ~550 interviews,",
+   "I'd have got maybe 20.",
+   "That's how it is."
+  ],
+  "ch11_c": [
+   "“How are you applying for PM roles?”",
+   "Just normally. I update my resume,",
+   "apply on Naukri, and the calls come.",
+   "Even today I got a call",
+   "for a product management role."
+  ]
+ }
+}
