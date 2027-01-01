@@ -13,6 +13,7 @@ export type CaptionsData = {
   font?: string; // theme role (display | body | serif | hand) or a loaded family name; default by style
   upper?: boolean; // force / disable ALL CAPS (default by style)
   weight?: number;
+  italic?: boolean;
   color?: string; // text colour (keywords keep the theme accent)
   bg?: string; // boxed style: pill background
   chunks: CaptionChunk[];

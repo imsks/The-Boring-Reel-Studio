@@ -1,0 +1,67 @@
+0-1 | Hello. Hello.
+2-5 | Hi, Sachin. Good morning.
+6-8 | Good morning, ma'am.
+9-11 | How are you?
+12-14 | I'm doing good.
+15-17 | How are you?
+18-22 | I am good. I'm good.
+23-26 | Selected for the next
+27-28 | technical round
+29-30 | of interview.
+31-32 | I'm sorry?
+33-34 | Second round.
+35-36 | Second round.
+37-40 | You are selected for
+41-43 | the second round
+44-45 | of interview.
+46-48 | Okay. Okay. Okay.
+49-51 | Yesterday was your
+52-55 | last working day, right?
+56-59 | In the current organization.
+60-63 | Yes. Yes. Yeah. Okay.
+64-67 | So meanwhile, any offers
+68-70 | you are expecting?
+71-74 | I am kind of,
+75-78 | but not exactly sure.
+79-81 | Not confirmed, right?
+82-83 | Okay, fine.
+84-88 | Then Monday, is it fine
+89-93 | for you to take up?
+94-96 | Monday, 12 PM.
+97 | Monday.
+98-101 | So how many rounds
+102-105 | are left after this?
+106-109 | After this there is
+110-112 | one more round.
+113-114 | Technical round?
+118-120 | Techno-managerial round.
+121-123 | The director and
+124-125 | senior director
+126-128 | will be there
+129-132 | in the third round.
+133-136 | And the second one
+137-139 | is about what?
+140-143 | Is it system design
+144-145 | or something?
+146-148 | Same technical only.
+149-152 | Same system design concepts.
+153-157 | Okay. Got it. Got it.
+158-160 | And coding questions.
+161-162 | Got it.
+163-166 | Can we do, okay,
+167-168 | tomorrow also?
+169-172 | I'm open for tomorrow.
+173-175 | Oh, wait. No.
+176-178 | Okay. New Year.
+179-182 | Right. I get it.
+183-185 | Okay. 12 PM
+186-188 | works out, right?
+189-193 | Yeah. 12 PM will work.
+194 | Fine.
+195-199 | If you get the invite,
+200-203 | you can block it
+204-207 | and acknowledge to that.
+208 | Sure.
+209-212 | Thank you so much.
+213-215 | Okay, good day.
+216-217 | Bye-bye.

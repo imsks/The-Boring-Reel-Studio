@@ -1,0 +1,122 @@
+{
+ "video": "selected-2nd-round-hr-call",
+ "project": "interview_call_0101",
+ "seconds": 96.5,
+ "totals": {
+  "input": 3298578,
+  "cached": 3065186,
+  "written": 233316,
+  "output": 21129,
+  "reasoning": 7778,
+  "calls": 35,
+  "usd": 2.2025012,
+  "unpriced": 0,
+  "peak": 118415,
+  "median": 97459,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 3298578,
+   "cached": 3065186,
+   "written": 233316,
+   "output": 21129,
+   "reasoning": 7778,
+   "calls": 35,
+   "usd": 2.2025012,
+   "unpriced": 0,
+   "peak": 118415,
+   "median": 97459,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 295394,
+   "cached": 221315,
+   "written": 74065,
+   "output": 2033,
+   "reasoning": 705,
+   "calls": 5,
+   "usd": 0.45530399999999993,
+   "unpriced": 0,
+   "peak": 74067,
+   "median": 57308,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "prepare": {
+   "input": 1512582,
+   "cached": 1485069,
+   "written": 27481,
+   "output": 11684,
+   "reasoning": 4956,
+   "calls": 16,
+   "usd": 0.6682267999999999,
+   "unpriced": 0,
+   "peak": 106381,
+   "median": 94998,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "plan": {
+   "input": 238457,
+   "cached": 233618,
+   "written": 4833,
+   "output": 1645,
+   "reasoning": 984,
+   "calls": 3,
+   "usd": 0.1038126,
+   "unpriced": 0,
+   "peak": 81453,
+   "median": 79579,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 784701,
+   "cached": 776163,
+   "written": 8524,
+   "output": 4220,
+   "reasoning": 806,
+   "calls": 7,
+   "usd": 0.2823086,
+   "unpriced": 0,
+   "peak": 114905,
+   "median": 112510,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "render": {
+   "input": 115747,
+   "cached": 0,
+   "written": 115743,
+   "output": 166,
+   "reasoning": 0,
+   "calls": 1,
+   "usd": 0.582051,
+   "unpriced": 0,
+   "peak": 115747,
+   "median": 115747,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "qa": {
+   "input": 351697,
+   "cached": 349021,
+   "written": 2670,
+   "output": 1381,
+   "reasoning": 327,
+   "calls": 3,
+   "usd": 0.1107982,
+   "unpriced": 0,
+   "peak": 118415,
+   "median": 116914,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}

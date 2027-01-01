@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "title": "HR call: selected for the 2nd technical round",
+    "handle": "@liveinterviewswithsachin",
+    "notes": "Edited like samples/call-clip-highlight-title. Source trimmed 3.2-99.7 s (dead air). ASR words 115-117 ('Total in Scenera') garbled -> no caption."
+  },
+  "preset": "call-clip-highlight-title",
+  "fps": 30,
+  "source": {
+    "video": "work/interview_call_0101/video.mp4",
+    "panel": "#000000",
+    "anchorY": 0.44,
+    "frame": {
+      "border": 0,
+      "radius": 0,
+      "tape": false,
+      "eye": 0.5,
+      "keys": [
+        {"t": 0, "x": 0.5, "y": 0.485, "w": 1080, "h": 1020, "rot": 0, "zoom": 1},
+        {"t": "@48e", "y": 0.5, "h": 1920, "ease": 0.6}
+      ]
+    }
+  },
+  "voice": "work/interview_call_0101/voice.wav",
+  "captions": {"file": "captions.txt"},
+  "overlays": [
+    {"type": "title", "s": 0, "e": "@48e", "text": "*Selected for 2nd Round*\n*Last Working Day: Yesterday*", "font": "body", "weight": 700, "upper": false, "size": 58, "color": "#0E0E0E", "mark": "highlight", "markColor": "#FFE81F", "markH": 100, "at": -1, "plate": false, "shadow": false, "y": 0.15, "enter": "none", "sfx": null},
+    {"type": "title", "s": 0, "e": "@48e", "text": "do follow for future updates 👇👇", "font": "hand", "upper": false, "size": 46, "plate": false, "y": 0.772, "enter": "none", "sfx": null}
+  ]
+}

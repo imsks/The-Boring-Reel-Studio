@@ -11,7 +11,7 @@
     "hook": {"group": "core", "kind": "card", "y": 0.2, "enter": "fade", "sfx": "whoosh", "gain": 0.45,
       "props": "`kicker`, `lines[]`, `accent[]` (line idx), `size` 88, `plate` true, `sub`"},
     "title": {"group": "core", "kind": "card", "y": 0.2, "enter": "pop", "sfx": "pop_whoosh", "gain": 0.5,
-      "props": "`text` (`\\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `\"Instrument Serif\"`), `upper` (default only for display), `italic`, `weight`, `color`, `maxWidth` 900, `mark` (`underline`: *keyword* keeps the text colour, accent underline · `highlight`: yellow marker sweeps behind *keyword* at `at`, colour `markColor`), `shadow` (false on paper)"},
+      "props": "`text` (`\\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `\"Instrument Serif\"`), `upper` (default only for display), `italic`, `weight`, `color`, `maxWidth` 900, `mark` (`underline`: *keyword* keeps the text colour, accent underline · `highlight`: yellow marker sweeps behind *keyword* at `at`, colour `markColor`, height `markH` % of the line, 100 = solid box), `shadow` (false on paper)"},
     "chip": {"group": "core", "kind": "card", "y": 0.115, "enter": "slide-down", "sfx": "swoosh_soft", "gain": 0.45,
       "props": "`label`, `step`, `steps` (progress rail), `num`, `icon` (Lucide, when no step)"},
     "stat": {"group": "core", "kind": "card", "y": 0.22, "enter": "pop", "sfx": "impact", "gain": 0.4,

@@ -70,6 +70,8 @@ export const Title: React.FC<OverlayProps> = ({o, T, theme}) => {
   const display = font === 'display';
   const mk = easeOut(prog(T, N(o.at, o.s + 0.2), 0.4));
   const marker = S(o.markColor, 'rgba(255,221,64,0.92)');
+  // markH: marker height in % of the line (100 = solid box behind the words)
+  const markH = N(o.markH, 58);
   // mark "underline": *keyword* keeps the text colour and gets an accent underline (explainer titles)
   const accentStyle: React.CSSProperties | undefined =
     o.mark === 'underline'
@@ -79,8 +81,8 @@ export const Title: React.FC<OverlayProps> = ({o, T, theme}) => {
             color: 'inherit',
             backgroundImage: `linear-gradient(${marker}, ${marker})`,
             backgroundRepeat: 'no-repeat',
-            backgroundSize: `${mk * 100}% 58%`,
-            backgroundPosition: '0 82%',
+            backgroundSize: `${mk * 100}% ${markH}%`,
+            backgroundPosition: markH >= 90 ? '0 50%' : '0 82%',
             padding: '0 0.1em',
             margin: '0 -0.04em',
           }

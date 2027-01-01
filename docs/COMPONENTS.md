@@ -20,7 +20,7 @@ Any `s`, `e`, `at`, `t` (and any key ending in `At`: `hlAt`, `idsAt`, `countAt`,
 | `background` | `"grid"` | faceless only: `grid`, `dark`, `space` (starfield + nebula drift, with film grain + vignette over the whole frame) |
 | `voice` | `"work/p/voice.wav"` | voice track (from `reel start` / `reel voiceover` / `reel voice import`); faceless duration comes from it |
 | `tail` | `3.0` | seconds after the source/voice ends (end card) |
-| `captions` | `{"file": "captions.txt", "style": "bold-caps", "y": 0.78, "size": 74, "active": "bump"}` | styles `bold-caps`, `minimal`, `boxed`, `cine` (extended caps, soft dark halo); active `bump`, `karaoke`, `none`; optional `font` (`display` `body` `serif` `hand` or a family from `renderer/src/fonts.ts`), `upper`, `weight`, `color`, `bg` (boxed pill colour) |
+| `captions` | `{"file": "captions.txt", "style": "bold-caps", "y": 0.78, "size": 74, "active": "bump"}` | styles `bold-caps`, `minimal`, `boxed`, `cine` (extended caps, soft dark halo); active `bump`, `karaoke`, `none`; optional `font` (`display` `body` `serif` `hand` or a family from `renderer/src/fonts.ts`), `upper`, `weight`, `italic`, `color`, `bg` (boxed pill colour) |
 | `zooms` | `"auto"` or `[{"s":"@0","e":"@20","scale":1.1,"mode":"cut"}]` | modes `cut`, `smooth`, `push`; `zoomScale` for auto (1.1) |
 | `scrim` | `[{"s":0,"e":4,"strength":0.55}]` | top dark gradient for text over bright frames |
 | `progressBar` | `true` | |
@@ -44,7 +44,7 @@ Generated from `renderer/src/overlays/catalog.json` (`reel docs`); edit the cata
 | type | key props (defaults) | default y / enter / sfx |
 |---|---|---|
 | `hook` | `kicker`, `lines[]`, `accent[]` (line idx), `size` 88, `plate` true, `sub` | .20 / fade / whoosh |
-| `title` | `text` (`\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `"Instrument Serif"`), `upper` (default only for display), `italic`, `weight`, `color`, `maxWidth` 900, `mark` (`underline`: *keyword* keeps the text colour, accent underline · `highlight`: yellow marker sweeps behind *keyword* at `at`, colour `markColor`), `shadow` (false on paper) | .20 / pop / pop_whoosh |
+| `title` | `text` (`\n` = new line), `size` 120, `plate` true, `font` (`display` default · `serif` `body` `hand` or a family, e.g. `"Instrument Serif"`), `upper` (default only for display), `italic`, `weight`, `color`, `maxWidth` 900, `mark` (`underline`: *keyword* keeps the text colour, accent underline · `highlight`: yellow marker sweeps behind *keyword* at `at`, colour `markColor`, height `markH` % of the line, 100 = solid box), `shadow` (false on paper) | .20 / pop / pop_whoosh |
 | `chip` | `label`, `step`, `steps` (progress rail), `num`, `icon` (Lucide, when no step) | .115 / slide-down / swoosh_soft |
 | `stat` | `value` ("30 LAKH", "99%", "1,00,000" count up), `label`, `sub`, `kicker`, `emoji`, `color` (accent/white/danger), `countUp` | .22 / pop / impact + riser |
 | `news` | `masthead`, `date`, `place`, `section`, `headline`, `highlight` (substring), `dek`, `credit`, `body` or `bars`, `image`, `w` 860 | .24 / drop / paper_slide |

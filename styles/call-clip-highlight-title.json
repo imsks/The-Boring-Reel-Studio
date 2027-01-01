@@ -1,0 +1,66 @@
+{
+  "label": "Call clip, highlight title",
+  "use_when": "Live interview / HR call recordings (\"like my call clip\")",
+  "reference": "samples/call-clip-highlight-title.mp4",
+  "look": "Raw live-interview / HR call clip, barely edited. Opening ~15 s letterboxed: camera as a full-width near-square band (y ~0.22-0.75) on black, a 2-line hook title in black text on solid yellow highlight boxes in the top band, a small handwritten white 'do follow for future updates 👇👇' line in the bottom band. Then the camera eases to full frame for the rest. Captions the whole way: white bold italic sentence case with a dark outline, one line, low on screen. No zooms, progress bar, SFX, music or end card.",
+  "captions": "Verbatim call transcript (both speakers), sentence case with punctuation, 3-5 words per chunk, no *keywords*; fix obvious ASR slips only (e.g. 'Emma' -> 'ma'am'), drop garbled bits instead of guessing.",
+  "overlays": [
+    "source.frame on panel #000: key 0 = {y 0.485, w 1080, h 1020}; key at the end of the hook exchange (~15 s) = {y 0.5, h 1920} (full frame). eye = face eye line in the band (0.5).",
+    "One `title` for the intro: 2 lines, each wrapped in *...*, font body, weight 700, colour #0E0E0E, mark highlight, markColor #FFE81F, markH 100, plate false, shadow false, y ~0.15. The hook = the call's key facts (role/company/CTC/round), like 'A.I Powered Company / Expectation 60 LPA'.",
+    "One `title` 'do follow for future updates 👇👇' in font hand, size ~46, white, plate false, y ~0.78, same span.",
+    "Nothing else."
+  ],
+  "example_overlays": [
+    {
+      "type": "title",
+      "s": 0,
+      "e": "@46e",
+      "text": "*Selected for 2nd Round*\n*Last Working Day: Yesterday*",
+      "font": "body",
+      "weight": 700,
+      "upper": false,
+      "size": 58,
+      "color": "#0E0E0E",
+      "mark": "highlight",
+      "markColor": "#FFE81F",
+      "markH": 100,
+      "at": -1,
+      "plate": false,
+      "shadow": false,
+      "y": 0.15,
+      "enter": "none",
+      "sfx": null
+    },
+    {
+      "type": "title",
+      "s": 0,
+      "e": "@46e",
+      "text": "do follow for future updates 👇👇",
+      "font": "hand",
+      "upper": false,
+      "size": 46,
+      "plate": false,
+      "y": 0.772,
+      "enter": "none",
+      "sfx": null
+    }
+  ],
+  "plan": {
+    "theme": "minimal",
+    "tail": 0,
+    "progressBar": false,
+    "zooms": [],
+    "sfxDefaults": false,
+    "music": null,
+    "captions": {
+      "style": "bold-caps",
+      "upper": false,
+      "italic": true,
+      "weight": 800,
+      "size": 58,
+      "y": 0.805,
+      "active": "none",
+      "color": "#FFFFFF"
+    }
+  }
+}

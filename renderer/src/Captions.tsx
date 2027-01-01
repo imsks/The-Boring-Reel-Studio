@@ -37,6 +37,7 @@ const Line: React.FC<{chunk: CaptionChunk; t: number; theme: Theme; cap: Caption
         rowGap: 0,
         fontFamily: family,
         fontWeight: cap.weight ?? st.weight,
+        fontStyle: cap.italic ? 'italic' : 'normal',
         fontSize: size,
         lineHeight: 1.12,
         letterSpacing: st.track,

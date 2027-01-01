@@ -21,3 +21,4 @@ Each has a contact sheet (`<name>.jpg`), its plan in `work/<project>/` and its t
 | [do-i-hate-striver-or-dsa.mp4](do-i-hate-striver-or-dsa.mp4) · [sheet](do-i-hate-striver-or-dsa.jpg) | title-face-micro-animations | 149 s | 8.2M | [work/reel_5551](../work/reel_5551/plan.json) |
 | [career-gap-indian-hr.mp4](career-gap-indian-hr.mp4) · [sheet](career-gap-indian-hr.jpg) | title-face-micro-animations | 65 s | 1.6M | [work/reel_5578](../work/reel_5578/plan.json) |
 | [how-computers-work-day03-logic-gates.mp4](how-computers-work-day03-logic-gates.mp4) · [sheet](how-computers-work-day03-logic-gates.jpg) | title-face-micro-animations | 106 s | 2.0M | [work/reel_4654](../work/reel_4654/plan.json) |
+| [selected-2nd-round-hr-call.mp4](selected-2nd-round-hr-call.mp4) · [sheet](selected-2nd-round-hr-call.jpg) | call-clip-highlight-title | 97 s | 3.3M | [work/interview_call_0101](../work/interview_call_0101/plan.json) |
