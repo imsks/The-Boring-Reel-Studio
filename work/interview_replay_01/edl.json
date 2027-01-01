@@ -1,0 +1,122 @@
+[
+ {
+  "label": "co_budget",
+  "kind": "clip",
+  "s": 0.0,
+  "e": 11.167
+ },
+ {
+  "label": "co_commodity",
+  "kind": "clip",
+  "s": 11.167,
+  "e": 13.767
+ },
+ {
+  "label": "co_buy",
+  "kind": "clip",
+  "s": 13.767,
+  "e": 21.033
+ },
+ {
+  "label": "co_flat",
+  "kind": "clip",
+  "s": 21.033,
+  "e": 25.467
+ },
+ {
+  "label": "co_what",
+  "kind": "clip",
+  "s": 25.467,
+  "e": 29.7
+ },
+ {
+  "label": "co_answer",
+  "kind": "clip",
+  "s": 29.7,
+  "e": 42.2
+ },
+ {
+  "label": "co_grade",
+  "kind": "freeze",
+  "s": 42.2,
+  "e": 45.2
+ },
+ {
+  "label": "title",
+  "kind": "freeze",
+  "s": 45.2,
+  "e": 51.7
+ },
+ {
+  "label": "ch1_q",
+  "kind": "clip",
+  "s": 51.7,
+  "e": 58.2
+ },
+ {
+  "label": "ch1_a",
+  "kind": "clip",
+  "s": 58.2,
+  "e": 114.067
+ },
+ {
+  "label": "ch2_q1",
+  "kind": "clip",
+  "s": 114.067,
+  "e": 119.367
+ },
+ {
+  "label": "ch2_a1",
+  "kind": "clip",
+  "s": 119.367,
+  "e": 121.2
+ },
+ {
+  "label": "ch2_q2",
+  "kind": "clip",
+  "s": 121.2,
+  "e": 123.2
+ },
+ {
+  "label": "ch2_a2",
+  "kind": "clip",
+  "s": 123.2,
+  "e": 142.133
+ },
+ {
+  "label": "ch2_q3",
+  "kind": "clip",
+  "s": 142.133,
+  "e": 149.6
+ },
+ {
+  "label": "ch2_a3",
+  "kind": "clip",
+  "s": 149.6,
+  "e": 190.367
+ },
+ {
+  "label": "ch3_q",
+  "kind": "clip",
+  "s": 190.367,
+  "e": 213.067
+ },
+ {
+  "label": "ch3_pause",
+  "kind": "freeze",
+  "s": 213.067,
+  "e": 218.067
+ },
+ {
+  "label": "ch3_a",
+  "kind": "clip",
+  "s": 218.067,
+  "e": 357.733
+ },
+ {
+  "label": "ch3_breakdown",
+  "kind": "freeze",
+  "s": 357.733,
+  "e": 375.733
+ }
+]
