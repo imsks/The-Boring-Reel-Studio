@@ -10,7 +10,7 @@ from PIL import Image
 
 from reelstudio import studio as studio_mod
 from reelstudio.cli import main
-from reelstudio.dashboard import agent, checks, comments, reels, scheduler, server, service, thumbnails, youtube
+from reelstudio.dashboard import agent, checks, comments, designer, reels, scheduler, server, service, thumbnails, youtube
 from reelstudio.dashboard import db as dbm
 from reelstudio.studio import ReelError, load_profile
 
@@ -671,3 +671,200 @@ def test_settings_save_per_section(quiet_live, db):
     assert req(quiet_live, 'PUT', '/api/settings', {'edit_agent_command': 'copilot -s'}, h)[0] == 400  # no {prompt}
     assert req(quiet_live, 'PUT', '/api/settings', {'instagram_accounts': ['@a']}, h)[0] == 200
     assert db.settings()['comment_replies'] == 'draft' and db.settings()['instagram_accounts'] == ['@a']
+
+
+# --- round 4: thumbnail designer, video improve, partial-update UI ----------------------------------------------------
+
+def jpeg_bytes(size=(400, 300)):
+    import io
+
+    buf = io.BytesIO()
+    Image.new('RGB', size, (200, 80, 40)).save(buf, 'JPEG')
+    return buf.getvalue()
+
+
+def test_variant_props_per_layout(tmp_path):
+    photo = png(tmp_path / 'p.png', (300, 400))
+    for layout in designer.LAYOUTS:
+        p = designer.variant_props(photo, 'Graded *every* answer', stamp='≈550→20', layout=layout, cutout=True, accent='#FFF957')
+        assert (p['layout'], p['cutout'], p['accent'], p['stamp']) == (layout, True, '#FFF957', '≈550→20')
+        assert p['image'].startswith('data:image/png;base64,') and 'side' not in p
+    assert designer.variant_props(None, 'Hi', layout='split', cutout=True, accent='#000000')['cutout'] is False  # no photo
+    with pytest.raises(ReelError, match='layout'):
+        designer.variant_props(photo, 'Hi', layout='diagonal', cutout=False, accent='#000000')
+    with pytest.raises(ReelError, match='10 characters'):
+        designer.variant_props(photo, 'Hi', stamp='12345678901', layout='split', cutout=False, accent='#000000')
+    assert designer.thumbs_cmd(Path('/x/jobs.json')) == ['node', 'scripts/thumbs.mjs', '/x/jobs.json']
+
+
+def test_photo_library_upload_and_path_safety(db):
+    import io
+
+    data = jpeg_bytes((3000, 2000))
+    p = designer.save_upload(io.BytesIO(data), len(data), 'Me at desk.JPG')
+    f = designer.photo_path(p['id'])
+    with Image.open(f) as im:
+        assert im.format == 'PNG' and max(im.size) == designer.MAX_SIDE
+    assert p['name'] == 'Me at desk.JPG' and [x['id'] for x in designer.list_photos()] == [p['id']]
+    for bad in ('../studio', '..', 'abc', 'x' * 12, '/etc/passwd', ''):
+        with pytest.raises(ReelError, match='bad photo id'):
+            designer.photo_path(bad)
+    with pytest.raises(ReelError, match='photos only'):
+        designer.save_upload(io.BytesIO(b'x'), 1, 'notes.txt')
+    with pytest.raises(ReelError, match='not a photo'):
+        designer.save_upload(io.BytesIO(b'not an image'), 12, 'fake.png')
+    assert [x['id'] for x in designer.list_photos()] == [p['id']]  # the failed ones left nothing behind
+    designer.delete_photo(p['id'])
+    assert designer.list_photos() == [] and not list(designer.photos_dir().iterdir())
+
+
+def test_photo_upload_route_and_image_route(live):
+    c = http.client.HTTPConnection('127.0.0.1', live.app.port, timeout=10)
+    data = jpeg_bytes()
+    c.request('POST', '/api/photos/upload?name=me.jpg', body=data, headers={'X-Reel': '1'})
+    r = c.getresponse()
+    p = json.loads(r.read())
+    assert r.status == 200 and p['url'] == f'/api/photos/{p["id"]}/image'
+    status, headers, body = req(live, 'GET', p['url'])
+    assert status == 200 and headers['Content-Type'] == 'image/png' and body[:4] == b'\x89PNG'
+    assert req(live, 'GET', '/api/photos/..%2F..%2Fstudio.db/image')[0] == 404
+    assert req(live, 'GET', f'/api/photos/{p["id"]}/image?cut=1')[0] == 404  # no cutout yet
+    assert req(live, 'POST', '/api/photos/upload?name=me.jpg', None)[0] == 403  # CSRF
+    assert req(live, 'DELETE', f'/api/photos/{p["id"]}', None, {'X-Reel': '1'})[0] == 200
+    assert req(live, 'GET', p['url'])[0] == 404
+
+
+def fake_renderer(calls):
+    def run(cmd, **kw):
+        calls.append(cmd)
+        if cmd[:2] == ['node', 'scripts/thumbs.mjs']:
+            for job in json.loads(Path(cmd[2]).read_text()):
+                png(Path(job['output']))
+        return type('R', (), {'returncode': 0, 'stdout': b'', 'stderr': ''})()
+    return run
+
+
+def test_variants_fall_back_without_rembg(db, monkeypatch):
+    import io
+
+    monkeypatch.setattr(designer, 'rembg_available', lambda: False)
+    monkeypatch.setattr(designer, 'brand', lambda: ('#FFF957', '#0E0E0E'))
+    iid = db.add_item('Replay')
+    photo = designer.save_upload(io.BytesIO(jpeg_bytes()), len(jpeg_bytes()), 'me.jpg')
+    calls = []
+    res = designer.render_variants(db, iid, photo=photo['id'], use_cutout=True, text='Graded *every* answer', stamp='4/10',
+                                   layouts=['face-left', 'split', 'nope'], run=fake_renderer(calls))
+    assert 'no cutout' in res['note'] and 'not installed' in res['note']
+    assert [t['layout'] for t in res['thumbs']] == ['face-left', 'split'] and all(t['ok'] for t in res['thumbs'])
+    assert len(calls) == 1 and calls[0][:2] == ['node', 'scripts/thumbs.mjs']  # one bundle for every variant
+    assert len(db.thumbnails(iid)) == 2
+    monkeypatch.setattr(designer.importlib.util, 'find_spec', lambda name: None)
+    monkeypatch.setattr(designer.shutil, 'which', lambda name: '/opt/uv' if name == 'uv' else None)
+    assert designer.install_cmd()[:3] == ['/opt/uv', 'pip', 'install'] and designer.install_cmd()[-1] == 'rembg[cpu]'
+
+
+def test_cutout_runs_in_a_subprocess_and_is_cached(db, monkeypatch):
+    import io
+
+    monkeypatch.setattr(designer, 'rembg_available', lambda: True)
+    photo = designer.save_upload(io.BytesIO(jpeg_bytes()), len(jpeg_bytes()), 'me.jpg')
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append((cmd, kw['env']['U2NET_HOME']))
+        Image.new('RGBA', (10, 10)).save(cmd[-1])
+        return type('R', (), {'returncode': 0, 'stderr': ''})()
+
+    out = designer.cutout(photo['id'], run)
+    assert out.name.endswith('.cut.png') and calls[0][0][1:4] == ['-m', 'reelstudio.dashboard.designer', 'cutout']
+    assert calls[0][1].endswith('assets/models/rembg')
+    designer.cutout(photo['id'], run)
+    assert len(calls) == 1 and designer.photo_info(photo['id'])['cut']
+
+
+def test_caption_download_request_and_subtitles_to_timed_text(db):
+    vtt = ('WEBVTT\nKind: captions\n\n00:00:00.000 --> 00:00:02.000\nSo <c>each</c> one\n\n'
+           '00:00:02.000 --> 00:00:04.000\nSo each one\n\n00:01:12.500 --> 00:01:15.000\nwe grade &amp; learn\n')
+    fake = (youtube.FakeTransport()
+            .add('GET https://www.googleapis.com/youtube/v3/captions?', 200, {'items': [
+                {'id': 'asr1', 'snippet': {'trackKind': 'asr', 'language': 'en'}},
+                {'id': 'std1', 'snippet': {'trackKind': 'standard', 'language': 'en'}}]})
+            .add('GET https://www.googleapis.com/youtube/v3/captions/std1', 200, vtt.encode()))
+    used = []
+    yt = youtube.YouTube(fake, token=lambda: 'T', on_quota=used.append)
+    text, source = youtube.video_transcript(db, yt, 'vid123', 'No project matches this title')
+    dl = fake.calls[1]
+    assert 'videoId=vid123' in fake.calls[0]['url'] and dl['url'].endswith('/captions/std1?tfmt=vtt')
+    assert dl['headers']['Authorization'] == 'Bearer T' and used == [50, 200]
+    assert text == '[0:00] So each one\n[1:12] we grade & learn' and source == 'YouTube captions (en)'
+    srt = '1\n00:00:01,000 --> 00:00:02,500\nHello there\n\n2\n01:02:03,000 --> 01:02:04,000\n<i>World</i>\n'
+    assert youtube.parse_subtitles(srt) == [(1.0, 'Hello there'), (3723.0, 'World')]
+    assert youtube.timed_text([(0, 'a'), (3, 'b'), (3723, 'c')]) == '[0:00] a b\n[1:02:03] c'
+    nothing = youtube.YouTube(youtube.FakeTransport().add('captions', 200, {'items': []}), token=lambda: 'T')
+    assert youtube.video_transcript(db, nothing, 'v', '') == ('', 'this video has no captions on YouTube yet')
+
+
+def test_improve_draft_then_approve_keeps_category_id(db, studio):
+    youtube.save_client(json.dumps({'installed': {'client_id': 'c', 'client_secret': 's'}}))
+    youtube.write_private(youtube.token_path(), {'refresh_token': 'r', 'access_token': 'a', 'expires_at': time.time() + 3600})
+    snippet = {'title': 'Old title', 'description': 'Old description', 'tags': ['old'], 'categoryId': '27', 'defaultLanguage': 'en'}
+    fake = (youtube.FakeTransport()
+            .add('GET https://www.googleapis.com/youtube/v3/videos', 200, {'items': [{'snippet': snippet}]})
+            .add('GET https://www.googleapis.com/youtube/v3/captions?', 200, {'items': []})
+            .add('PUT https://www.googleapis.com/youtube/v3/videos', 200, {'id': 'vid12345'}))
+    prompts = []
+
+    def fake_cli(cmd, cwd, on_output, timeout):
+        prompts.append(cmd[cmd.index('-p') + 1])
+        on_output('Better promise.\n```json\n{"title": "I graded my own interview", "description": "Hook line that is long '
+                  'enough to count as a hook for the viewer.\\n0:00 A", "tags": ["pm", "interview"]}\n```\n', 'out')
+        return 0
+
+    app = server.App(db, agent=agent.AgentRunner(db, runner=fake_cli), transport=fake)
+    assert app.video_meta('vid12345')['current'] == {'title': 'Old title', 'description': 'Old description', 'tags': ['old'],
+                                                     'category': '27'}
+    job = app.improve_video('vid12345')['job']
+    app.agent.wait()
+    j = db.job(job)
+    assert j['status'] == 'draft' and j['result']['title'] == 'I graded my own interview'
+    assert 'Old description' in prompts[0] and 'No transcript is available' in prompts[0]
+    assert 'no transcript' in j['log']
+    with pytest.raises(ReelError, match='Approve'):
+        app.update_meta('vid12345', {'title': 'x'})
+    # "Use this" for the title only: the description stays as it is on YouTube
+    app.update_meta('vid12345', {'approve': True, 'title': j['result']['title'], 'description': None, 'tags': 'pm, interview'})
+    put = [c for c in fake.calls if c['method'] == 'PUT'][-1]
+    body = json.loads(put['body'])
+    assert body['snippet'] == {'title': 'I graded my own interview', 'description': 'Old description', 'tags': ['pm', 'interview'],
+                               'categoryId': '27', 'defaultLanguage': 'en'}
+
+
+def test_jobs_can_be_cancelled_and_pulse_reports_them(db):
+    ran = []
+    runner = agent.AgentRunner(db, runner=lambda *a: ran.append(a) or 0)
+    job = runner.submit('video_improve', 'P', start=False, prepare=lambda log: 'PROMPT')
+    assert runner.cancel(job)['status'] == 'cancelled'
+    assert runner.run(job)['status'] == 'cancelled' and ran == []
+    with pytest.raises(ReelError, match='cancelled'):
+        runner.cancel(job)
+    bad = runner.submit('video_improve', '', start=False, prepare=lambda log: (_ for _ in ()).throw(ReelError('captions refused')))
+    j = runner.run(bad)
+    assert j['status'] == 'failed' and 'captions refused' in j['log']
+    app = server.App(db, agent=runner)
+    p = app.pulse({'jobs': [f'{job},{bad},999']})
+    assert set(p['jobs']) == {job, bad} and p['jobs'][bad]['status'] == 'failed' and 'captions refused' in p['jobs'][bad]['log_tail']
+    assert {'week', 'videos', 'uploads', 'comments', 'ideas', 'reels'} <= set(p['stamps'])
+
+
+def test_the_ui_script_parses():
+    import shutil
+    import subprocess
+
+    if not shutil.which('node'):
+        pytest.skip('node not installed')
+    js = Path(server.STATIC / 'app.js')
+    r = subprocess.run(['node', '--check', str(js)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    src = js.read_text()
+    assert 'innerHTML = html' not in src.split('function setHTML')[0]  # only setHTML writes parts
+    assert "addEventListener('keydown'" in src and 'Escape' in src  # Esc closes the modals

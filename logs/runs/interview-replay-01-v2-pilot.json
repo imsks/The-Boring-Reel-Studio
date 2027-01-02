@@ -1,0 +1,80 @@
+{
+ "video": "interview-replay-01-v2-pilot",
+ "project": "interview_replay_01_v2",
+ "seconds": 395.5,
+ "totals": {
+  "input": 10860537,
+  "cached": 10015686,
+  "written": 844793,
+  "output": 45503,
+  "reasoning": 19448,
+  "calls": 26,
+  "usd": 7.1373942,
+  "unpriced": 0,
+  "peak": 454151,
+  "median": 423534,
+  "limit": 952000,
+  "src": "copilot"
+ },
+ "models": {
+  "claude-opus-5.5": {
+   "input": 10860537,
+   "cached": 10015686,
+   "written": 844793,
+   "output": 45503,
+   "reasoning": 19448,
+   "calls": 26,
+   "usd": 7.1373942,
+   "unpriced": 0,
+   "peak": 454151,
+   "median": 423534,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "phases": {
+  "setup": {
+   "input": 2144907,
+   "cached": 1730264,
+   "written": 414631,
+   "output": 20394,
+   "reasoning": 6300,
+   "calls": 5,
+   "usd": 2.8271358,
+   "unpriced": 0,
+   "peak": 434407,
+   "median": 430986,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "storyboard": {
+   "input": 2664345,
+   "cached": 2651601,
+   "written": 12732,
+   "output": 3080,
+   "reasoning": 768,
+   "calls": 6,
+   "usd": 0.6556282,
+   "unpriced": 0,
+   "peak": 447139,
+   "median": 445043,
+   "limit": 952000,
+   "src": "copilot"
+  },
+  "iterate": {
+   "input": 6051285,
+   "cached": 5633821,
+   "written": 417430,
+   "output": 22029,
+   "reasoning": 12380,
+   "calls": 15,
+   "usd": 3.6546302,
+   "unpriced": 0,
+   "peak": 454151,
+   "median": 403849,
+   "limit": 952000,
+   "src": "copilot"
+  }
+ },
+ "prices": "none"
+}

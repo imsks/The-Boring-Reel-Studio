@@ -18,6 +18,7 @@ dependencies = [
 mac = ["mlx-whisper>=0.4"]          # Apple Silicon transcription (GPU)
 whisper = ["faster-whisper>=1.1"]   # Linux / Windows / Intel Mac transcription (CPU or CUDA)
 dev = ["pytest>=8", "ruff>=0.6"]
+thumbs = ["rembg[cpu]"]          # thumbnail designer: remove the photo background (model ~170 MB -> assets/models/)
 
 [project.scripts]
 reel = "reelstudio.cli:main"

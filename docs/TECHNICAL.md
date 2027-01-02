@@ -360,6 +360,30 @@ JPG/PNG (< 2 MB) → `thumbnails.set`, or, when the video's project is known, a 
 thumbnail / reply / delete / playlist 50, search 100, lists 1; tracked per day. Not in the API: Test & Compare,
 end screens.
 
+**Improve an existing video.** Edit loads the current title/description/tags (`videos.list` snippet). "Improve with
+AI" = one agent job whose prepare step fetches the transcript (the linked `work/<p>/words.json`, else the video's own
+captions: `captions.list` 50 units + `captions.download` `tfmt=vtt` 200 units, parsed to `[m:ss] text`; none → title
+and description only) and drafts title, description (hook + chapters from the transcript + hashtags) and tags. The UI
+shows Current | Suggested with per-field "Use this", live checks (`POST /api/meta-checks`), elapsed seconds, Cancel
+(kills the agent process) and the error log; Approve → `videos.update` (categoryId kept) + `thumbnails.set` if a new
+thumbnail was picked. The video file itself cannot be replaced through the API.
+
+**Thumbnail designer** (`designer.py`, modal from any video or upload card). Photo = your library
+(`~/.config/reelstudio/photos/`, streamed upload, jpg/png/webp/heic → PNG ≤ 1600 px, ids are random hex so no path
+can escape) or a frame of the clean `work/<p>/video.mp4` (listed first) or the final render, with a scrubber. Cutout
+= rembg (`pip install -e ".[thumbs]"` or the Install button; `isnet-general-use`, ~170 MB once into
+`assets/models/rembg/`), run as `python -m reelstudio.dashboard.designer cutout` and cached as `<id>.cut.png`;
+without rembg the photo is used as is, with a note. Words ≤ 4 (`*word*` or `*two words*` = the profile's brand
+colour; ✨ Suggest = agent job with 5 options + stamps), stamp ≤ 10 chars. Layouts `face-left`, `text-top`, `stamp`,
+`split` (+ legacy `face-right`) in `renderer/src/Thumbnail.tsx`; all variants render with one bundle
+(`renderer/scripts/thumbs.mjs`, ~6 s for 4) to `~/.config/reelstudio/thumbnails/designs/`, each checked 1280×720 and
+< 2 MB. Pick → chosen; for a YouTube video Approve → `thumbnails.set`.
+
+**UI updates.** Each tab is built once and kept; refreshes patch only parts/keyed rows whose HTML changed and never a
+node with focus or a form with unsaved typing. `GET /api/pulse?jobs=…` returns change stamps per section + the
+watched jobs; badges update in place. Videos play in a modal (Esc / backdrop closes and pauses; YouTube videos via
+youtube-nocookie embed).
+
 **Checks** (`checks.py`): title ≤ 60; long-form: thumbnail 1280×720 < 2 MB with ≤ 4 words, description hook in the
 first 150 chars, chapters from 0:00 (≥ 3, each ≥ 10 s), end screen ticked; Shorts: a `youtu.be/…` link to the
 long-form; all: captions (an .srt/.vtt in the project, or ticked), consent, facts. Warning only: title delivered in
@@ -372,9 +396,9 @@ Installed-app flow: loopback `http://127.0.0.1:<port>/oauth/callback`, PKCE S256
 Scopes: `youtube.upload`, `youtube.force-ssl`, `yt-analytics.readonly`.
 
 **API** (JSON; every POST/PUT/PATCH/DELETE needs `X-Reel: 1` and a same-origin `Origin`; `Host` must be
-127.0.0.1/localhost). `GET /api/state · /api/profile · /api/settings · /api/youtube · /api/youtube/overview · /api/instagram ·
-/api/items/<id> · /api/jobs/<id> · /api/thumbnails/<id>/image`; `PUT /api/autopilot {on} · /api/profile (partial) · /api/settings (partial) ·
-/api/videos/<id> {approve: true, title, description, tags} · /api/targets/<id>/package`; `POST /api/profile (Welcome, once) · /api/youtube/client
+127.0.0.1/localhost). `GET /api/state · /api/pulse?jobs= · /api/videos/<id>/meta · /api/designer?video=|item= · /api/designer/frame?path=&at= · /api/photos · /api/photos/<id>/image[?cut=1] · /api/profile · /api/settings · /api/youtube · /api/youtube/overview · /api/instagram ·
+/api/items/<id> · /api/jobs/<id> · /api/thumbnails/<id>/image`; `PUT /api/videos/<id> also takes thumbnail_id · /api/autopilot {on} · /api/profile (partial) · /api/settings (partial) ·
+/api/videos/<id> {approve: true, title, description, tags} · /api/targets/<id>/package`; `POST /api/videos/<id>/improve · /api/meta-checks · /api/jobs/<id>/cancel · /api/photos/upload?name= (image body) · /api/photos/frame {path, at} · /api/photos/<id>/cutout · /api/rembg/install · /api/designer/suggest {item_id} · /api/designer/render {item_id, photo, cutout, text, stamp, layouts} · /api/profile (Welcome, once) · /api/youtube/client
 {json} · /connect · /disconnect · /sync · /api/weekly/run · /api/videos/<id>/generate · /make-thumbnail {at, text,
 stamp} · /use-thumbnail {id} · /thumbnail (image body) · /api/comments/draft {ids?} · /api/comments/<id>/post {text}
 · /skip · /undo · /api/ideas/refresh {topic} · /api/ideas/make {title, why, proof, format} · /api/uploads {file,

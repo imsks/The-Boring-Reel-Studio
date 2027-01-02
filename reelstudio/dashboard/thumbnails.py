@@ -35,8 +35,8 @@ def build_props(frame: Path | None, text: str, *, stamp: str = '', side: str = '
     n = thumb_words(text)
     if not 0 < n <= THUMB_MAX_WORDS:
         raise ReelError(f'thumbnail text needs 1-{THUMB_MAX_WORDS} words (got {n}): big and readable on a phone')
-    if len(stamp or '') > 6:
-        raise ReelError('the stamp is a grade or a number: 6 characters max')
+    if len(stamp or '') > 10:
+        raise ReelError('the stamp is a grade or a number (e.g. 4/10, $500): 10 characters max')
     if side not in ('left', 'right'):
         raise ReelError('side is left or right')
     image = ''

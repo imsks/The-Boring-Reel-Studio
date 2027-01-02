@@ -18,3 +18,4 @@ date,video,project,agents,models,calls,input_tokens,cached_tokens,cache_write_to
 2027-01-01,interview-replay-01,interview_replay_01,copilot,claude-opus-5.5,199,49131471,46219736,2911325,323933,94024,49455404,423955,1876.4,30.281,copilot,
 2027-01-01,interview-replay-01-pilot,interview_replay_01,copilot,claude-opus-5.5,64,14314017,13507289,806596,78539,25970,14392556,298257,375.7,8.306,copilot,
 2027-01-01,selected-2nd-round-hr-call,interview_call_0101,copilot,claude-opus-5.5,35,3298578,3065186,233316,21129,7778,3319707,118415,96.5,2.203,copilot,
+2027-01-02,interview-replay-01-v2-pilot,interview_replay_01_v2,copilot,claude-opus-5.5,26,10860537,10015686,844793,45503,19448,10906040,454151,395.5,7.137,copilot,

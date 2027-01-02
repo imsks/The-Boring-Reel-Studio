@@ -42,7 +42,7 @@ REPORTING = 'https://youtubereporting.googleapis.com/v1'
 REACH_REPORT = 'channel_reach_basic_a1'
 DAILY_QUOTA = 10_000
 COST = {'videos.insert': 1600, 'videos.update': 50, 'thumbnails.set': 50, 'playlistItems.insert': 50, 'search.list': 100,
-        'comments.insert': 50, 'comments.delete': 50, 'list': 1}
+        'comments.insert': 50, 'comments.delete': 50, 'captions.list': 50, 'captions.download': 200, 'list': 1}
 CHUNK = 16 * 1024 * 1024  # a multiple of 256 KiB, as resumable uploads require
 STUDIO_LINKS = {
     'test_compare': 'https://studio.youtube.com/video/{id}/edit',  # Test & Compare thumbnails: not in the API
@@ -371,6 +371,22 @@ class YouTube:
     def delete_comment(self, comment_id: str) -> None:
         self.call('DELETE', f'{API}/comments', params={'id': comment_id}, cost=COST['comments.delete'])
 
+    def snippet(self, video_id: str) -> dict:
+        """The video's current snippet (title, description, tags, categoryId, ...)."""
+        items = self.get(f'{API}/videos', part='snippet', id=video_id).get('items') or []
+        if not items:
+            raise ReelError(f'video {video_id} not found on your channel')
+        return items[0]['snippet']
+
+    def caption_tracks(self, video_id: str) -> list[dict]:
+        return self.get(f'{API}/captions', cost=COST['captions.list'], part='snippet', videoId=video_id).get('items') or []
+
+    def download_caption(self, caption_id: str, fmt: str = 'vtt') -> str:
+        """captions.download (own videos only, scope youtube.force-ssl) as WebVTT or SRT text."""
+        r = self.call('GET', f'{API}/captions/{urllib.parse.quote(caption_id, safe="")}', params={'tfmt': fmt},
+                      cost=COST['captions.download'])
+        return r.body.decode('utf-8', errors='replace')
+
     def update_video(self, video_id: str, *, title: str | None = None, description: str | None = None,
                      tags: list[str] | None = None) -> dict:
         """videos.update (snippet): fetch the current snippet, change only what is given (categoryId is required)."""
@@ -505,6 +521,91 @@ def _ts(iso: str) -> float:
         return datetime.fromisoformat(iso.replace('Z', '+00:00')).timestamp()
     except (ValueError, AttributeError):
         return 0.0
+
+
+# --- transcripts: our words.json, else the video's YouTube captions ----------------------------------------------------
+
+TIME = re.compile(r'(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})')
+
+
+def _secs(m: re.Match) -> float:
+    h, mi, s, ms = m.groups()
+    return int(h or 0) * 3600 + int(mi) * 60 + int(s) + int(ms.ljust(3, '0')) / 1000
+
+
+def parse_subtitles(text: str) -> list[tuple[float, str]]:
+    """WebVTT or SRT -> [(start seconds, text)], tags stripped, repeated lines dropped."""
+    cues: list[tuple[float, str]] = []
+    for block in re.split(r'\r?\n\s*\r?\n', (text or '').replace('\ufeff', '')):
+        lines = [ln.strip() for ln in block.strip().splitlines()]
+        at = next((i for i, ln in enumerate(lines) if '-->' in ln), None)
+        if at is None:
+            continue
+        m = TIME.search(lines[at])
+        if not m:
+            continue
+        words = ' '.join(re.sub(r'<[^>]+>', '', ln) for ln in lines[at + 1:] if ln)
+        words = ' '.join(html_unescape(words).split())
+        if words and (not cues or cues[-1][1] != words):
+            cues.append((_secs(m), words))
+    return cues
+
+
+def html_unescape(s: str) -> str:
+    import html
+
+    return html.unescape(s)
+
+
+def stamp(t: float) -> str:
+    t = int(t)
+    return f'{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}' if t >= 3600 else f'{t // 60}:{t % 60:02d}'
+
+
+def timed_text(cues: list[tuple[float, str]], every: float = 10.0) -> str:
+    """Cues -> '[m:ss] text' lines, one about every `every` seconds."""
+    out: list[str] = []
+    start, buf = None, []
+    for t, text in cues:
+        if start is not None and t - start >= every:
+            out.append(f'[{stamp(start)}] {" ".join(buf)}')
+            start, buf = None, []
+        if start is None:
+            start = t
+        buf.append(text)
+    if buf:
+        out.append(f'[{stamp(start or 0)}] {" ".join(buf)}')
+    return '\n'.join(out)
+
+
+def words_cues(words: list[dict]) -> list[tuple[float, str]]:
+    return [(float(w.get('s', 0)), str(w.get('w', ''))) for w in words if w.get('w')]
+
+
+def video_transcript(db: DB, yt: YouTube, video_id: str, title: str = '') -> tuple[str, str]:
+    """(transcript with times, where it came from) - '' + the reason when there is none."""
+    words = project_words(db, video_id, title)
+    if words:
+        return timed_text(words_cues(words)), f'{project_for(db, video_id, title)}/words.json'
+    try:
+        tracks = yt.caption_tracks(video_id)
+    except ReelError as e:
+        return '', f'no captions ({e})'
+    if not tracks:
+        return '', 'this video has no captions on YouTube yet'
+    lang = (db.settings()['youtube'].get('language') or '').lower()
+
+    def rank(t):
+        sn = t.get('snippet', {})
+        return (sn.get('trackKind') == 'asr', not (sn.get('language') or '').lower().startswith(lang[:2]) if lang else False)
+
+    track = sorted(tracks, key=rank)[0]
+    try:
+        cues = parse_subtitles(yt.download_caption(track['id'], 'vtt'))
+    except ReelError as e:
+        return '', f'YouTube would not give the captions ({e})'
+    kind = 'auto-captions' if track.get('snippet', {}).get('trackKind') == 'asr' else 'captions'
+    return timed_text(cues), f'YouTube {kind} ({track.get("snippet", {}).get("language", "?")})'
 
 
 def _norm(title: str) -> str:

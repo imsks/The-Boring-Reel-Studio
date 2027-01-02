@@ -27,7 +27,7 @@ from pathlib import Path
 from .. import studio
 from ..studio import OUTPUT, ROOT, WORK, ReelError
 from . import agent as agents
-from . import checks, comments, profile, reels, scheduler, thumbnails, youtube
+from . import checks, comments, designer, profile, reels, scheduler, thumbnails, youtube
 from .db import CHECKLIST, DB, PLATFORMS, home
 
 DEFAULT_PORT = 4750
@@ -39,7 +39,8 @@ MAX_THUMB = 2 * 1024 * 1024
 VIDEO_ID = re.compile(r'^[\w-]{6,20}$')
 IDEA_PILLAR = 'from Ideas'
 CSP = ("default-src 'self'; img-src 'self' data: https://i.ytimg.com; media-src 'self'; style-src 'self'; "
-       "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+       "script-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; "
+       "base-uri 'none'; form-action 'self'")
 
 
 def safe_media_path(path: str, roots=None) -> Path | None:
@@ -71,7 +72,7 @@ class App:
         self.db, self.port, self.transport = db, port, transport
         self.agent = agent or agents.AgentRunner(db)
         self.agent.handlers.update({'comment_replies': self._on_replies, 'ideas': lambda job: None,
-                                    'weekly_review': lambda job: None})
+                                    'weekly_review': lambda job: None, 'thumb_text': lambda job: None})
         self.worker = worker or reels.ReelWorker(db, agent=self.agent)
         self.oauth_pending: dict[str, tuple[str, str, float]] = {}
         for j in db.q("SELECT id FROM jobs WHERE status IN ('queued', 'running')"):
@@ -189,10 +190,8 @@ class App:
         out['project'] = youtube.project_for(db, vid, v.get('title', ''))
         t = db.one("SELECT * FROM targets WHERE external_id = ?", [vid])
         out['item_id'] = t['item_id'] if t else None
-        out['thumbnails'] = [{**th, 'url': f'/api/thumbnails/{th["id"]}/image'} for th in db.thumbnails(t['item_id'])] if t else []
-        job_id = db.state(f'meta_job:{vid}')
-        job = db.one('SELECT id, status, result FROM jobs WHERE id = ?', [job_id]) if job_id else None
-        out['draft'] = job
+        chosen = db.chosen_thumbnail(t['item_id']) if t else None
+        out['chosen_thumb'] = f'/api/thumbnails/{chosen["id"]}/image' if chosen else None
         return out
 
     def youtube_overview(self) -> dict:
@@ -257,15 +256,62 @@ class App:
             raise ReelError('bad video id')
         return vid
 
-    def generate_meta(self, vid: str) -> dict:
+    def video_meta(self, vid: str) -> dict:
+        """What the editor shows: the video's current title/description/tags straight from YouTube + the last AI draft."""
         self.require_youtube()
         vid = self._video_id(vid)
-        v = self.db.video(vid) or {}
-        words = ''
-        proj = youtube.project_for(self.db, vid, v.get('title', ''))
-        if proj and (ROOT / proj / 'words.txt').is_file():
-            words = (ROOT / proj / 'words.txt').read_text(errors='replace')
-        job = self.agent.submit('video_meta', agents.video_meta_prompt({**v, 'id': vid}, words))
+        sn = self.youtube().snippet(vid)
+        cur = {'title': sn.get('title', ''), 'description': sn.get('description', ''), 'tags': sn.get('tags') or [],
+               'category': sn.get('categoryId', '')}
+        self.db.upsert_video(vid, {'title': cur['title'], 'description': cur['description'], 'tags': cur['tags']})
+        job_id = self.db.state(f'meta_job:{vid}')
+        job = None
+        if job_id:
+            try:
+                job = self.job_view(self.db.job(job_id))
+            except ReelError:
+                job = None
+        return {'current': cur, 'job': job, 'checks': self.meta_checks(cur),
+                'note': 'The video file itself cannot be replaced through the YouTube API (only title, description, '
+                        'tags and thumbnail).'}
+
+    @staticmethod
+    def meta_checks(body: dict) -> list[dict]:
+        title, desc = body.get('title') or '', body.get('description') or ''
+        def check(id_, label, result, required=True):
+            ok, detail = result
+            return checks.Check(id_, label, bool(ok), required, detail)
+
+        out = [check('title', 'Title ≤ 60 characters', checks.title_check(title)),
+               check('hook', 'A hook in the first 150 characters', checks.hook_check(desc))]
+        if checks.parse_chapters(desc):
+            out.append(check('chapters', 'Chapters from 0:00, ≥ 3, each ≥ 10 s', checks.chapters_check(desc)))
+        else:
+            out.append(check('chapters', 'Chapters (help people jump and rank in search)', (False, 'none in the description'),
+                             required=False))
+        return [c.as_dict() for c in out]
+
+    def improve_video(self, vid: str) -> dict:
+        """Agent draft: better title, description (hook + chapters + hashtags) and tags, from the transcript."""
+        self.require_youtube()
+        vid = self._video_id(vid)
+        if self.agent.busy('video_improve') and self.db.state(f'meta_job:{vid}'):
+            j = self.db.job(self.db.state(f'meta_job:{vid}'))
+            if j['status'] in ('queued', 'running'):
+                raise ReelError('the AI is already working on this video')
+        yt = self.youtube()
+
+        def prepare(log) -> str:
+            sn = yt.snippet(vid)
+            v = {**(self.db.video(vid) or {}), 'title': sn.get('title', ''), 'description': sn.get('description', ''),
+                 'tags': sn.get('tags') or []}
+            log('getting the transcript…')
+            text, source = youtube.video_transcript(self.db, yt, vid, v['title'])
+            log(f'transcript: {source}' if text else f'no transcript: {source} - using the title and description only')
+            self.db.set_state(f'meta_src:{vid}', source if text else f'none ({source})')
+            return agents.improve_prompt(v, text, source)
+
+        job = self.agent.submit('video_improve', '', prepare=prepare)
         self.db.set_state(f'meta_job:{vid}', job)
         return {'job': job}
 
@@ -276,9 +322,14 @@ class App:
         tags = body.get('tags')
         if isinstance(tags, str):
             tags = [t.strip() for t in tags.split(',') if t.strip()]
-        self.youtube().update_video(vid, title=body.get('title'), description=body.get('description'), tags=tags)
+        yt = self.youtube()
+        yt.update_video(vid, title=body.get('title'), description=body.get('description'), tags=tags)
         data = {k: body[k] for k in ('title', 'description') if body.get(k) is not None}
         self.db.upsert_video(vid, {**data, **({'tags': tags} if tags is not None else {})})
+        if body.get('thumbnail_id'):
+            th = self.db.thumbnail(int(body['thumbnail_id']))
+            yt.set_thumbnail(vid, Path(th['path']))
+            self.db.choose_thumbnail(th['id'])
         job = self.db.state(f'meta_job:{vid}')
         if job:
             try:
@@ -296,8 +347,6 @@ class App:
             return t['item_id']
         v = self.db.video(vid) or {}
         proj = youtube.project_for(self.db, vid, v.get('title', ''))
-        if not proj:
-            raise ReelError('no project folder found for this video: upload an image instead')
         iid = self.db.add_item(v.get('title') or vid, project=proj)
         tid = self.db.add_target(iid, 'youtube_long', status='Published')
         self.db.update_target(tid, external_id=vid, url=f'https://youtu.be/{vid}')
@@ -451,6 +500,117 @@ class App:
         self.db.delete_reel(reel_id)
         return {'ok': True, 'note': f'removed from the list; the files stay in {r["project"]}/'}
 
+    # --- thumbnail designer ---
+    def designer_context(self, query: dict) -> dict:
+        vid = (query.get('video') or [''])[0]
+        if vid:
+            self.require_youtube()
+            item_id = self.video_item(vid)
+        else:
+            item_id = int((query.get('item') or ['0'])[0])
+        it = self.db.item(item_id)
+        accent, _ = designer.brand()
+        thumbs = [{**th, 'url': f'/api/thumbnails/{th["id"]}/image', 'ok': (th['width'], th['height']) == checks.THUMB_SIZE
+                   and (th['bytes'] or 0) < checks.THUMB_MAX_BYTES} for th in self.db.thumbnails(item_id)[:12]]
+        return {'item_id': item_id, 'video': vid or None, 'title': it['title'], 'sources': designer.frame_sources(it),
+                'photos': designer.list_photos(), 'rembg': designer.rembg_available(), 'layouts': designer.LAYOUTS,
+                'accent': accent, 'thumbs': thumbs}
+
+    def suggest_text(self, item_id: int) -> dict:
+        it = self.db.item(item_id)
+        words = ''
+        if it.get('project') and (ROOT / it['project'] / 'words.txt').is_file():
+            words = (ROOT / it['project'] / 'words.txt').read_text(errors='replace')
+        return {'job': self.agent.submit('thumb_text', agents.thumb_text_prompt(it['title'], words, it.get('blueprint') or ''),
+                                         item_id=item_id)}
+
+    def design_render(self, body: dict) -> dict:
+        item_id = int(body.get('item_id'))
+        self.db.item(item_id)
+        text, stamp = body.get('text') or '', (body.get('stamp') or '').strip()
+        thumbnails.build_props(None, text, stamp=stamp)  # validate before starting the job
+        photo = body.get('photo') or None
+        if photo:
+            designer.photo_path(photo)
+        layouts = [x for x in body.get('layouts') or [] if x in designer.LAYOUTS]
+        return {'job': agents.run_job(self.db, 'thumbnail_variants', lambda log: designer.render_variants(
+            self.db, item_id, photo=photo, use_cutout=bool(body.get('cutout')), text=text, stamp=stamp, layouts=layouts,
+            log=log), item_id=item_id)}
+
+    def photo_frame(self, body: dict) -> dict:
+        p = safe_media_path(body.get('path') or '')
+        if not p or p.suffix.lower() not in ('.mp4', '.mov', '.m4v', '.webm'):
+            raise ReelError('pick a video inside output/ or work/')
+        return designer.save_frame(p, float(body.get('at') or 0))
+
+    def start_cutout(self, pid: str) -> dict:
+        designer.photo_path(pid)
+        if designer.photo_path(pid, True).is_file():
+            return {'cached': True, 'photo': designer.photo_info(pid)}
+        if not designer.rembg_available():
+            raise ReelError('background removal is not installed: press Install')
+        return {'job': agents.run_job(self.db, 'cutout', lambda log: {'path': str(designer.cutout(pid, log=log))})}
+
+    def install_rembg(self) -> dict:
+        if designer.rembg_available():
+            return {'installed': True}
+        if self.db.q("SELECT id FROM jobs WHERE kind = 'install_rembg' AND status = 'running'"):
+            raise ReelError('already installing')
+        cmd = designer.install_cmd()
+
+        def work(log):
+            import subprocess as sp
+
+            log('$ ' + ' '.join(cmd[-3:]))
+            r = sp.run(cmd, capture_output=True, text=True, timeout=1800)
+            log((r.stdout or '')[-1500:] + (r.stderr or '')[-1500:])
+            if r.returncode:
+                raise ReelError('the install failed; see the log')
+            return {'installed': designer.rembg_available()}
+
+        return {'job': agents.run_job(self.db, 'install_rembg', work)}
+
+    def cancel_job(self, job_id: int) -> dict:
+        return self.job_view(self.agent.cancel(job_id))
+
+    @staticmethod
+    def job_view(j: dict) -> dict:
+        log = [ln for ln in (j.get('log') or '').strip().splitlines() if not ln.startswith('$ ')]
+        now = time.time()
+        return {'id': j['id'], 'kind': j['kind'], 'status': j['status'], 'item_id': j.get('item_id'),
+                'target_id': j.get('target_id'), 'result': j.get('result') or {}, 'draft': j.get('draft') or '',
+                'created_at': j.get('created_at'), 'started_at': j.get('started_at'), 'finished_at': j.get('finished_at'),
+                'elapsed': round((j.get('finished_at') or now) - (j.get('started_at') or j.get('created_at') or now)),
+                'last': log[-1][:200] if log else '', 'log_tail': '\n'.join(log[-12:])}
+
+    def pulse(self, query: dict) -> dict:
+        """Cheap change stamps: the UI re-renders only the parts whose stamp changed, and the jobs it watches."""
+        db = self.db
+        ids = [int(x) for x in ((query.get('jobs') or [''])[0]).split(',') if x.isdigit()][:50]
+        jobs = {}
+        for i in ids:
+            try:
+                jobs[i] = self.job_view(db.job(i))
+            except ReelError:
+                pass
+
+        def stamp(sql: str) -> str:
+            r = db.one(sql)
+            return '|'.join(str(v) for v in (r or {}).values())
+
+        latest = lambda kind: stamp(f"SELECT max(id), max(coalesce(finished_at, 0)) FROM jobs WHERE kind = '{kind}'")  # noqa: E731
+        return {
+            'autopilot': db.autopilot(), 'busy': self._busy(), 'jobs': jobs,
+            'stamps': {
+                'week': f'{db.state("last_sync")}|{latest("weekly_review")}|{stamp("SELECT count(*), max(done) FROM tasks")}',
+                'videos': f'{db.state("last_sync")}|{stamp("SELECT count(*), max(updated_at) FROM videos")}',
+                'uploads': stamp("SELECT count(*), max(updated_at) FROM targets") + latest('package') + latest('youtube_upload'),
+                'comments': stamp("SELECT count(*), max(updated_at) FROM comments") + latest('comment_replies'),
+                'ideas': latest('ideas') + stamp(f"SELECT count(*) FROM items WHERE pillar = '{IDEA_PILLAR}'"),
+                'reels': {str(r['id']): f'{r["status"]}|{r["updated_at"]}|{len(r["rounds"] or [])}' for r in db.reels()},
+            },
+        }
+
     def settings_view(self) -> dict:
         s = self.db.settings()
         return {**s, **{f'{k}_text': shlex.join(s[k]) for k in ('agent_command', 'edit_agent_command')}}
@@ -497,7 +657,19 @@ ROUTES = [
     ('POST', r'/api/youtube/disconnect', lambda a, m, b, q: youtube.OAuth(a.transport).disconnect() or a.youtube_state()),
     ('POST', r'/api/youtube/sync', lambda a, m, b, q: a.sync()),
     ('POST', r'/api/weekly/run', lambda a, m, b, q: a.weekly_review()),
-    ('POST', r'/api/videos/([\w-]+)/generate', lambda a, m, b, q: a.generate_meta(m.group(1))),
+    ('GET', r'/api/pulse', lambda a, m, b, q: a.pulse(q)),
+    ('GET', r'/api/videos/([\w-]+)/meta', lambda a, m, b, q: a.video_meta(m.group(1))),
+    ('POST', r'/api/videos/([\w-]+)/(?:improve|generate)', lambda a, m, b, q: a.improve_video(m.group(1))),
+    ('POST', r'/api/meta-checks', lambda a, m, b, q: a.meta_checks(b)),
+    ('GET', r'/api/designer', lambda a, m, b, q: a.designer_context(q)),
+    ('POST', r'/api/designer/suggest', lambda a, m, b, q: a.suggest_text(int(b.get('item_id')))),
+    ('POST', r'/api/designer/render', lambda a, m, b, q: a.design_render(b)),
+    ('GET', r'/api/photos', lambda a, m, b, q: designer.list_photos()),
+    ('POST', r'/api/photos/frame', lambda a, m, b, q: a.photo_frame(b)),
+    ('DELETE', r'/api/photos/([0-9a-f]{12})', lambda a, m, b, q: designer.delete_photo(m.group(1)) or {'ok': True}),
+    ('POST', r'/api/photos/([0-9a-f]{12})/cutout', lambda a, m, b, q: a.start_cutout(m.group(1))),
+    ('POST', r'/api/rembg/install', lambda a, m, b, q: a.install_rembg()),
+    ('POST', r'/api/jobs/(\d+)/cancel', lambda a, m, b, q: a.cancel_job(_int(m))),
     ('PUT', r'/api/videos/([\w-]+)', lambda a, m, b, q: a.update_meta(m.group(1), b)),
     ('POST', r'/api/videos/([\w-]+)/make-thumbnail', lambda a, m, b, q: a.make_video_thumbnail(m.group(1), b)),
     ('POST', r'/api/videos/([\w-]+)/use-thumbnail', lambda a, m, b, q: a.set_video_thumbnail(m.group(1), int(b.get('id')))),
@@ -518,7 +690,7 @@ ROUTES = [
     ('PUT', r'/api/targets/(\d+)/package', lambda a, m, b, q: a.db.save_package(_int(m), **b)),
     ('POST', r'/api/targets/(\d+)/publish', lambda a, m, b, q: a.start_publish(_int(m), b)),
     ('POST', r'/api/thumbnails/(\d+)/choose', lambda a, m, b, q: a.db.choose_thumbnail(_int(m))),
-    ('GET', r'/api/jobs/(\d+)', lambda a, m, b, q: a.db.job(_int(m))),
+    ('GET', r'/api/jobs/(\d+)', lambda a, m, b, q: a.job_view(a.db.job(_int(m)))),
     ('POST', r'/api/jobs/(\d+)/approve', lambda a, m, b, q: _approve(a, _int(m), b)),
     ('POST', r'/api/jobs/(\d+)/reject', lambda a, m, b, q: agents.reject(a.db, _int(m))),
     ('POST', r'/api/tasks/(\d+)/done', lambda a, m, b, q: a.db.finish_task(_int(m), b.get('done', True)) or {'ok': True}),
@@ -532,6 +704,7 @@ ROUTES = [(meth, re.compile(f'^{pat}$'), fn) for meth, pat, fn in ROUTES]
 RAW_ROUTES = [  # bodies that are files, streamed (not JSON)
     ('POST', re.compile(r'^/api/instagram/upload$'), 'ig_upload'),
     ('POST', re.compile(r'^/api/videos/([\w-]+)/thumbnail$'), 'yt_thumbnail'),
+    ('POST', re.compile(r'^/api/photos/upload$'), 'photo'),
 ]
 
 
@@ -646,6 +819,9 @@ class Handler(BaseHTTPRequestHandler):
         if n is None or n <= 0:
             return self.send_json(411, {'error': 'Content-Length needed'})
         try:
+            if kind == 'photo':
+                name = (query.get('name') or [''])[0]
+                return self.send_json(200, designer.save_upload(self.rfile, n, name))
             if kind == 'yt_thumbnail':
                 if n > MAX_THUMB:
                     return self.send_json(413, {'error': 'YouTube thumbnails must be under 2 MB'})
@@ -673,6 +849,24 @@ class Handler(BaseHTTPRequestHandler):
             except ReelError:
                 return self.send_json(404, {'error': 'no such thumbnail'})
             return self.send_file(Path(th['path']))
+        m = re.match(r'^/api/photos/([0-9a-f]{12})/image$', path)
+        if method == 'GET' and m:
+            try:
+                return self.send_file(designer.photo_path(m.group(1), bool(query.get('cut'))))
+            except ReelError:
+                return self.send_json(404, {'error': 'no such photo'})
+        if method == 'GET' and path == '/api/designer/frame':
+            p = safe_media_path((query.get('path') or [''])[0])
+            if not p:
+                return self.send_json(404, {'error': 'only videos inside output/ and work/'})
+            try:
+                data = designer.frame_preview(p, float((query.get('at') or ['0'])[0]))
+            except (ReelError, ValueError) as e:
+                return self.send_json(400, {'error': str(e)})
+            self._headers(200, 'image/jpeg', len(data), {'Cache-Control': 'max-age=600'})
+            if self.command != 'HEAD':
+                self.wfile.write(data)
+            return None
         for meth, rx, kind in RAW_ROUTES:
             mm = rx.match(path)
             if mm and meth == method:
@@ -765,6 +959,11 @@ class Server(ThreadingHTTPServer):
 
     def __init__(self, port: int):
         super().__init__(('127.0.0.1', port), Handler)
+
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], (ConnectionResetError, BrokenPipeError, TimeoutError)):
+            return  # the browser closed a video/image request early: not an error
+        super().handle_error(request, client_address)
 
 
 def make_server(db: DB | None = None, port: int = DEFAULT_PORT, **kw) -> Server:

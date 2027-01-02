@@ -6,6 +6,7 @@ streams its output into the job log and ends as a **draft**. Nothing is applied 
 """
 from __future__ import annotations
 
+import inspect
 import json
 import queue
 import re
@@ -43,11 +44,14 @@ def build_command(template: list[str], prompt: str, root: Path = ROOT, **extra) 
     return out
 
 
-def subprocess_runner(cmd: list[str], cwd: Path, on_output: OnOutput, timeout: float) -> int:
+def subprocess_runner(cmd: list[str], cwd: Path, on_output: OnOutput, timeout: float,
+                      stop: threading.Event | None = None) -> int:
     proc = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, bufsize=1)
     timer = threading.Timer(timeout, proc.kill)
     timer.start()
+    if stop is not None:  # Cancel in the UI
+        threading.Thread(target=lambda: stop.wait() and proc.poll() is None and proc.kill(), daemon=True).start()
 
     def pump(stream, name):
         for line in stream:
@@ -61,6 +65,8 @@ def subprocess_runner(cmd: list[str], cwd: Path, on_output: OnOutput, timeout: f
         err.join(timeout=5)
     finally:
         timer.cancel()
+        if stop is not None and not stop.is_set():
+            stop.set()  # lets the watcher thread end
     return rc
 
 
@@ -87,14 +93,21 @@ class AgentRunner:
         # kind -> fn(job): drafts of these kinds are used right away (reply drafts, ideas, the weekly review);
         # they change nothing outside the dashboard, and anything they might post is gated again in the handler
         self.handlers: dict[str, Callable[[dict], None]] = {}
+        self.prepare: dict[int, Callable[[Callable[[str], None]], str]] = {}  # job -> fn(log) -> prompt (e.g. fetch a transcript)
+        self.stops: dict[int, threading.Event] = {}
+        self._stop_aware = 'stop' in inspect.signature(runner).parameters
         self.q: queue.Queue[int] = queue.Queue()
         self._worker: threading.Thread | None = None
         self._lock = threading.Lock()
 
-    def submit(self, kind: str, prompt: str, *, item_id=None, target_id=None, start: bool = True) -> int:
+    def submit(self, kind: str, prompt: str, *, item_id=None, target_id=None, start: bool = True,
+               prepare: Callable[[Callable[[str], None]], str] | None = None) -> int:
+        """Queue an agent run. `prepare(log)` (optional) runs first in the worker and returns the prompt."""
         template = self.db.settings()['agent_command']
         build_command(template, 'x', self.root)  # fail early on a broken template
         job = self.db.add_job(kind, prompt=prompt, command=template, item_id=item_id, target_id=target_id)
+        if prepare:
+            self.prepare[job] = prepare
         self.q.put(job)
         if start:
             self._ensure_worker()
@@ -117,11 +130,37 @@ class AgentRunner:
     def wait(self) -> None:
         self.q.join()
 
-    def run(self, job_id: int) -> dict:
-        """Run one queued job to the end: draft (exit 0 + output) or failed."""
+    def cancel(self, job_id: int) -> dict:
         job = self.db.job(job_id)
-        cmd = build_command(job['command'], job['prompt'], self.root)
+        if job['status'] not in ('queued', 'running'):
+            raise ReelError(f'job {job_id} is {job["status"]}')
+        self.db.update_job(job_id, status='cancelled', finished_at=time.time())
+        self.db.log(job_id, '\ncancelled\n')
+        ev = self.stops.get(job_id)
+        if ev:
+            ev.set()
+        return self.db.job(job_id)
+
+    def run(self, job_id: int) -> dict:
+        """Run one queued job to the end: draft (exit 0 + output), failed or cancelled."""
+        job = self.db.job(job_id)
+        if job['status'] == 'cancelled':
+            self.prepare.pop(job_id, None)
+            return job
         self.db.update_job(job_id, status='running', started_at=time.time())
+        prepare = self.prepare.pop(job_id, None)
+        if prepare:
+            try:
+                prompt = prepare(lambda text: self.db.log(job_id, text.rstrip('\n') + '\n'))
+            except Exception as e:  # e.g. YouTube refused the captions: the job fails with the reason
+                self.db.log(job_id, f'error: {e}\n')
+                self.db.update_job(job_id, status='failed', finished_at=time.time())
+                return self.db.job(job_id)
+            self.db.x('UPDATE jobs SET prompt = ? WHERE id = ?', [prompt, job_id])
+            job = self.db.job(job_id)
+            if job['status'] == 'cancelled':
+                return job
+        cmd = build_command(job['command'], job['prompt'], self.root)
         self.db.log(job_id, f'$ {cmd[0]} ... ({len(job["prompt"])} char prompt)\n')
         out: list[str] = []
         buf: list[str] = []
@@ -139,15 +178,20 @@ class AgentRunner:
         timeout = float(self.db.settings().get('agent_timeout') or 1800)
         try:
             # REEL_AGENT=1: `reel render` refuses final renders inside agent runs (those wait for the user's Approve)
-            rc = self.runner(['env', 'REEL_AGENT=1', *cmd], self.root, on_output, timeout)
+            stop = self.stops[job_id] = threading.Event()
+            kw = {'stop': stop} if self._stop_aware else {}
+            rc = self.runner(['env', 'REEL_AGENT=1', *cmd], self.root, on_output, timeout, **kw)
         except FileNotFoundError:
             rc = 127
             buf.append(f'agent CLI not found: {cmd[0]} - install it or change Settings -> Agent command\n')
         except Exception as e:  # a runner crash must not kill the worker thread
             rc = 1
             buf.append(f'runner error: {e}\n')
+        self.stops.pop(job_id, None)
         if buf:
             self.db.log(job_id, ''.join(buf))
+        if self.db.job(job_id)['status'] == 'cancelled':
+            return self.db.job(job_id)
         text = ''.join(out).strip()
         ok = rc == 0 and bool(text)
         self.db.update_job(job_id, status='draft' if ok else 'failed', draft=text, finished_at=time.time(),
@@ -309,16 +353,37 @@ def run_job(db: DB, kind: str, fn: Callable[[Callable[[str], None]], object], *,
     return job_id
 
 
-def video_meta_prompt(video: dict, words_txt: str = '') -> str:
+def improve_prompt(video: dict, transcript: str = '', source: str = '') -> str:
+    """A better title, description (hook + chapters + hashtags) and tags for a video already on YouTube."""
+    current = {k: video.get(k) for k in ('title', 'description', 'tags', 'views', 'ctr', 'duration')}
+    have = bool(transcript.strip())
     return '\n'.join([
         f'You are the Packager. Use skills/package/SKILL.md. {PROTOCOL}',
-        f'A video already on YouTube needs a better title, description and tags. Current: '
-        f'{json.dumps({k: video.get(k) for k in ("title", "description", "tags", "views", "ctr")}, ensure_ascii=False)}',
-        f'What is said in it (transcript):\n{_clip(words_txt, 20_000)}' if words_txt else 'No transcript available: work from '
-        'the current title and description only; do not invent content.',
-        'Rules: title <= 60 chars, the promise delivered in the first 60 s; description opens with a hook in the first 150 '
-        'chars; keep existing chapters/links. Reply with one line of why, then ONE ```json block: {"title", "description", '
-        '"tags": [...], "thumbnail_text": "<= 4 words"}',
+        'Know the creator first: run `./reel profile`.',
+        f'A video already on YouTube needs a better title, description and tags. Current: {json.dumps(current, ensure_ascii=False)}',
+        (f'What is said in it (transcript from {source}, "[m:ss]" = time in the video):\n{_clip(transcript, 40_000)}' if have else
+         'No transcript is available: work from the current title and description only; do not invent content, and '
+         'leave out the chapters.'),
+        'Rules: title <= 60 chars, the promise delivered in the first 60 s, no clickbait the video does not pay off. '
+        'Description: a hook in the first 150 chars (the promise, not a link), 2-4 short lines on what the viewer gets, '
+        + ('then chapters (one per line "0:00 Title", the first at 0:00, at least 3, each at least 10 s, times taken from '
+           'the transcript only), ' if have else '')
+        + 'keep the existing links/credits from the current description, then 3 relevant hashtags on the last line. '
+        'Tags: 8-15, most specific first. Never invent facts or numbers.',
+        'Reply with one line of why, then ONE ```json block: {"title", "description", "tags": [...], "why"}',
+    ])
+
+
+def thumb_text_prompt(title: str, transcript: str = '', blueprint: str = '') -> str:
+    return '\n'.join([
+        f'You write YouTube thumbnail text. Use skills/package/SKILL.md (thumbnail rules). {PROTOCOL}',
+        'Know the creator first: run `./reel profile`.',
+        f'Video title: {title}',
+        f'Blueprint: {blueprint}' if blueprint else '',
+        f'Transcript:\n{_clip(transcript, 15_000)}' if transcript else '',
+        'Give 5 options of at most 4 words each: big, curiosity, complementing (not repeating) the title; mark the one word '
+        'to highlight as *word*. Optionally 3 stamps (a number or score from the video, e.g. "4/10", "$500"), never invented.',
+        'Reply with ONE ```json block: {"texts": ["...", ...], "stamps": ["..."]}',
     ])
 
 
