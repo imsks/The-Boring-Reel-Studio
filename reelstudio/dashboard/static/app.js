@@ -1,4 +1,4 @@
-// Growth Studio: two tabs (YouTube, Instagram), one Autopilot switch, a gear for Settings. Plain JS, no build.
+// The Boring Content Studio: a Dashboard brief + YouTube and Instagram pages, one Autopilot switch, a gear for Settings. Plain JS, no build.
 // No reloads: each tab is built once and kept alive; data refreshes patch only the parts (and keyed rows) whose HTML
 // changed, never a node that holds focus or a form with unsaved typing. Jobs are polled via /api/pulse and update only
 // their badge. Videos play in a modal; thumbnails are made in the designer modal.
@@ -110,18 +110,29 @@ function reconcile(box, rows, empty = '') {
 // --- jobs: badges with live seconds, cancel, errors --------------------------------------------------------------------
 
 const TERMINAL = ['done', 'draft', 'applied', 'failed', 'cancelled', 'rejected'];
+// these run inside the daemon (not as an agent process), so "cancel" could not stop them
+const THREAD_JOBS = ['youtube_sync', 'ideas_research', 'thumbnail', 'youtube_upload', 'thumbnail_variants', 'cutout', 'install_rembg'];
+const JOB_LABELS = {youtube_upload: 'Uploading to YouTube', youtube_sync: 'Syncing YouTube', ideas: 'Finding ideas', ideas_research: 'Researching ideas',
+  comment_replies: 'Drafting replies', package: 'Writing title & description', video_improve: 'Improving a video', video_meta: 'Improving a video',
+  weekly_review: 'Weekly review', thumb_text: 'Thinking of thumbnail words', thumbnail: 'Making a thumbnail', thumbnail_variants: 'Rendering thumbnails',
+  cutout: 'Cutting out the photo', install_rembg: 'Installing background removal'};
+const jobLabel = (j) => JOB_LABELS[j.kind] || j.kind.replace(/_/g, ' ');
+const jobPct = (j) => { const m = /(\d{1,3})%\s*$/.exec((j && j.last) || ''); return m ? Math.min(100, Number(m[1])) : null; };
+const since = (t) => dur(Math.max(0, Math.round(Date.now() / 1000 - Number(t))));
+const dur = (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`);
 
 function jobBadge(j, label) {
   if (!j) return '';
-  const cancel = `<button class="link" data-act="cancel-job" data-id="${j.id}">cancel</button>`;
-  if (j.status === 'queued') return `<span class="pill busy">${esc(label)}: waiting for its turn · <b data-since="${j.created_at}"></b></span> ${cancel}`;
+  const cancel = THREAD_JOBS.includes(j.kind) ? '' : `<button class="link" data-act="cancel-job" data-id="${j.id}">cancel</button>`;
+  if (j.status === 'queued') return `<span class="pill busy">${esc(label)}: waiting for its turn · <b data-since="${j.created_at}">${since(j.created_at)}</b></span> ${cancel}`;
   if (j.status === 'running') {
-    return `<span class="pill busy">${esc(label)}… <b data-since="${j.started_at || j.created_at}"></b></span> ${cancel}
-      ${j.last ? `<span class="small muted last">${esc(j.last)}</span>` : ''}`;
+    const p = jobPct(j);
+    return `<span class="pill busy"><i class="spin"></i> ${esc(label)}…${p !== null ? ` <b>${p}%</b>` : ''} · <b data-since="${j.started_at || j.created_at}">${since(j.started_at || j.created_at)}</b></span> ${cancel}
+      ${p !== null ? `<progress class="pbar jobbar" max="100" value="${p}">${p}%</progress>` : j.last ? `<span class="small muted last">${esc(j.last)}</span>` : ''}`;
   }
   if (j.status === 'failed') return `<span class="pill bad">${esc(label)} failed</span> <details class="inline"><summary>why</summary><pre>${esc(j.log_tail || 'no details')}</pre></details>`;
   if (j.status === 'cancelled') return `<span class="pill">${esc(label)} cancelled</span>`;
-  return `<span class="pill good">${esc(label)}: done in ${j.elapsed}s</span>`;
+  return `<span class="pill good">${esc(label)}: done in ${dur(j.elapsed)}</span>`;
 }
 
 // follow a job: its badge part is patched on every pulse; onDone runs once when it ends
@@ -136,7 +147,7 @@ function watch(job, label, partKey, onDone) {
 function tickJob(j) {
   const w = S.watch.get(j.id);
   if (!w) return;
-  if (w.part) setPart(w.part, jobBadge(j, w.label), true);
+  for (const k of [].concat(w.part || [])) setPart(k, jobBadge(j, w.label), true);
   if (TERMINAL.includes(j.status)) {
     S.watch.delete(j.id);
     if (j.status === 'failed') toast(`${w.label} failed: ${(j.log_tail || '').split('\n').filter(Boolean).slice(-1)[0] || 'see the details'}`, true);
@@ -146,8 +157,31 @@ function tickJob(j) {
 
 setInterval(() => {
   const now = Date.now() / 1000;
-  for (const b of $$('[data-since]')) b.textContent = `${Math.max(0, Math.round(now - Number(b.dataset.since)))}s`;
+  for (const b of $$('[data-since]')) b.textContent = dur(Math.max(0, Math.round(now - Number(b.dataset.since))));
 }, 1000);
+
+// what is running right now, on every page: a pill in the top bar (uploads first, with their %)
+const JOB_PAGE = {youtube_upload: '#yt/upload', package: '#yt/upload', comment_replies: '#yt/comments', ideas: '#yt/ideas', ideas_research: '#yt/ideas'};
+function paintActivity(list) {
+  const a = $('#activity');
+  if (!a) return;
+  a.hidden = !list.length;
+  if (!list.length) return;
+  const j = list.find((x) => x.kind === 'youtube_upload') || list[0];
+  const p = jobPct(j);
+  a.href = JOB_PAGE[j.kind] || '#yt';
+  setHTML(a, `<i class="spin"></i> ${esc(jobLabel(j))}${p !== null ? ` <b>${p}%</b>` : ''}${list.length > 1 ? ` <span class="muted">+${list.length - 1}</span>` : ''}`);
+  a.title = list.map((x) => `${jobLabel(x)}${jobPct(x) !== null ? ` ${jobPct(x)}%` : ''}${x.status === 'queued' ? ' (waiting)' : ''}`).join('\n');
+  for (const x of list) if (x.kind === 'youtube_upload' && !S.watch.has(x.id)) watchUpload(x);  // also after a reload or from another tab
+}
+
+function watchUpload(job) {
+  const tid = typeof job === 'object' ? job.target_id : null;
+  watch(job, 'Uploading to YouTube', tid ? [`upsum-${tid}`, `uppub-${tid}`] : [], (j) => {
+    if (j.status === 'done') toast(`Uploaded to YouTube ✓${j.result && j.result.url ? ` ${j.result.url}` : ''}`);
+    return refreshYT();
+  });
+}
 
 // --- pulse: cheap change stamps; refresh only what changed ------------------------------------------------------------
 
@@ -156,6 +190,7 @@ async function pulse() {
   try {
     const p = await api('GET', `/api/pulse?jobs=${[...S.watch.keys()].join(',')}`);
     for (const j of Object.values(p.jobs)) tickJob(j);
+    paintActivity(p.active || []);
     if (p.autopilot !== S.state.autopilot) { S.state.autopilot = p.autopilot; paintAutopilot(); }
     const busy = p.busy.slice().sort().join(',');
     const changed = (k, v) => { const s = JSON.stringify(v); const c = S.stamps[k] !== undefined && S.stamps[k] !== s; S.stamps[k] = s; return c; };
@@ -164,6 +199,8 @@ async function pulse() {
     S.busy = busy;
     if (ytChanged) S.ytStale = true;
     if (igChanged) S.igStale = true;
+    if (ytChanged || igChanged) S.dashStale = true;
+    if (S.route === 'dashboard' && S.dashStale) await loadDashboard();
     if (S.route === 'youtube' && (S.ytStale || staleParts())) await loadYouTube();
     if (S.route === 'instagram' && (S.igStale || staleParts())) await loadInstagram();
     S.pulseTimer = setTimeout(pulse, S.watch.size || p.busy.length || Object.keys(S.uploads).length ? 2500 : 15000);
@@ -242,6 +279,49 @@ function weekHTML(o) {
 }
 
 const PAGES = {overview: 'Overview', videos: 'Videos', comments: 'Comments', ideas: 'Ideas', upload: 'Upload'};
+
+// --- Dashboard: the brief across both platforms ------------------------------------------------------------------------
+
+const PLATFORM_LABEL = {youtube_long: 'YouTube video', youtube_short: 'YouTube Short', instagram_reel: 'Instagram reel'};
+
+function buildDashboard() {
+  return `
+    <section class="panel"><div class="row spread"><h2>Needs you</h2><span data-part="db-active"></span></div><div data-part="db-needs"></div></section>
+    <section class="panel"><h2>This week</h2><div data-part="db-cadence"></div></section>
+    <div class="grid2">
+      <section class="panel"><div class="row spread"><h2>YouTube</h2><a href="#/youtube">Open →</a></div><div data-part="db-yt"></div></section>
+      <section class="panel"><div class="row spread"><h2>Instagram</h2><a href="#/instagram">Open →</a></div><div data-part="db-ig"></div></section>
+    </div>
+    <section class="panel"><h2>Latest posts</h2><div data-part="db-latest"></div></section>`;
+}
+
+async function loadDashboard() {
+  const o = await api('GET', '/api/dashboard');
+  S.dashStale = false;
+  setPart('db-needs', o.needs.length ? `<div class="needlist">${o.needs.map((n) => `<a class="needrow ${n.level}" href="${n.href}"><b>${num(n.n)}</b><span>${esc(n.text)}</span><i>→</i></a>`).join('')}</div>`
+    : '<p class="muted">All clear: nothing is waiting for you. ✓</p>');
+  setPart('db-active', o.active.length ? `<span class="small muted">${o.active.length} thing(s) running, see the top bar</span>` : '');
+  setPart('db-cadence', `<div class="cadence">${Object.entries(o.cadence).map(([k, c]) => {
+    const p = c.goal ? Math.min(100, Math.round((c.done / c.goal) * 100)) : 0;
+    return `<div class="cad"><div class="row spread"><span>${PLATFORM_LABEL[k]}s</span><b class="${c.done >= c.goal && c.goal ? 'up' : ''}">${c.done} / ${c.goal}</b></div><progress class="pbar" max="100" value="${p}">${p}%</progress></div>`;
+  }).join('')}</div><p class="small muted">Published since Monday vs your weekly goal.</p>`);
+  const y = o.youtube;
+  const w = y.week;
+  const subs = y.channel && y.channel.stats ? num(Number(y.channel.stats.subscriberCount)) : '–';
+  setPart('db-yt', !y.connected ? `<p class="muted">Not connected. <a href="#/settings/youtube">Set it up</a> to see your numbers.</p>` : `
+    <div class="stats three"><div class="stat"><div class="l">Subscribers</div><div class="v">${subs}</div></div>
+      <div class="stat"><div class="l">Views this week</div><div class="v">${w ? num(w.this.views) : '–'}</div>${w ? delta(w.this.views, w.last.views, num) : ''}</div>
+      <div class="stat"><div class="l">Watch hours</div><div class="v">${w ? num(w.this.watch_hours) : '–'}</div>${w ? delta(w.this.watch_hours, w.last.watch_hours, num) : ''}</div></div>
+    <p class="small muted">${y.channel ? esc(y.channel.title) + ' · ' : ''}updated ${esc(when(y.last_sync)) || 'never'}</p>`);
+  const ig = o.instagram;
+  setPart('db-ig', `<div class="stats four">${[['Being edited', ig.working], ['To approve', ig.canvas], ['Ready to post', ig.ready], ['Posted', ig.posted]]
+    .map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+    <p class="small muted">${esc(ig.accounts.join(' · '))}</p>`);
+  setPart('db-latest', o.latest.length ? o.latest.map((x) => `<div class="row spread latest">
+      <span class="row"><span class="pill ${x.platform === 'instagram_reel' ? 'ig' : ''}">${PLATFORM_LABEL[x.platform]}</span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)} ↗</a></span>
+      <span class="small muted">${x.views !== null && x.views !== undefined ? `${num(x.views)} views · ` : ''}${x.at ? esc(when(x.at)) : ''}</span></div>`).join('')
+    : '<p class="muted">Nothing published yet.</p>');
+}
 const NEEDS_API = ['videos', 'comments', 'upload'];
 
 function leaveHTML(lp) {
@@ -260,11 +340,79 @@ function videoCard(v) {
 
 function uploadRow(u) {
   const open = S.open.has(`up-${u.target_id}`);
+  const j = u.job && ['queued', 'running', 'failed'].includes(u.job.status) ? u.job : null;
   return `<div class="row spread"><span><b>${esc(u.title)}</b> <span class="pill">${u.platform === 'youtube_short' ? 'Short' : 'Long video'}</span>
       ${u.file_exists ? '' : '<span class="pill busy">file not rendered yet</span>'}</span>
       <span class="row">${u.file_exists ? `<button data-act="play" data-src="/media?path=${encodeURIComponent(u.file)}" data-title="${esc(u.title)}">▶</button>` : ''}
         <button data-act="designer" data-item="${u.item_id}">Thumbnail</button>
-        <button data-act="toggle-upload" data-target="${u.target_id}" data-item="${u.item_id}">${open ? 'Close' : 'Get it ready'}</button></span></div>`;
+        <button data-act="toggle-upload" data-target="${u.target_id}" data-item="${u.item_id}">${open ? 'Close' : 'Get it ready'}</button>
+        <button data-act="link-open" data-target="${u.target_id}" title="It is already on your channel: link it">Already on YouTube?</button>
+        <button class="link" data-act="del-target" data-target="${u.target_id}" data-title="${esc(u.title)}" title="Remove from the upload list">Delete</button></span></div>
+    ${S.open.has(`link-${u.target_id}`) ? linkForm(u) : ''}
+    <div data-part="upsum-${u.target_id}" class="jobline">${j ? jobBadge(j, 'Uploading to YouTube') : ''}</div>`;
+}
+
+// link a waiting entry to the video that is already on the channel (Shorts first for a Short, long videos for a long one)
+function linkForm(u) {
+  const want = u.platform === 'youtube_short' ? 'short' : 'long';
+  const all = (S.yt && S.yt.linkable) || [];
+  const opts = [...all.filter((v) => v.kind === want), ...all.filter((v) => v.kind !== want)];
+  return `<form class="row mt linkform" data-form="link-target" data-target="${u.target_id}">
+    <select name="video" class="grow"><option value="">Pick the video on your channel…</option>${opts.map((v) => `<option value="${esc(v.id)}">${v.kind === 'short' ? 'Short' : 'Long'} · ${esc(v.published)} · ${esc(v.title)}</option>`).join('')}</select>
+    <input name="url" placeholder="or paste its link" size="24">
+    <button class="primary">Link it</button><button type="button" class="link" data-act="link-open" data-target="${u.target_id}">cancel</button></form>`;
+}
+
+// one-click real links under a description: your fixed block, this video's other posts, the channel's recent videos
+function linkPicker(L) {
+  if (!L) return '';
+  const chip = (text, label, cls = '') => `<button type="button" class="chip ${cls}" data-act="ins-link" data-text="${esc(text)}" title="${esc(text)}">${esc(label)}</button>`;
+  const cut = (s) => (s.length > 42 ? `${s.slice(0, 40)}…` : s);
+  const recent = L.recent.map((x) => chip(`${x.label}: ${x.url}`, `${x.kind === 'short' ? 'Short' : 'Video'} · ${cut(x.label)}`));
+  return `<div class="linkpick"><span class="small muted">Add a link (replaces a [LINK: …] placeholder, else goes above the hashtags):</span>
+    <div class="chips">${L.fixed ? chip(L.fixed, '+ Your links', 'stamp') : '<a class="small" href="#/settings/youtube">Set your links</a>'}
+      ${L.related.map((x) => chip(`${x.label}: ${x.url}`, `+ ${cut(x.label)}`, 'stamp')).join('')}</div>
+    ${recent.length ? `<details><summary class="small">Earlier videos (${recent.length})</summary><div class="chips">${recent.join('')}</div></details>` : ''}</div>`;
+}
+
+const PLACEHOLDER_RE = /\[(?:link|url)[^\]]*\]/i;
+function insertLink(ta, text) {
+  const v = ta.value;
+  const urls = text.match(/https?:\/\/\S+/g) || [];
+  if (urls.length && urls.every((u) => v.includes(u))) return toast('Already in the description');
+  const m = PLACEHOLDER_RE.exec(v);
+  let at;
+  if (m) {
+    ta.value = v.slice(0, m.index) + text + v.slice(m.index + m[0].length);
+    at = m.index + text.length;
+  } else {
+    const lines = v.replace(/\s+$/, '').split('\n');
+    let i = lines.length;
+    while (i > 0 && /^\s*(#\w+\s*)+$/.test(lines[i - 1])) i--;  // the hashtag line stays last
+    const head = lines.slice(0, i).join('\n').replace(/\s+$/, '');
+    const tail = lines.slice(i).join('\n').replace(/^\s+/, '');
+    ta.value = `${head}${head ? '\n\n' : ''}${text}${tail ? `\n\n${tail}` : ''}`;
+    at = head.length + (head ? 2 : 0) + text.length;
+  }
+  ta.dispatchEvent(new Event('input', {bubbles: true}));
+  ta.focus();
+  ta.setSelectionRange(at, at);
+  toast(m ? `Replaced ${m[0]}` : 'Link added');
+}
+
+function publishedHTML(list) {
+  if (!list.length) return '';
+  return `<h3>Published</h3>${list.map((u) => {
+    const busy = !!u.job && ['queued', 'running'].includes(u.job.status);
+    const later = u.scheduled_at && new Date(u.scheduled_at) > new Date();
+    const state = busy ? '' : later ? `<span class="pill good">Scheduled · public ${esc(new Date(u.scheduled_at).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}))}</span>`
+      : `<span class="pill good">${u.status === 'Published' || u.scheduled_at ? 'Public' : 'Uploaded'}</span>`;
+    return `<div class="inner"><div class="row spread"><span><b>${esc(u.title)}</b> <span class="pill">${u.platform === 'youtube_short' ? 'Short' : 'Long video'}</span> ${state}</span>
+        <span class="row"><button data-act="edit-video" data-vid="${esc(u.video_id)}" title="Title, description, thumbnail in this studio">Edit here</button>
+          <a href="${esc(u.url)}" target="_blank" rel="noopener"><button>Open on YouTube ↗</button></a>
+          <a href="https://studio.youtube.com/video/${encodeURIComponent(u.video_id)}/edit" target="_blank" rel="noopener"><button>YouTube Studio ↗</button></a></span></div>
+      <div data-part="upsum-${u.target_id}" class="jobline">${u.job && (busy || u.job.status === 'failed') ? jobBadge(u.job, 'Uploading to YouTube') : ''}</div></div>`;
+  }).join('')}`;
 }
 
 function ideaCards(list) {
@@ -328,8 +476,8 @@ function buildYouTube() {
       <div data-page="upload" hidden>
         <section class="panel">
           <h2>Upload</h2>
-          <div data-part="yt-files"></div>
-          <div data-list="uploads" class="mt"></div>
+          <div data-list="uploads"></div>
+          <div data-part="yt-uploaded" class="mt"></div>
         </section>
       </div>
       <div data-part="yt-connect-page"></div>
@@ -374,9 +522,7 @@ async function loadYouTube() {
     </div>`);
   reconcile($('[data-list="uploads"]'), o.uploads.map((u) => ({key: `up-${u.target_id}`, html: uploadRow(u), cls: 'inner'})),
     '<p class="small muted">Nothing waiting to upload. Shorts from finished Instagram reels show up here by themselves.</p>');
-  setPart('yt-files', o.files.length ? `<form class="row" data-form="add-upload"><span class="small muted">Add a finished video:</span>
-        <select name="file">${o.files.map((f) => `<option>${esc(f)}</option>`).join('')}</select>
-        <select name="platform"><option value="youtube_long">Long video</option><option value="youtube_short">Short</option></select><button>Add</button></form>` : '<p class="small muted">No new finished videos in output/.</p>');
+  setPart('yt-uploaded', publishedHTML(o.published || []), true);
   const drafting = o.busy.includes('comment_replies');
   const mode = S.settings && S.settings.comment_replies === 'auto_simple' && S.state.autopilot;
   setPart('cm-btn', `<button data-act="draft-replies" ${drafting || !n.comments ? 'disabled' : ''}>${drafting ? 'Drafting replies…' : 'Draft replies'}</button>`);
@@ -570,6 +716,7 @@ async function openVideoEditor(vid) {
         <h3>On YouTube now · your version</h3>
         <label>Title</label><input class="wide" name="title" value="${esc(c.title)}" maxlength="100" data-count="60"><div class="counter">${c.title.length}/60</div>
         <label>Description</label><textarea name="description" rows="12">${esc(c.description)}</textarea>
+        ${linkPicker(m.links)}
         <label>Tags (comma separated)</label><input class="wide" name="tags" value="${esc(c.tags.join(', '))}">
         <div data-part="vchk-${esc(vid)}">${checksHTML(m.checks)}</div>
         <div data-part="vthumb-${esc(vid)}"></div>
@@ -646,13 +793,16 @@ async function paintUpload(itemId, targetId, force = true) {
   const yt = S.state.youtube;
   const chosen = it.thumbnails.find((th) => th.chosen);
   const blocked = t.checks.filter((c) => c.level === 'fail');
-  const why = !yt.connected ? 'connect YouTube first' : !t.file_url ? 'the video file is not there yet' : blocked.length ? `${blocked.length} thing(s) left above` : '';
+  const up = t.upload;
+  const uploading = up && ['queued', 'running'].includes(up.status);
+  const why = uploading ? 'uploading now: the progress is below' : !yt.connected ? 'connect YouTube first' : !t.file_url ? 'the video file is not there yet' : blocked.length ? `${blocked.length} thing(s) left above` : '';
   setHTML(more, `
     <div class="row"><button data-act="draft-pkg" data-item="${it.id}" data-target="${t.id}">✨ Write it with AI</button>
       <span data-part="upjob-${t.id}"></span><span data-part="updraft-${t.id}">${t.draft && t.draft.status === 'draft' ? `<button data-act="use-draft" data-job="${t.draft.id}" data-item="${it.id}" data-target="${t.id}">Use the AI draft</button>` : ''}</span></div>
     <form data-form="package" data-target="${t.id}">
       <label>Title</label><input class="wide" name="title" value="${esc(p.title)}" maxlength="100" data-count="60"><div class="counter">${(p.title || '').length}/60</div>
       <label>Description (the first 150 characters are what people see)</label><textarea name="description" rows="5">${esc(p.description)}</textarea>
+      ${linkPicker(t.links)}
       ${long ? `<label>Chapters (one per line: 0:00 Intro)</label><textarea name="chapters" rows="4">${esc(p.chapters)}</textarea>` : ''}
       <label>Tags</label><input class="wide" name="tags" value="${esc((p.tags || []).join(', '))}">
       <div class="row mt"><button>Save</button></div>
@@ -665,9 +815,10 @@ async function paintUpload(itemId, targetId, force = true) {
     <form class="row mt" data-form="publish" data-target="${t.id}">
       <select name="privacy"><option value="private">private</option><option value="unlisted">unlisted</option><option value="public">public</option></select>
       <label class="inline">or go public on <input type="datetime-local" name="schedule"></label>
-      <button class="primary" ${why ? 'disabled' : ''}>Upload…</button>
+      <button class="primary" ${why ? 'disabled' : ''}>${uploading ? 'Uploading…' : 'Upload…'}</button>
       <span class="small muted">${why ? esc(why) : `asks before it uploads · ${num(yt.quota_left)} of ${num(yt.quota_daily)} daily units left (an upload uses ~1,650)`}</span>
-    </form>`, force);
+    </form>
+    <div data-part="uppub-${t.id}" class="jobline">${up && (uploading || up.status === 'failed') ? jobBadge(up, 'Uploading to YouTube') : ''}</div>`, force);
   if (t.draft && ['queued', 'running'].includes(t.draft.status)) watchPackage(it.id, t.id, t.draft.id);
 }
 
@@ -688,40 +839,91 @@ async function openDesigner(q) {
     box.innerHTML = `<button class="modal-x" data-act="close-modal">×</button><p class="bad">${esc(e.message)}</p>`;
     return;
   }
-  const D = S.designer = {ctx, photo: null, cutout: ctx.rembg, source: ctx.sources[0] || null, at: 5, layouts: new Set(Object.keys(ctx.layouts)), variants: [], picked: null};
+  const D = S.designer = {ctx, photo: null, cutout: ctx.rembg, source: ctx.sources[0] || null, at: 5, variants: [], picked: null, made: false, busy: false};
   if (!D.source && ctx.photos.length) D.photo = ctx.photos[0].id;
+  const step = (n, title, lock) => `<h3 class="dhd"><i data-num="${n}">${n}</i> ${title} <span data-part="d-s${n}"></span></h3>${lock ? `<p class="lockmsg small">${lock}</p>` : ''}`;
   box.innerHTML = `<button class="modal-x" data-act="close-modal" aria-label="Close">×</button>
     <h2>Thumbnail · ${esc(ctx.title)}</h2>
     <div class="dgrid">
-      <div>
-        <h3>1 · Photo</h3>
+      <section class="dstep" data-step="1">
+        ${step(1, 'Choose the face')}
+        <p class="small muted">${ctx.sources.length ? 'Scrub to a good frame and press <b>Use this frame</b>, or pick one of your photos.' : 'Pick one of your photos, or upload one.'}</p>
         <div data-part="d-frame"></div>
         <div class="row spread mt"><b class="small">Your photos</b>
           <label class="linklike">+ Upload photos<input type="file" accept="image/*,.heic,.heif" multiple hidden data-photo-upload></label></div>
         <div data-part="d-photos" class="photos"></div>
         <div data-part="d-cut" class="mt"></div>
-      </div>
-      <div>
-        <h3>2 · Words</h3>
-        <form data-form="designer" class="dform">
-          <div class="row"><input name="text" class="grow" placeholder="≤ 4 words, *word* = brand colour" maxlength="60" data-words>
+      </section>
+      <form data-form="designer" class="dform">
+        <fieldset class="dstep" data-step="2">
+          ${step(2, 'Words', 'Choose the face first.')}
+          <div class="row"><input name="text" class="grow" placeholder="1 to 4 words, *word* = brand colour" maxlength="60" data-words autocomplete="off">
             <button type="button" data-act="d-suggest">✨ Suggest</button></div>
           <div class="small muted" data-part="d-wc"></div>
           <div data-part="d-suggestions" class="chips"></div>
           <label>Stamp (optional): a number or score</label><input name="stamp" maxlength="10" placeholder="4/10 · $500 · ≈550→20" class="w160">
-          <h3>3 · Layouts</h3>
+        </fieldset>
+        <fieldset class="dstep" data-step="3">
+          ${step(3, 'Layouts', 'Type the words first.')}
           <div class="row">${Object.entries(ctx.layouts).map(([k, l]) => `<label class="inline"><input type="checkbox" name="layout" value="${k}" checked> ${esc(l)}</label>`).join('')}</div>
-          <div class="row mt"><button class="primary big">Make the variants</button><span data-part="d-job"></span></div>
-        </form>
-      </div>
+          <div class="row mt"><button class="primary big" data-make>Make the variants</button><span class="small muted" data-part="d-why"></span><span data-part="d-job"></span></div>
+        </fieldset>
+      </form>
     </div>
-    <h3>4 · Pick one</h3>
-    <div data-part="d-variants" class="variants"></div>
-    <div data-part="d-pick"></div>`;
+    <section class="dstep" data-step="4">
+      ${step(4, 'Pick one')}
+      <div data-part="d-variants"></div>
+      <div data-part="d-pick"></div>
+    </section>`;
   paintFrame();
   paintPhotos();
   paintCut();
   paintVariants(ctx.thumbs.map((t) => ({...t, label: 'earlier'})));
+}
+
+// Steps unlock in order: face → words → make → pick. Each is "done" only when its input is valid.
+function designerState() {
+  const D = S.designer;
+  const f = $('form[data-form="designer"]');
+  const n = f ? words(f.elements.namedItem('text').value) : 0;
+  const layouts = f ? f.querySelectorAll('[name="layout"]:checked').length : 0;
+  const done = [D.ctx.photos.some((p) => p.id === D.photo), n >= 1 && n <= 4, D.made, !!D.picked];
+  const why = !done[0] ? 'Choose the face in step 1' : n > 4 ? 'Cut the words to 4 or fewer' : !n ? 'Type 1 to 4 words' : !layouts ? 'Tick at least one layout' : '';
+  return {done, n, why, canMake: !why && !D.busy};
+}
+
+function paintSteps() {
+  const D = S.designer;
+  if (!D) return;
+  const {done, n, why, canMake} = designerState();
+  const current = done.indexOf(false);
+  const locked = [false, !done[0], !(done[0] && done[1]), false];
+  document.querySelectorAll('.dstep').forEach((sec) => {
+    const i = Number(sec.dataset.step) - 1;
+    sec.classList.toggle('done', done[i]);
+    sec.classList.toggle('current', i === current);
+    sec.classList.toggle('locked', locked[i]);
+    if (sec.tagName === 'FIELDSET') sec.disabled = locked[i];
+    sec.querySelector('[data-num]').textContent = done[i] ? '✓' : i + 1;
+  });
+  const p = D.ctx.photos.find((x) => x.id === D.photo);
+  setPart('d-s1', p ? `<img class="hdthumb" src="${esc(D.cutout && p.cut ? p.cut_url : p.url)}" alt="">` : '', true);
+  setPart('d-wc', n ? `<span class="${n > 4 ? 'bad' : ''}">${n}/4 words${n > 4 ? ' – too many' : ''}</span>` : '', true);
+  const make = $('[data-make]');
+  if (make) { make.disabled = !canMake; make.textContent = D.busy ? 'Making…' : D.made ? 'Make them again' : 'Make the variants'; }
+  setPart('d-why', locked[2] ? '' : why, true);
+  const useFrame = $('[data-act="d-use-frame"]');
+  if (useFrame) useFrame.classList.toggle('primary', !done[0]);
+}
+
+function choosePhoto(id, {focusWords = true} = {}) {
+  const D = S.designer;
+  D.photo = id;
+  paintPhotos();
+  paintCut();
+  paintSteps();
+  const t = $('form[data-form="designer"] [name="text"]');
+  if (focusWords && id && t && !t.value.trim()) t.focus({preventScroll: true});
 }
 
 function paintFrame() {
@@ -733,7 +935,7 @@ function paintFrame() {
     <img class="frame" data-frame alt="frame" src="/api/designer/frame?path=${encodeURIComponent(s.path)}&at=${D.at}">
     <div class="row"><input type="range" class="grow" min="0" max="${Math.floor(s.duration || 600)}" step="0.5" value="${D.at}" data-scrub>
       <span class="small" data-part="d-at">${clock(D.at)}</span>
-      <button type="button" data-act="d-use-frame">Use this frame</button></div>`, true);
+      <button type="button" data-act="d-use-frame" class="${D.ctx.photos.some((p) => p.id === D.photo) ? '' : 'primary'}">Use this frame</button></div>`, true);
 }
 
 function paintPhotos() {
@@ -766,10 +968,15 @@ function paintVariants(list) {
   const D = S.designer;
   if (!D) return;
   if (list) D.variants = list;
-  setPart('d-variants', D.variants.map((t) => `<div class="var ${D.picked === t.id ? 'on' : ''}">
-      <img src="${esc(t.url)}?v=${t.id}" alt="">
-      <div class="row spread small"><span>${esc(t.label || '')} · ${t.width}×${t.height} · ${mb(t.bytes)} ${t.ok === false || t.width !== 1280 || t.height !== 720 || t.bytes >= 2097152 ? '<span class="pill bad">not 1280×720 / < 2 MB</span>' : '<span class="pill good">ok</span>'}</span>
-        <button data-act="d-pick" data-id="${t.id}" ${D.picked === t.id ? 'class="primary"' : ''}>${D.picked === t.id ? 'Picked' : 'Pick'}</button></div></div>`).join('') || '<p class="small muted">Your variants show up here.</p>', true);
+  const card = (t) => `<div class="var ${D.picked === t.id ? 'on' : ''}">
+      <img src="${esc(t.url)}?v=${t.id}" alt="" data-act="d-pick" data-id="${t.id}">
+      <div class="row spread small"><span>${t.label && t.label !== 'earlier' ? `${esc(t.label)} · ` : ''}${t.width}×${t.height} · ${mb(t.bytes)} ${t.ok === false || t.width !== 1280 || t.height !== 720 || t.bytes >= 2097152 ? '<span class="pill bad">not 1280×720 / < 2 MB</span>' : '<span class="pill good">ok</span>'}</span>
+        <button data-act="d-pick" data-id="${t.id}" ${D.picked === t.id ? 'class="primary"' : ''}>${D.picked === t.id ? '✓ Picked' : 'Pick'}</button></div></div>`;
+  const fresh = D.variants.filter((t) => t.label !== 'earlier');
+  const earlier = D.variants.filter((t) => t.label === 'earlier');
+  setPart('d-variants', `${fresh.length ? `<div class="variants">${fresh.map(card).join('')}</div>` : '<p class="small muted">Your new variants show up here after step 3.</p>'}
+    ${earlier.length ? `<details data-key="d-earlier" class="mt" ${S.open.has('d-earlier') ? 'open' : ''}><summary>Earlier thumbnails (${earlier.length})</summary><div class="variants">${earlier.map(card).join('')}</div></details>` : ''}`, true);
+  paintSteps();
   const picked = D.variants.find((t) => t.id === D.picked);
   setPart('d-pick', !picked ? '' : D.ctx.video ? `<div class="row mt"><button class="primary big" data-act="d-approve">Approve → upload to YouTube</button>
       <span class="small muted">Or close: it is kept as the picked thumbnail and goes up with the video's Approve.</span></div>`
@@ -778,19 +985,25 @@ function paintVariants(list) {
 
 async function designerSubmit(f) {
   const D = S.designer;
+  const {why, canMake} = designerState();
+  if (!canMake) return why && toast(why, true);
   const d = new FormData(f);
-  const text = (d.get('text') || '').trim();
-  if (!text || words(text) > 4) return toast('Type 1 to 4 words', true);
-  const body = {item_id: D.ctx.item_id, photo: D.photo, cutout: D.cutout && D.ctx.rembg, text, stamp: d.get('stamp'), layouts: d.getAll('layout')};
-  if (!body.photo) return toast('Pick a photo or use a frame of the video first', true);
+  const body = {item_id: D.ctx.item_id, photo: D.photo, cutout: D.cutout && D.ctx.rembg, text: d.get('text').trim(), stamp: d.get('stamp'), layouts: d.getAll('layout')};
+  D.busy = true;
+  paintSteps();
   const r = await run(() => api('POST', '/api/designer/render', body));
-  if (!r) return;
+  if (!r) { D.busy = false; paintSteps(); return; }
   watch(r.job, 'Rendering the variants', 'd-job', async (j) => {
-    if (j.status !== 'done' || !S.designer) return;
+    if (!S.designer) return;
+    S.designer.busy = false;
+    if (j.status !== 'done') return paintSteps();
     const res = j.result || {};
     if (res.note) toast(res.note, true);
+    S.designer.made = true;
     paintVariants([...(res.thumbs || []), ...S.designer.variants.filter((v) => v.label === 'earlier')]);
     if (body.cutout) { const p = S.designer.ctx.photos.find((x) => x.id === body.photo); if (p) { p.cut = true; paintPhotos(); paintCut(); } }
+    const s4 = $('.dstep[data-step="4"]');
+    if (s4) s4.scrollIntoView({behavior: 'smooth', block: 'start'});
   });
 }
 
@@ -938,7 +1151,7 @@ function profileFields(p, welcome) {
 async function viewWelcome() {
   const p = await api('GET', '/api/profile');
   return `
-    <section class="panel hero"><h2>Welcome to Growth Studio</h2>
+    <section class="panel hero"><h2>Welcome to The Boring Content Studio</h2>
       <p class="muted">A few questions once, so your reels sound and look like you. You can change them later in ⚙.</p></section>
     <form class="panel" data-form="welcome">${profileFields(p, true)}
       <div class="mt"><button class="primary big">Save and start</button></div></form>`;
@@ -986,6 +1199,8 @@ async function viewSettings(section) {
           <label class="inline">language <input name="language" value="${esc(s.youtube.language)}" size="4"></label>
           <label class="inline">category <input name="category" value="${esc(s.youtube.category)}" size="4"></label>
         </div>
+        <label>Links in every description (pasted as written, just above the hashtags; the AI adds matching earlier videos itself)</label>
+        <textarea name="description_links" rows="4" placeholder="FOLLOW ON INSTAGRAM:&#10;@you — https://www.instagram.com/you">${esc(s.description_links || '')}</textarea>
         <div class="mt"><button class="primary">Save</button></div></form>`;
   } else {
     body = `
@@ -1012,9 +1227,9 @@ function paintAutopilot() {
 }
 
 async function route() {
-  let [name, arg] = (location.hash.replace(/^#\/?/, '') || 'yt').split('/');
+  let [name, arg] = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('/');
   if (name === 'yt') name = 'youtube';
-  const r = S.state.has_profile ? (['youtube', 'instagram', 'settings'].includes(name) ? name : 'youtube') : 'welcome';
+  const r = S.state.has_profile ? (['dashboard', 'youtube', 'instagram', 'settings'].includes(name) ? name : 'dashboard') : 'welcome';
   if (S.route) S.scroll[S.route] = window.scrollY;
   S.route = r;
   $$('nav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === r));
@@ -1029,10 +1244,12 @@ async function route() {
     view.dataset.view = r;
     main.appendChild(view);
     S.built[r] = view;
+    if (r === 'dashboard') view.innerHTML = buildDashboard();
     if (r === 'youtube') view.innerHTML = buildYouTube();
     if (r === 'instagram') view.innerHTML = buildInstagram();
   }
   try {
+    if (r === 'dashboard') await loadDashboard();
     if (r === 'youtube') {
       const page = PAGES[arg] ? arg : S.page;
       const changed = page !== S.page;
@@ -1110,6 +1327,18 @@ const ACTIONS = {
   'use-all': (el) => FIELDS.forEach(([k]) => useField(vidOf(el), k)),
   unpick: (el) => { delete S.picked[vidOf(el)]; paintPicked(vidOf(el)); },
   'toggle-upload': (el) => openUpload(Number(el.dataset.item), Number(el.dataset.target)),
+  'link-open': (el) => {
+    const k = `link-${el.dataset.target}`;
+    S.open.has(k) ? S.open.delete(k) : S.open.add(k);
+    const u = S.yt.uploads.find((x) => String(x.target_id) === el.dataset.target);
+    const row = $(`[data-key="up-${el.dataset.target}"]`);
+    if (u && row) setHTML(row.firstElementChild, uploadRow(u), true);
+  },
+  'del-target': (el) => confirm(`Delete "${el.dataset.title}" from the upload list?\nNothing is deleted on YouTube or Instagram, and the video files stay.`) && run(async () => {
+    await api('DELETE', `/api/targets/${el.dataset.target}`);
+    S.open.delete(`up-${el.dataset.target}`);
+    S.open.delete(`link-${el.dataset.target}`);
+  }, 'Deleted', refreshYT),
   'draft-pkg': (el) => run(async () => {
     const r = await api('POST', `/api/items/${el.dataset.item}/draft`, {target_id: Number(el.dataset.target)});
     watchPackage(Number(el.dataset.item), Number(el.dataset.target), r.job);
@@ -1126,23 +1355,20 @@ const ACTIONS = {
   'make-idea': (el) => run(() => api('POST', '/api/ideas/make', S.yt.ideas.list[Number(el.dataset.n)]), 'Added to your list', refreshYT),
   'drop-idea': (el) => run(() => api('DELETE', `/api/items/${el.dataset.id}`), '', refreshYT),
   designer: (el) => openDesigner(el.dataset.vid ? `video=${encodeURIComponent(el.dataset.vid)}` : `item=${el.dataset.item}`),
-  'd-photo': (el) => { S.designer.photo = el.dataset.id; paintPhotos(); paintCut(); },
+  'd-photo': (el) => choosePhoto(el.dataset.id),
+  'ins-link': (el) => { const ta = el.closest('form') && el.closest('form').querySelector('textarea[name="description"]'); if (ta) insertLink(ta, el.dataset.text); },
   'd-del-photo': (el) => confirm('Delete this photo from your library?') && run(async () => {
     await api('DELETE', `/api/photos/${el.dataset.id}`);
     const D = S.designer;
     D.ctx.photos = D.ctx.photos.filter((p) => p.id !== el.dataset.id);
-    if (D.photo === el.dataset.id) D.photo = null;
-    paintPhotos();
-    paintCut();
+    choosePhoto(D.photo === el.dataset.id ? null : D.photo, {focusWords: false});
   }),
   'd-use-frame': () => run(async () => {
     const D = S.designer;
     const p = await api('POST', '/api/photos/frame', {path: D.source.path, at: D.at});
     D.ctx.photos.unshift(p);
-    D.photo = p.id;
-    paintPhotos();
-    paintCut();
-  }, 'Frame added to your photos'),
+    choosePhoto(p.id);
+  }, 'Frame chosen'),
   'd-install': () => run(async () => { const r = await api('POST', '/api/rembg/install'); if (r.installed) { S.designer.ctx.rembg = true; paintCut(); } else paintCut(r.job); }),
   'd-suggest': () => run(async () => {
     const r = await api('POST', '/api/designer/suggest', {item_id: S.designer.ctx.item_id});
@@ -1215,11 +1441,15 @@ const FORMS = {
   publish: (f, d) => {
     const s = d.get('schedule');
     if (!confirm(`Upload to YouTube ${s ? `and make it public on ${new Date(s).toLocaleString()}` : `as ${d.get('privacy')}`}?`)) return;
-    run(() => api('POST', `/api/targets/${f.dataset.target}/publish`, {confirm: true, privacy: d.get('privacy'), schedule: s || null}), 'Uploading… (watch this card)',
-      (r) => watch(r.job, 'Uploading', `upjob-${f.dataset.target}`, refreshYT));
+    return run(() => api('POST', `/api/targets/${f.dataset.target}/publish`, {confirm: true, privacy: d.get('privacy'), schedule: s || null}), 'Upload started: the progress shows on this card and at the top',
+      (r) => {
+        const b = f.querySelector('button.primary');
+        if (b) { b.disabled = true; b.textContent = 'Uploading…'; }
+        watchUpload(typeof r.job === 'object' ? r.job : {id: r.job, target_id: Number(f.dataset.target), kind: 'youtube_upload', status: 'running'});
+      });
   },
-  'add-upload': (f, d) => run(async () => { const it = await api('POST', '/api/uploads', {file: d.get('file'), platform: d.get('platform')}); S.open.add(`up-${it.targets[0].id}`); return it; }, '',
-    async (it) => { await refreshYT(); await paintUpload(it.id, it.targets[0].id); }),
+  'link-target': (f, d) => run(() => api('POST', `/api/targets/${f.dataset.target}/link`, {video: (d.get('url') || '').trim() || d.get('video')}),
+    'Linked: it is under Published now', async () => { S.open.delete(`link-${f.dataset.target}`); clean(f); await refreshYT(); }),
   reply: (f, d) => run(() => postComment(f.dataset.id, d.get('text'))),
   ideas: (f, d) => run(() => api('POST', '/api/ideas/refresh', {topic: d.get('topic')}), 'Researching ideas…', async () => { clean(f); await refreshYT(); }),
   designer: (f) => designerSubmit(f),
@@ -1230,12 +1460,13 @@ const FORMS = {
   }, 'Started: the canvas shows up here when it is ready', async () => { clean(f); await loadInstagram(); }),
   'reel-change': (f, d) => run(async () => { await api('POST', `/api/reels/${f.dataset.id}/change`, {request: d.get('request')}); S.open.delete(`change-${f.dataset.id}`); }, 'Working on your changes…', async () => { clean(f); await loadInstagram(); }),
   'reel-posted': (f, d) => run(() => api('POST', `/api/reels/${f.dataset.id}/posted`, {url: d.get('url')}), 'Marked as posted', async () => { clean(f); await loadInstagram(); }),
-  welcome: (f, d) => run(() => api('POST', '/api/profile', profileBody(d)), 'Saved. Welcome!', async () => { S.state = await api('GET', '/api/state'); location.hash = '#/youtube'; await route(); }),
+  welcome: (f, d) => run(() => api('POST', '/api/profile', profileBody(d)), 'Saved. Welcome!', async () => { S.state = await api('GET', '/api/state'); location.hash = '#/dashboard'; await route(); }),
   profile: (f, d) => run(() => api('PUT', '/api/profile', profileBody(d)), 'Saved', () => clean(f)),
   advanced: (f, d) => run(() => api('PUT', '/api/settings', {agent_command: d.get('agent_command'), edit_agent_command: d.get('edit_agent_command'), agent_timeout: Number(d.get('agent_timeout'))}), 'Saved', () => clean(f)),
   'yt-settings': (f, d) => run(async () => {
     S.settings = await api('PUT', '/api/settings', {
       comment_replies: d.get('comment_replies'), idea_topics: d.get('idea_topics').split('\n').map((x) => x.trim()).filter(Boolean),
+      description_links: d.get('description_links').trim(),
       youtube: {...S.settings.youtube, privacy: d.get('privacy'), playlist: d.get('playlist'), language: d.get('language'), category: d.get('category')}});
   }, 'Saved', () => clean(f)),
   'ig-settings': (f, d) => run(async () => {
@@ -1246,13 +1477,22 @@ const FORMS = {
 
 // --- events ----------------------------------------------------------------------------------------------------------
 
+// a button shows a spinner and ignores clicks while its request is in flight
+function busyWhile(btn, r) {
+  if (!btn || btn.tagName !== 'BUTTON' || !r || typeof r.then !== 'function') return;
+  btn.classList.add('busy');
+  btn.setAttribute('aria-busy', 'true');
+  r.finally(() => { btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); });
+}
+
 document.addEventListener('click', (e) => {
   if (e.target.id === 'modal') return closeModal();  // the backdrop
   const el = e.target.closest('[data-act]');
   if (!el || !ACTIONS[el.dataset.act]) return;
   if (isField(e.target) && e.target !== el) return;  // a checkbox inside a clickable row keeps its own click
   e.preventDefault();
-  ACTIONS[el.dataset.act](el, e);
+  if (el.classList.contains('busy')) return;
+  busyWhile(el, ACTIONS[el.dataset.act](el, e));
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
@@ -1280,7 +1520,9 @@ document.addEventListener('submit', (e) => {
   const f = e.target.closest('[data-form]');
   if (!f || !FORMS[f.dataset.form]) return;
   e.preventDefault();
-  try { FORMS[f.dataset.form](f, new FormData(f)); } catch (err) { toast(err.message, true); }
+  const btn = e.submitter || f.querySelector('button:not([type="button"])');
+  if (btn && btn.classList.contains('busy')) return;
+  try { busyWhile(btn, FORMS[f.dataset.form](f, new FormData(f))); } catch (err) { toast(err.message, true); }
 });
 let scrubTimer = null;
 document.addEventListener('input', (e) => {
@@ -1293,7 +1535,7 @@ document.addEventListener('input', (e) => {
   if (el.form && el.form.dataset.form === 'video-meta') recheck(el.form);
   if (el.dataset.cmDraft) S.cm.edits[el.dataset.cmDraft] = el.value;  // kept when you move around the inbox
   if (el.dataset.vq === 'q') { clearTimeout(S.vqTimer); S.vqTimer = setTimeout(() => { S.vq.q = el.value; S.vq.page = 1; loadVideos(); }, 300); }
-  if (el.dataset.words !== undefined) { const n = words(el.value); setPart('d-wc', `${n}/4 words${n > 4 ? ' – too many' : ''}`, true); }
+  if (el.dataset.words !== undefined) paintSteps();
   if (el.dataset.scrub !== undefined && S.designer) {
     S.designer.at = Number(el.value);
     setPart('d-at', clock(S.designer.at), true);
@@ -1315,7 +1557,8 @@ document.addEventListener('change', (e) => {
   if (el.dataset.cmVideo !== undefined) { S.cm.video = el.value; S.cm.sel = null; loadComments(); }
   if (el.dataset.cmCheck) { el.checked ? S.cm.checked.add(el.dataset.cmCheck) : S.cm.checked.delete(el.dataset.cmCheck); paintBulk(); }
   if (el.dataset.actChange === 'd-source') { S.designer.source = S.designer.ctx.sources[Number(el.value)]; S.designer.at = Math.min(S.designer.at, S.designer.source.duration || 1e9); paintFrame(); }
-  if (el.dataset.actChange === 'd-cutout') { S.designer.cutout = el.checked; paintPhotos(); paintCut(); }
+  if (el.dataset.actChange === 'd-cutout') { S.designer.cutout = el.checked; paintPhotos(); paintCut(); paintSteps(); }
+  if (el.name === 'layout' && el.form && el.form.dataset.form === 'designer') paintSteps();
   if (el.dataset.photoUpload !== undefined && el.files.length) {
     const files = [...el.files];
     run(async () => {
@@ -1323,9 +1566,7 @@ document.addEventListener('change', (e) => {
         toast(`Uploading ${f.name}…`);
         const p = await upload(`/api/photos/upload?name=${encodeURIComponent(f.name)}`, f);
         S.designer.ctx.photos.unshift(p);
-        S.designer.photo = p.id;
-        paintPhotos();
-        paintCut();
+        choosePhoto(p.id);
       }
     }, 'Added to your photos');
   }

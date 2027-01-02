@@ -275,10 +275,11 @@ like you · **clone** consent + footage + voice profile + voice model + face lib
 one framed face clip per sentence, the input for lip-sync · **eval case / run / golden** a fixed test clip, one
 model's attempt, the approved edit it is scored against.
 
-## 16. Growth Studio dashboard
+## 16. The Boring Content Studio dashboard
 
 `reelstudio/dashboard/`: a local web app + daemon (stdlib `http.server`, `sqlite3`, `urllib`; the UI is `static/`,
-plain JS, no build). Two tabs (YouTube, Instagram), an Autopilot switch, a gear for Settings (Profile · YouTube ·
+plain JS, no build). Three tabs: Dashboard (`GET /api/dashboard`: what needs you on both platforms, this week vs the
+`cadence` goal, the latest posts), YouTube and Instagram; an Autopilot switch, a gear for Settings (Profile · YouTube ·
 Instagram; the agent commands sit under Profile → Advanced, shown as shell text and split back with `shlex`).
 No `studio.json` yet → `/` carries `data-welcome` and the UI shows only the Welcome screen: `POST /api/profile`
 (`profile.py`) maps its answers (spoken English/Hindi/Hinglish/other → whisper code; Hindi/Hinglish get a Devanagari
@@ -354,11 +355,16 @@ Default edit command (Copilot CLI): `copilot -p {prompt} -s --no-color --no-ask-
 (part=snippet; the current snippet is fetched first so categoryId/language are kept; 50 units). Thumbnail: upload a
 JPG/PNG (< 2 MB) → `thumbnails.set`, or, when the video's project is known, a template thumbnail (Remotion still,
 `renderer/src/Thumbnail.tsx`) → Approve → `thumbnails.set`. Upload: items with a YouTube target and no video id
-(Shorts from reels, `reel items import`, "Add a finished video" from `output/`) → title/description/chapters/tags
+(Shorts from reels, `reel items import`) → title/description/chapters/tags
 (or an AI draft) → thumbnail → checklist → pre-publish checks → Upload (confirm; resumable `videos.insert` with
 `privacyStatus` or `publishAt`, then `thumbnails.set`, playlist). Quota 10,000 units/day: upload 1,600, update /
 thumbnail / reply / delete / playlist 50, search 100, lists 1; tracked per day. Not in the API: Test & Compare,
-end screens.
+end screens. A waiting entry that is already on the channel → "Already on YouTube" links it to that video
+(`POST /api/targets/<id>/link {video}`, an id or any youtu.be/watch/shorts link) and it moves to Published (every
+linked video with Open on YouTube / YouTube Studio); `DELETE /api/targets/<id>` drops an entry (the item too when
+nothing is left on it). Descriptions only get real links (`links.py`): the Settings block `description_links`, the
+item's other published posts and the channel's recent public videos go to the packager and to the one-click link
+picker; a `[LINK: …]`/TODO placeholder fails the required `notes` check.
 
 **Improve an existing video.** Edit loads the current title/description/tags (`videos.list` snippet). "Improve with
 AI" = one agent job whose prepare step fetches the transcript (the linked `work/<p>/words.json`, else the video's own
@@ -409,11 +415,10 @@ Scopes: `youtube.upload`, `youtube.force-ssl`, `yt-analytics.readonly`.
 /api/videos/<id> {approve: true, title, description, tags} · /api/targets/<id>/package`; `POST /api/videos/<id>/improve · /api/meta-checks · /api/jobs/<id>/cancel · /api/photos/upload?name= (image body) · /api/photos/frame {path, at} · /api/photos/<id>/cutout · /api/rembg/install · /api/designer/suggest {item_id} · /api/designer/render {item_id, photo, cutout, text, stamp, layouts} · /api/profile (Welcome, once) · /api/youtube/client
 {json} · /connect · /disconnect · /sync · /api/weekly/run · /api/videos/<id>/generate · /make-thumbnail {at, text,
 stamp} · /use-thumbnail {id} · /thumbnail (image body) · /api/comments/draft {ids?} · /api/comments/<id>/post {text}
-· /skip · /undo · /api/ideas/refresh {topic} · /api/ideas/make {title, why, proof, format} · /api/uploads {file,
-platform} · /api/items/<id>/checklist {key, value} · /thumbnails {at, text, stamp} · /draft {target_id} ·
-/api/targets/<id>/publish {confirm: true, schedule, privacy} · /api/thumbnails/<id>/choose · /api/jobs/<id>/approve
+· /skip · /undo · /api/ideas/refresh {topic} · /api/ideas/make {title, why, proof, format} · /api/items/<id>/checklist {key, value} · /thumbnails {at, text, stamp} · /draft {target_id} ·
+/api/targets/<id>/publish {confirm: true, schedule, privacy} · /api/targets/<id>/link {video} · /api/thumbnails/<id>/choose · /api/jobs/<id>/approve
 {draft?} · /reject · /api/tasks/<id>/done · /api/instagram/upload?name= (video body) · /api/reels/<id>/start
 {reference, idea, account} · /approve · /change {request} · /retry · /posted {url}`; `DELETE /api/items/<id> ·
-/api/reels/<id>` (files stay). `GET /media?path=output/…[&download=1]` serves previews with Range requests, only
+/api/targets/<id> · /api/reels/<id>` (files stay). `GET /media?path=output/…[&download=1]` serves previews with Range requests, only
 files inside `output/` and `work/` after resolving `..` and symlinks. Tests: `tests/test_dashboard.py` (no network,
 no agent CLI, no render).

@@ -10,7 +10,7 @@ from PIL import Image
 
 from reelstudio import studio as studio_mod
 from reelstudio.cli import main
-from reelstudio.dashboard import agent, checks, comments, designer, reels, scheduler, server, service, thumbnails, views, youtube
+from reelstudio.dashboard import agent, checks, comments, designer, links, reels, scheduler, server, service, thumbnails, views, youtube
 from reelstudio.dashboard import db as dbm
 from reelstudio.studio import ReelError, load_profile
 
@@ -205,7 +205,7 @@ def test_state_changes_need_the_csrf_header_and_same_origin(live, db):
     status, _, body = req(live, 'POST', make, {'title': 'A', 'why': 'b'}, {'X-Reel': '1', 'Origin': origin})
     assert status == 200 and json.loads(body)['title'] == 'A'
     status, _, body = req(live, 'GET', '/')
-    assert status == 200 and b'Growth Studio' in body and b'Autopilot' in body
+    assert status == 200 and b'The Boring Content Studio' in body and b'Autopilot' in body
     assert req(live, 'POST', make, {'title': ''}, {'X-Reel': '1'})[0] == 400
     assert req(live, 'PUT', '/api/autopilot', {'on': False}, {'X-Reel': '1'})[0] == 200 and not db.autopilot()
 
@@ -652,7 +652,7 @@ def test_ideas_work_without_youtube_and_youtube_actions_are_guarded(quiet_live, 
                                ('POST', '/api/weekly/run', {}), ('POST', '/api/videos/abcdefgh/generate', {}),
                                ('PUT', '/api/videos/abcdefgh', {'approve': True, 'title': 'x'}),
                                ('POST', '/api/videos/abcdefgh/make-thumbnail', {'text': 'a'}),
-                               ('POST', '/api/uploads', {'file': 'output/x.mp4'}), ('POST', '/api/comments/c1/post', {'text': 'hi'})):
+                               ('POST', '/api/comments/c1/post', {'text': 'hi'})):
         status, _, out = req(quiet_live, method, path, body, h)
         assert status == 400 and 'Connect YouTube' in json.loads(out)['error'], path
     assert len(quiet_live.prompts) == 1  # no agent run was started by the guarded calls
@@ -953,3 +953,55 @@ def test_meta_checks_flag_leftover_ai_notes():
     assert cs['notes']['level'] == 'fail' and 'UNVERIFIED' in cs['notes']['detail']
     assert checks.notes_check('none were kept or added')[0] is False and checks.notes_check('TODO: hook')[0] is False
     assert checks.notes_check('I added 3 chapters [0:00] and a note on pricing')[0] is True
+
+
+def test_link_placeholders_block_the_upload_and_fixed_links_are_checked():
+    fixed = 'FOLLOW:\n@me - https://www.instagram.com/me'
+    pkg = {'title': 'Round 2', 'description': 'A real hook sentence about the interview and what you learn.\n'
+           '[LINK: Shorts from this interview]\n#ai', 'chapters': ''}
+    cs = {c.id: c for c in checks.evaluate('youtube_long', package=pkg, thumbnail=None, checklist={}, fixed_links=fixed)}
+    assert cs['notes'].level == 'fail' and '[LINK' in cs['notes'].detail
+    assert cs['fixed_links'].level == 'warn'
+    pkg['description'] = pkg['description'].replace('[LINK: Shorts from this interview]', fixed)
+    cs = {c.id: c for c in checks.evaluate('youtube_long', package=pkg, thumbnail=None, checklist={}, fixed_links=fixed)}
+    assert cs['notes'].ok and cs['fixed_links'].ok
+
+
+def test_link_catalog_offers_only_real_links(db):
+    iid = db.add_item('Interview Replay', targets=['youtube_long', 'youtube_short'])
+    long_t, short_t = db.item(iid)['targets']
+    db.update_target(long_t['id'], external_id='LONG1', url='https://youtu.be/LONG1')
+    db.upsert_video('OLD1', {'title': 'Round 1', 'privacy': 'public', 'duration': 3000, 'published': '2026-12-01T00:00:00Z'})
+    db.upsert_video('PRIV1', {'title': 'Draft', 'privacy': 'private', 'duration': 3000, 'published': '2026-12-02T00:00:00Z'})
+    db.upsert_video('LONG1', {'title': 'Interview Replay', 'privacy': 'public', 'duration': 3000, 'published': '2026-12-03T00:00:00Z'})
+    c = links.catalog(db, iid, exclude_target=short_t['id'])
+    assert [x['url'] for x in c['related']] == ['https://youtu.be/LONG1']
+    assert [x['url'] for x in c['recent']] == ['https://youtu.be/OLD1']  # not private, not already linked above
+    block = links.prompt_block(c)
+    assert 'instagram.com/theboringfounder' in block and 'never write a placeholder' in block and 'OLD1' in block
+
+
+def test_link_a_waiting_entry_to_its_video_and_delete_entries(live, db):
+    app = live.app
+    iid = db.add_item('Interview Call', targets=[{'platform': 'instagram_reel', 'account': '@x'}, 'youtube_short'])
+    reel_t, short_t = db.item(iid)['targets']
+    db.upsert_video('FB1InID2GeU', {'title': 'Round 2 begins', 'privacy': 'public', 'published': '2026-12-27T13:00:25Z'})
+    with pytest.raises(ReelError):
+        app.link_target(short_t['id'], {'video': 'https://example.com/nope'})
+    t = app.link_target(short_t['id'], {'video': 'https://youtube.com/shorts/FB1InID2GeU?si=abc'})
+    assert t['external_id'] == 'FB1InID2GeU' and t['status'] == 'Published' and t['url'] == 'https://youtu.be/FB1InID2GeU'
+    other = db.add_item('Other', targets=['youtube_short'])
+    with pytest.raises(ReelError):  # one video, one entry
+        app.link_target(db.item(other)['targets'][0]['id'], {'video': 'FB1InID2GeU'})
+    app.delete_target(short_t['id'])
+    assert [x['id'] for x in db.item(iid)['targets']] == [reel_t['id']]  # the reel entry stays
+    app.delete_target(reel_t['id'])
+    assert all(it['id'] != iid for it in db.items())  # nothing left on it: the item goes too
+
+
+def test_dashboard_brief_counts_what_needs_you(live, db, studio):
+    db.add_item('Ready', targets=[{'platform': 'youtube_long', 'file': 'output/v.mp4'}])
+    (studio / 'output' / 'v.mp4').write_bytes(b'x')
+    d = live.app.dashboard()
+    assert {n['text'] for n in d['needs']} == {'Videos ready to upload to YouTube'}
+    assert set(d['cadence']) == {'youtube_long', 'youtube_short', 'instagram_reel'} and d['cadence']['youtube_long']['goal'] == 1

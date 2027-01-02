@@ -285,7 +285,7 @@ def cmd_eval(a):
         report.publish()
 
 
-# --- growth studio: dashboard, items, publishing (reelstudio/dashboard/) ----------------------------------------------
+# --- content studio: dashboard, items, publishing (reelstudio/dashboard/) ----------------------------------------------
 
 def cmd_dashboard(a):
     from .dashboard import commands
@@ -523,9 +523,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('--rater')
     g.add_parser('report', help='rebuild evals/README.md and report.html')
 
-    # growth studio (docs/TECHNICAL.md "Growth Studio dashboard")
+    # content studio (docs/TECHNICAL.md "The Boring Content Studio dashboard")
     platforms = ['youtube_long', 'youtube_short', 'instagram_reel']
-    p = cmd('dashboard', cmd_dashboard, 'Growth Studio: the local dashboard on 127.0.0.1 (pipeline, packages, YouTube, mentor)')
+    p = cmd('dashboard', cmd_dashboard, 'The Boring Content Studio: the local dashboard on 127.0.0.1 (pipeline, packages, YouTube, mentor)')
     p.add_argument('--port', type=int, default=4750)
     p.add_argument('--no-open', action='store_true', help="don't open the browser")
     p.add_argument('--no-scheduler', action='store_true', help='no background sync, weekly review or reminders')

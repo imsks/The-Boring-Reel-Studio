@@ -108,7 +108,7 @@ def hook_check(description: str) -> tuple[bool, str]:
     return letters >= 40, f'hook: "{first[:70]}"' if letters >= 40 else 'the first 150 chars need a real sentence (40+ chars)'
 
 
-NOTE_RE = re.compile(r'\[(?:unverified|todo|tbd|placeholder|add|insert|note|fill)[^\]]*\]|\b(?:TODO|TBD|lorem ipsum)\b|'
+NOTE_RE = re.compile(r'\[(?:unverified|todo|tbd|placeholder|add|insert|note|fill|link|url)[^\]]*\]|\b(?:TODO|TBD|lorem ipsum)\b|'
                      r'\b(?:none|nothing) (?:were|was) (?:kept|added)\b', re.I)
 
 
@@ -146,7 +146,7 @@ def shorts_link_check(package: dict) -> tuple[bool, str]:
 # --- all checks for one target ---------------------------------------------------------------------------------------
 
 def evaluate(platform: str, *, package: dict, thumbnail: dict | None, checklist: dict, project_dir: Path | None = None,
-             duration: float | None = None) -> list[Check]:
+             duration: float | None = None, fixed_links: str = '') -> list[Check]:
     checklist = checklist or {}
     out: list[Check] = []
 
@@ -163,6 +163,12 @@ def evaluate(platform: str, *, package: dict, thumbnail: dict | None, checklist:
         add('title', f'Title <= {TITLE_MAX} chars', title_check(package.get('title', '')))
         add('hook', f'Description hook in the first {HOOK_CHARS} chars', hook_check(package.get('description', '')),
             required=platform == 'youtube_long')
+        add('notes', 'No placeholders or notes ([LINK: ...], TODO) in the text',
+            notes_check(f'{package.get("title") or ""}\n{full_description(package)}\n{package.get("pinned_comment") or ""}'))
+    if platform == 'youtube_long' and fixed_links.strip():
+        gone = [u for u in re.findall(r'https?://\S+', fixed_links) if u not in full_description(package)]
+        add('fixed_links', 'Your links (Settings) are in the description',
+            (not gone, f'missing {len(gone)}: use "+ Your links"' if gone else 'all there'), required=False)
     if platform == 'youtube_long':
         add('thumbnail', 'Thumbnail 1280x720, < 2 MB', thumbnail_file_check(thumbnail and thumbnail.get('path')))
         add('thumbnail_words', f'<= {THUMB_MAX_WORDS} words on the thumbnail',
@@ -200,7 +206,8 @@ def target_checks(db, target_id: int, duration: float | None = None) -> list[Che
             except Exception:  # ffprobe missing or an unreadable file: chapters are checked without the end
                 duration = None
     return evaluate(t['platform'], package=db.package(target_id), thumbnail=db.chosen_thumbnail(item['id']),
-                    checklist=item.get('checklist') or {}, project_dir=project_dir, duration=duration)
+                    checklist=item.get('checklist') or {}, project_dir=project_dir, duration=duration,
+                    fixed_links=db.settings().get('description_links') or '')
 
 
 def format_checks(checks: list[Check]) -> str:

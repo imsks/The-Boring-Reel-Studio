@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Growth Studio</title>
+  <title>The Boring Content Studio</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#/youtube">GROWTH<span>STUDIO</span></a>
+    <a class="brand" href="#/dashboard">THE BORING <span>CONTENT STUDIO</span></a>
     <nav>
+      <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
       <a href="#/youtube" data-nav="youtube">YouTube</a>
       <a href="#/instagram" data-nav="instagram">Instagram</a>
     </nav>
     <div class="right">
+      <a id="activity" class="activity" href="#yt" hidden></a>
       <button id="autopilot" class="switch" data-act="autopilot" title="Autopilot">Autopilot <i></i><b>…</b></button>
       <a href="#/settings" class="gear" title="Settings" aria-label="Settings">⚙</a>
     </div>

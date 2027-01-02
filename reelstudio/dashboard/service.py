@@ -60,7 +60,7 @@ def systemd_unit(port: int, *, python: str | None = None, root: Path = ROOT, log
     logs = logs or home() / 'logs'
     cmd = ' '.join(f'"{a}"' if ' ' in a else a for a in command(port, python))
     return f"""[Unit]
-Description=The Boring Reel Studio - Growth Studio dashboard (127.0.0.1:{port})
+Description=The Boring Content Studio dashboard (127.0.0.1:{port})
 
 [Service]
 WorkingDirectory={root}

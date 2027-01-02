@@ -2,7 +2,7 @@
 publishAt scheduling, thumbnails.set, playlists, channel + video stats, comments, search), the Analytics API (per-video
 stats, retention curves) and the Reporting API (channel_reach_basic_a1: thumbnail impressions + CTR).
 
-Your own Google Cloud project, your own Desktop OAuth client (docs/TECHNICAL.md "Growth Studio dashboard"); the
+Your own Google Cloud project, your own Desktop OAuth client (docs/TECHNICAL.md "The Boring Content Studio dashboard"); the
 client JSON and the token live in ~/.config/reelstudio/ with 0600 permissions and are never logged or put in the repo.
 Every request goes through a Transport, so tests use FakeTransport and never touch the network.
 """

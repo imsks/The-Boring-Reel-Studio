@@ -25,7 +25,7 @@ Runner = Callable[[list, Path, OnOutput, float], int]
 PROTOCOL = (
     'Follow the working protocol in agents/PROTOCOL.md and the repo rules in AGENTS.md (skip any file that does not '
     'exist yet). This run is the DRAFT step: do NOT create, edit or delete files, do NOT render, upload, publish or send '
-    'anything. The user reviews your draft in the Growth Studio dashboard and approves it before anything is applied. '
+    'anything. The user reviews your draft in The Boring Content Studio dashboard and approves it before anything is applied. '
     'If an input is missing or ambiguous, put one batched question in a "questions" field instead of guessing. Never '
     'invent facts, numbers or quotes; mark anything unverified as such.')
 
@@ -276,7 +276,7 @@ def _clip(s: str, n: int = 30_000) -> str:
     return s if len(s) <= n else s[:n] + '\n...(truncated)'
 
 
-def package_prompt(item: dict, target: dict, package: dict) -> str:
+def package_prompt(item: dict, target: dict, package: dict, links: str = '') -> str:
     proj = item.get('project') or ''
     files = [f for f in (f'{proj}/words.txt' if proj else '', item.get('blueprint') or '', f'{proj}/captions.txt' if proj else '')
              if f and (ROOT / f).exists()]
@@ -291,6 +291,7 @@ def package_prompt(item: dict, target: dict, package: dict) -> str:
         'Rules: title <= 60 chars and delivered in the first 60 s; description opens with a hook in the first 150 chars; '
         'chapters start at 0:00, >= 3, each >= 10 s (use real timestamps from the transcript, never invent); '
         'thumbnail text <= 4 words; Shorts link back to the long-form.',
+        *([links] if links else []),
         'Reply with a short rationale, then ONE ```json block: {"titles": [{"text", "score" (1-10), "why"}] x10, '
         '"title", "description", "chapters" ("0:00 Intro\\n..."), "tags": [...], "pinned_comment", '
         '"thumbnail_texts": [3 options, <= 4 words], "questions": []}',
@@ -353,7 +354,7 @@ def run_job(db: DB, kind: str, fn: Callable[[Callable[[str], None]], object], *,
     return job_id
 
 
-def improve_prompt(video: dict, transcript: str = '', source: str = '') -> str:
+def improve_prompt(video: dict, transcript: str = '', source: str = '', links: str = '') -> str:
     """A better title, description (hook + chapters + hashtags) and tags for a video already on YouTube."""
     current = {k: video.get(k) for k in ('title', 'description', 'tags', 'views', 'ctr', 'duration')}
     have = bool(transcript.strip())
@@ -373,6 +374,7 @@ def improve_prompt(video: dict, transcript: str = '', source: str = '') -> str:
         'The title and description are published exactly as written: NO notes to the creator, no placeholders, no '
         '"[UNVERIFIED ...]" / "[TODO]" / "add X here", no remarks about what you kept or left out. Put every question, '
         'doubt or missing fact in "why" instead, and simply leave out what you cannot verify.',
+        *([links] if links else []),
         'Reply with one line of why, then ONE ```json block: {"title", "description", "tags": [...], "why"}',
     ])
 
@@ -437,7 +439,7 @@ def edit_prompt(project: str, *, account: str = '', idea: str = '', sample: str 
         f'The creator\'s idea / instructions: {idea}' if idea else 'No extra instructions.',
         f'Write {project}/captions.txt and {project}/plan.json, then run `./reel storyboard {project} --no-open` and fix '
         'its errors until it passes.',
-        'You run unattended in the Growth Studio dashboard: do NOT ask questions and do NOT wait; if there is no studio.json '
+        'You run unattended in The Boring Content Studio dashboard: do NOT ask questions and do NOT wait; if there is no studio.json '
         'use the neutral defaults with the account handle, and list your questions and assumptions at the end. '
         f'Only write inside {project}/ (and styles/ for a new look). NEVER run `reel render`, commit or push: the user '
         'reviews the storyboard (the canvas) and approves it in the dashboard. Never invent facts; flag unverified claims.',

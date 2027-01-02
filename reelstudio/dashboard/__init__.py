@@ -1,4 +1,4 @@
-"""Growth Studio: the local dashboard (`reel dashboard`) for planning, packaging, publishing and measuring videos.
+"""The Boring Content Studio: the local dashboard (`reel dashboard`) for planning, packaging, publishing and measuring videos.
 
   db.py         SQLite store (~/.config/reelstudio/studio.db; REEL_HOME overrides the folder)
   checks.py     pre-publish best-practice checks (the UI and `reel items check` share them)

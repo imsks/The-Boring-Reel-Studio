@@ -49,6 +49,9 @@ DEFAULT_SETTINGS: dict = {
     'cadence': {'youtube_long': 1, 'youtube_short': 5, 'instagram_reel': 5},  # per week
     'thumbnail': {'at': 5.0, 'stamp': '', 'side': 'left', 'accent': '#C8F73E', 'ink': '#0E0E0E'},
     'youtube': {'category': '27', 'privacy': 'private', 'playlist': '', 'language': 'en'},
+    # pasted at the end of every long-video description (the packager is told to; the checks warn when it is missing)
+    'description_links': 'FOLLOW ON INSTAGRAM:\n@theboringeducation — https://www.instagram.com/theboringeducation\n'
+                         '@theboringfounder — https://www.instagram.com/theboringfounder',
 }
 JSON_COLS = {'outputs', 'checklist', 'titles', 'tags', 'data', 'command', 'result', 'value', 'rounds'}
 SCHEMA = """

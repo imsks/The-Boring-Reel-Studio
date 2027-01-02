@@ -23,6 +23,7 @@ from datetime import date
 from pathlib import Path
 
 from ..studio import ROOT, WORK, ReelError
+from . import links
 from .agent import AgentRunner, Runner, build_command, change_prompt, edit_prompt, fix_prompt, package_prompt, subprocess_runner
 from .db import DB, humanize
 
@@ -306,8 +307,9 @@ class ReelWorker:
         if self.agent:
             it = self.db.item(iid)
             short = next(t for t in it['targets'] if t['platform'] == 'youtube_short')
-            self.agent.submit('package', package_prompt(it, short, self.db.package(short['id'])), item_id=iid,
-                              target_id=short['id'])
+            self.agent.submit('package', package_prompt(it, short, self.db.package(short['id']),
+                                                        links.prompt_block(links.catalog(self.db, iid, exclude_target=short['id']))),
+                              item_id=iid, target_id=short['id'])
         return r
 
 
