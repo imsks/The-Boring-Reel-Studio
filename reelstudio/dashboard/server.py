@@ -14,6 +14,7 @@ import json
 import mimetypes
 import re
 import secrets
+import shlex
 import shutil
 import sys
 import threading
@@ -23,9 +24,10 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ..studio import OUTPUT, PROFILE_FILE, ROOT, WORK, ReelError
+from .. import studio
+from ..studio import OUTPUT, ROOT, WORK, ReelError
 from . import agent as agents
-from . import checks, comments, reels, scheduler, thumbnails, youtube
+from . import checks, comments, profile, reels, scheduler, thumbnails, youtube
 from .db import CHECKLIST, DB, PLATFORMS, home
 
 DEFAULT_PORT = 4750
@@ -81,11 +83,19 @@ class App:
     def origins(self) -> set[str]:
         return {f'http://127.0.0.1:{self.port}', f'http://localhost:{self.port}'}
 
+    @staticmethod
+    def require_youtube() -> None:
+        if not youtube.connected():
+            raise ReelError('Connect YouTube first: Settings → YouTube')
+
     def youtube(self) -> youtube.YouTube:
+        self.require_youtube()
         return youtube.YouTube(self.transport, token=youtube.OAuth(self.transport).access_token, on_quota=self.db.add_quota)
 
     # --- what autopilot (scheduler.Actions) and the buttons start ---
     def sync(self) -> dict:
+        self.require_youtube()
+
         def work(log):
             res = youtube.sync(self.db, self.youtube(), log=log)
             if res.get('new_comments') and self.db.autopilot():
@@ -95,6 +105,7 @@ class App:
         return {'job': agents.run_job(self.db, 'youtube_sync', work)}
 
     def draft_replies(self, ids: list[str] | None = None) -> dict:
+        self.require_youtube()
         todo = [self.db.comment(i) for i in ids] if ids else self.db.comments(['new'], limit=30)
         todo = [c for c in todo if c['status'] in ('new', 'draft')]
         if not todo:
@@ -109,6 +120,7 @@ class App:
         comments.apply_drafts(self.db, job, post)
 
     def weekly_review(self) -> dict:
+        self.require_youtube()
         if self.agent.busy('weekly_review'):
             raise ReelError('the weekly review is already running')
         return {'job': self.agent.submit('weekly_review', agents.weekly_prompt(scheduler.weekly_summary(self.db)))}
@@ -147,7 +159,7 @@ class App:
     def state(self) -> dict:
         s = self.db.settings()
         return {'autopilot': bool(s['autopilot']), 'accounts': s['instagram_accounts'], 'youtube': self.youtube_state(),
-                'has_profile': PROFILE_FILE.exists(), 'checklist': CHECKLIST, 'platforms': PLATFORMS}
+                'has_profile': studio.PROFILE_FILE.exists(), 'checklist': CHECKLIST, 'platforms': PLATFORMS}
 
     def youtube_state(self) -> dict:
         db = self.db
@@ -185,8 +197,13 @@ class App:
 
     def youtube_overview(self) -> dict:
         db = self.db
-        review = self._latest('weekly_review')
         ideas = self._latest('ideas')
+        ideas_view = {'ideas': {'list': (ideas['result'] or {}).get('ideas') or [] if ideas else [],
+                                'at': ideas['finished_at'] if ideas else None},
+                      'my_ideas': [it for it in db.items() if it['pillar'] == IDEA_PILLAR], 'busy': self._busy()}
+        if not youtube.connected():  # Ideas work without the API; the rest needs the connection
+            return {'youtube': self.youtube_state(), **ideas_view}
+        review = self._latest('weekly_review')
         vids = sorted(db.videos(), key=lambda v: v.get('published') or '', reverse=True)
         uploads = []
         for t in db.q("SELECT t.*, i.title AS item_title, i.pillar FROM targets t JOIN items i ON i.id = t.item_id "
@@ -207,12 +224,9 @@ class App:
             'comments': {'waiting': db.comments(['new', 'draft']),
                          'auto': [c for c in db.comments(['posted']) if c['auto']][:20],
                          'replied': len(db.comments(['posted']))},
-            'ideas': {'list': (ideas['result'] or {}).get('ideas') or [] if ideas else [],
-                      'at': ideas['finished_at'] if ideas else None},
-            'my_ideas': [it for it in db.items() if it['pillar'] == IDEA_PILLAR],
             'uploads': uploads,
             'files': [f for f in files if f not in used],
-            'busy': self._busy(),
+            **ideas_view,
         }
 
     def item_view(self, item_id: int) -> dict:
@@ -235,7 +249,7 @@ class App:
         order = {'canvas': 0, 'failed': 1, 'queued': 2, 'working': 2, 'rendering': 2, 'ready': 3, 'new': 4, 'posted': 5}
         rows = sorted(self.db.reels(), key=lambda r: (order.get(r['status'], 9), -r['id']))
         return {'reels': [reels.view(self.db, r, self.worker) for r in rows],
-                'accounts': self.db.settings()['instagram_accounts'], 'has_profile': PROFILE_FILE.exists()}
+                'accounts': self.db.settings()['instagram_accounts'], 'has_profile': studio.PROFILE_FILE.exists()}
 
     # --- YouTube actions ---
     def _video_id(self, vid: str) -> str:
@@ -244,6 +258,7 @@ class App:
         return vid
 
     def generate_meta(self, vid: str) -> dict:
+        self.require_youtube()
         vid = self._video_id(vid)
         v = self.db.video(vid) or {}
         words = ''
@@ -289,6 +304,7 @@ class App:
         return iid
 
     def make_video_thumbnail(self, vid: str, body: dict) -> dict:
+        self.require_youtube()
         return self.start_thumbnail(self.video_item(vid), body)
 
     def set_video_thumbnail(self, vid: str, thumb_id: int) -> dict:
@@ -331,6 +347,7 @@ class App:
         return {'job': job}
 
     def add_upload(self, body: dict) -> dict:
+        self.require_youtube()
         f = (body.get('file') or '').strip()
         if not safe_media_path(f) or not f.startswith('output/'):
             raise ReelError('pick a finished video from output/')
@@ -434,6 +451,21 @@ class App:
         self.db.delete_reel(reel_id)
         return {'ok': True, 'note': f'removed from the list; the files stay in {r["project"]}/'}
 
+    def settings_view(self) -> dict:
+        s = self.db.settings()
+        return {**s, **{f'{k}_text': shlex.join(s[k]) for k in ('agent_command', 'edit_agent_command')}}
+
+    def save_settings(self, body: dict) -> dict:
+        body = {k: v for k, v in body.items() if not k.endswith('_text')}
+        for k in ('agent_command', 'edit_agent_command'):
+            if isinstance(body.get(k), str):
+                try:
+                    body[k] = shlex.split(body[k])
+                except ValueError as e:
+                    raise ReelError(f'{k}: {e} (check the quotes)') from e
+        self.db.save_settings(body)
+        return self.settings_view()
+
     def set_autopilot(self, on) -> dict:
         self.db.save_settings({'autopilot': bool(on)})
         return {'autopilot': self.db.autopilot()}
@@ -452,8 +484,11 @@ def _approve(app: App, job_id: int, body: dict) -> dict:
 ROUTES = [
     ('GET', r'/api/state', lambda a, m, b, q: a.state()),
     ('PUT', r'/api/autopilot', lambda a, m, b, q: a.set_autopilot(b.get('on'))),
-    ('GET', r'/api/settings', lambda a, m, b, q: a.db.settings()),
-    ('PUT', r'/api/settings', lambda a, m, b, q: a.db.save_settings(b)),
+    ('GET', r'/api/settings', lambda a, m, b, q: a.settings_view()),
+    ('PUT', r'/api/settings', lambda a, m, b, q: a.save_settings(b)),
+    ('GET', r'/api/profile', lambda a, m, b, q: profile.form(a.db)),
+    ('POST', r'/api/profile', lambda a, m, b, q: profile.create(a.db, b) and profile.form(a.db)),
+    ('PUT', r'/api/profile', lambda a, m, b, q: profile.update(a.db, b) and profile.form(a.db)),
     # YouTube
     ('GET', r'/api/youtube', lambda a, m, b, q: a.youtube_state()),
     ('GET', r'/api/youtube/overview', lambda a, m, b, q: a.youtube_overview()),
@@ -592,7 +627,10 @@ class Handler(BaseHTTPRequestHandler):
             if path in STATIC_FILES:
                 f = STATIC / STATIC_FILES[path]
                 ctype = mimetypes.guess_type(f.name)[0] or 'application/octet-stream'
-                return self.send_text(200, f.read_text(), f'{ctype}; charset=utf-8', {'Cache-Control': 'no-cache'})
+                text = f.read_text()
+                if f.name == 'index.html' and not studio.PROFILE_FILE.exists():
+                    text = text.replace('<body>', '<body data-welcome="1">', 1)  # no profile yet: the Welcome screen
+                return self.send_text(200, text, f'{ctype}; charset=utf-8', {'Cache-Control': 'no-cache'})
             return self.send_json(404, {'error': 'not found'})
         except (BrokenPipeError, ConnectionResetError):
             return None

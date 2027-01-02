@@ -62,25 +62,18 @@ function md(src) {
 
 // --- YouTube ------------------------------------------------------------------------------------------------------
 
-function connectGuide(yt) {
+function setupGuide(yt) {
   return `
-    <section class="panel hero">
-      <h2>Connect your YouTube channel</h2>
-      <p class="muted">One-time setup, about 10 minutes, free. Your own Google project: nothing is shared with anyone, and the
-        keys stay on this Mac.</p>
-    </section>
-    <section class="panel">
-      <ol class="steps">
-        <li><b>Create a Google Cloud project.</b> Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com → New project</a>, any name (e.g. "reel studio"). No billing needed.</li>
-        <li><b>Turn on three YouTube APIs.</b> In that project: APIs &amp; Services → Library → enable <b>YouTube Data API v3</b>, <b>YouTube Analytics API</b> and <b>YouTube Reporting API</b>.</li>
-        <li><b>Set up the consent screen.</b> <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth consent screen</a> (or Google Auth Platform): type <b>External</b>, an app name, your email, and add <b>yourself as a test user</b>.</li>
-        <li><b>Create the key and paste it here.</b> Credentials (Clients) → Create → <b>OAuth client ID</b> → <b>Desktop app</b> → Download JSON. Open the file, copy everything, paste it below:
-          <form data-form="yt-client"><textarea name="json" rows="4" placeholder='{"installed": {"client_id": "…", "client_secret": "…", …}}'></textarea>
-            <div class="row"><button>Save the key</button>${yt.client ? '<span class="pill good">key saved</span>' : ''}</div></form></li>
-      </ol>
-      <div class="hero"><button class="primary big" data-act="yt-connect" ${yt.client ? '' : 'disabled'}>Connect YouTube</button>
-        <p class="small muted">Google asks which account to use; pick your channel's. While the app is in "Testing", Google asks you to connect again every 7 days.</p></div>
-    </section>`;
+    <ol class="steps">
+      <li><b>Create a Google Cloud project.</b> Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com → New project</a>, any name (e.g. "reel studio"). Free, no billing.</li>
+      <li><b>Turn on three YouTube APIs.</b> In that project: APIs &amp; Services → Library → enable <b>YouTube Data API v3</b>, <b>YouTube Analytics API</b> and <b>YouTube Reporting API</b>.</li>
+      <li><b>Set up the consent screen.</b> <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth consent screen</a> (or Google Auth Platform): type <b>External</b>, an app name, your email, and add <b>yourself as a test user</b>.</li>
+      <li><b>Create the key and paste it here.</b> Credentials (Clients) → Create → <b>OAuth client ID</b> → <b>Desktop app</b> → Download JSON. Open the file, copy everything, paste it below:
+        <form data-form="yt-client"><textarea name="json" rows="4" placeholder='{"installed": {"client_id": "…", "client_secret": "…", …}}'></textarea>
+          <div class="row"><button>Save the key</button>${yt.client ? '<span class="pill good">key saved</span>' : ''}</div></form></li>
+    </ol>
+    <div class="row"><button class="primary big" data-act="yt-connect" ${yt.client ? '' : 'disabled'}>Connect YouTube</button>
+      <span class="small muted">Google asks which account to use: pick your channel's. While the app is in "Testing", Google asks you to connect again every 7 days.</span></div>`;
 }
 
 function delta(a, b, fmt = num) {
@@ -228,7 +221,10 @@ function ideasSection(o) {
 async function viewYouTube() {
   const o = await api('GET', '/api/youtube/overview');
   S.overview = o;
-  if (!o.youtube.connected) return connectGuide(o.youtube);
+  if (!o.youtube.connected) {
+    return `<section class="panel row spread"><span>Connect YouTube to publish, see analytics and reply to comments.</span>
+      <a href="#/settings/youtube"><button>Set up</button></a></section>${ideasSection(o)}`;
+  }
   const videos = o.videos.map((v) => {
     const lp = v.leave;
     return `<div class="video"><img src="${esc(v.thumb)}" alt="" loading="lazy">
@@ -308,7 +304,6 @@ async function viewInstagram() {
   const rest = o.reels.filter((r) => r.status !== 'new');
   const uploading = Object.entries(S.uploads);
   return `
-    ${o.has_profile ? '' : '<div class="hint small">Tip: tell the studio who you are once (name, language, brand): run <code>./reel init --help</code> or ask your agent. Until then reels use neutral defaults.</div>'}
     <section class="panel">
       <label class="drop" id="drop"><input type="file" accept="video/*" multiple hidden id="files">
         <b>Drop your raw video(s) here</b><span class="muted">or click to choose · each video becomes one reel</span></label>
@@ -366,42 +361,92 @@ const PRESETS = {
     codex: ['codex', 'exec', '--sandbox', 'workspace-write', '{prompt}'],
   },
 };
+// like Python's shlex.join: the server splits it back with shlex.split
+const shq = (a) => (/^[\w@%+=:,./-]+$/.test(a) ? a : `'${a.replace(/'/g, `'"'"'`)}'`);
 
-async function viewSettings() {
-  const s = await api('GET', '/api/settings');
+function profileFields(p, welcome) {
+  const spoken = Object.entries(p.spoken_choices).map(([k, l]) => `<option value="${k}" ${k === p.spoken ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const looks = p.looks.map((l) => `<option value="${esc(l.name)}" ${l.name === p.look ? 'selected' : ''}>${esc(l.label)}</option>`).join('');
+  return `
+    <div class="grid2">
+      <div><label>Your name</label><input class="wide" name="name" value="${esc(p.name)}" required></div>
+      <div><label>Main handle</label><input class="wide" name="handle" value="${esc(p.handle)}" placeholder="@yourname"></div>
+      <div><label>Language you speak in your videos</label><select class="wide" name="spoken">${spoken}</select>
+        <div data-other ${p.spoken === 'other' ? '' : 'hidden'}><label>Language code (e.g. es, fr, ta)</label><input name="language_code" value="${esc(p.spoken === 'other' ? p.language_code : '')}" size="4"></div></div>
+      <div><label>Captions in</label><select class="wide" name="captions_in">
+        <option value="english" ${p.captions_in === 'english' ? 'selected' : ''}>English</option>
+        <option value="hinglish" ${p.captions_in === 'hinglish' ? 'selected' : ''}>Romanized Hinglish</option></select></div>
+      <div><label>Brand colour</label><input type="color" name="accent" value="${esc(p.accent)}"></div>
+      ${welcome ? `<div><label>Default reel look</label><select class="wide" name="look">${looks}</select></div>` : ''}
+      <div><label>Call to action (optional)</label><input class="wide" name="cta" value="${esc(p.cta)}" placeholder="Follow for more"></div>
+      <div><label>Names &amp; jargon to recognise (optional)</label><input class="wide" name="jargon" value="${esc(p.jargon)}" placeholder="e.g. Anthropic, LLM, PM, Razorpay"></div>
+    </div>`;
+}
+
+async function viewWelcome() {
+  const p = await api('GET', '/api/profile');
+  return `
+    <section class="panel hero"><h2>Welcome to Growth Studio</h2>
+      <p class="muted">A few questions once, so your reels sound and look like you. You can change them later in ⚙.</p></section>
+    <form class="panel" data-form="welcome">${profileFields(p, true)}
+      <div class="mt"><button class="primary big">Save and start</button></div></form>`;
+}
+
+const SECTIONS = {profile: 'Profile', youtube: 'YouTube', instagram: 'Instagram'};
+
+async function viewSettings(section) {
+  section = SECTIONS[section] ? section : 'profile';
+  const [s, p] = await Promise.all([api('GET', '/api/settings'), api('GET', '/api/profile')]);
   S.settings = s;
   const yt = S.state.youtube;
-  const presets = (field) => Object.keys(PRESETS[field]).map((k) => `<button type="button" class="link" data-act="preset" data-field="${field}" data-preset="${k}">${k}</button>`).join(' ');
-  return `
-    <section class="panel"><h2>YouTube</h2>
-      ${yt.connected ? `<p><span class="pill good">connected</span> ${yt.channel ? esc(yt.channel.title) : ''} · ${num(yt.quota_used)} of ${num(yt.quota_daily)} daily units used</p>
-        <button class="danger" data-act="yt-disconnect">Disconnect</button>` : '<p>Not connected: the YouTube tab walks you through it.</p>'}
-    </section>
-    <form class="panel" data-form="settings">
-      <h2>Comment replies</h2>
-      <label class="inline"><input type="radio" name="comment_replies" value="auto_simple" ${s.comment_replies === 'auto_simple' ? 'checked' : ''}> Post short thank-you replies by themselves (only while Autopilot is on); everything else waits for me</label><br>
-      <label class="inline"><input type="radio" name="comment_replies" value="draft" ${s.comment_replies === 'draft' ? 'checked' : ''}> Every reply waits for my Approve</label>
-      <h2>Instagram accounts</h2>
-      <textarea name="instagram_accounts" rows="3">${esc(s.instagram_accounts.join('\n'))}</textarea>
-      <h2>Ideas</h2>
-      <label>Topics to research on YouTube (one per line; empty = ideas from your own channel only)</label>
-      <textarea name="idea_topics" rows="2">${esc((s.idea_topics || []).join('\n'))}</textarea>
-      <h2>AI agent</h2>
-      <p class="small muted">The command the studio runs in the background. <code>{prompt}</code> = the task, <code>{root}</code> = the studio folder, <code>{project}</code> = the reel's folder. Presets (check your CLI's flags):</p>
-      <label>For drafts (replies, titles, ideas, weekly plan) – read-only · ${presets('agent_command')}</label>
-      <textarea name="agent_command" rows="3">${esc(JSON.stringify(s.agent_command))}</textarea>
-      <label>For editing Instagram reels – may write only in the reel's folder · ${presets('edit_agent_command')}</label>
-      <textarea name="edit_agent_command" rows="3">${esc(JSON.stringify(s.edit_agent_command))}</textarea>
-      <label>Time limit per run (seconds)</label><input name="agent_timeout" type="number" min="60" value="${esc(s.agent_timeout)}">
-      <h2>YouTube uploads</h2>
-      <div class="row">
-        <label class="inline">default <select name="youtube.privacy">${['private', 'unlisted', 'public'].map((p) => `<option ${p === s.youtube.privacy ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
-        <label class="inline">playlist id <input name="youtube.playlist" value="${esc(s.youtube.playlist)}" size="24"></label>
-        <label class="inline">language <input name="youtube.language" value="${esc(s.youtube.language)}" size="4"></label>
-        <label class="inline">category <input name="youtube.category" value="${esc(s.youtube.category)}" size="4"></label>
-      </div>
-      <p><button class="primary">Save</button></p>
-    </form>`;
+  let body;
+  if (section === 'profile') {
+    const presets = (field) => Object.keys(PRESETS[field]).map((k) => `<button type="button" class="link" data-act="preset" data-field="${field}" data-preset="${k}">${k}</button>`).join(' ');
+    body = `
+      <form data-form="profile">${profileFields(p, false)}<div class="mt"><button class="primary">Save</button></div></form>
+      <h3>Autopilot</h3>
+      <div class="row"><button class="switch ${S.state.autopilot ? 'on' : ''}" data-act="autopilot">Autopilot <i></i><b>${S.state.autopilot ? 'ON' : 'OFF'}</b></button>
+        <span class="small muted">ON: works in the background (YouTube every 6 hours, reply drafts, ideas, canvases for dropped videos). OFF: only what you click.</span></div>
+      <details class="mt" ${S.open.has('advanced') ? 'open' : ''} data-key="advanced"><summary>Advanced: the AI agent</summary>
+        <form data-form="advanced">
+          <p class="small muted">The command the studio runs in the background. {prompt} = the task, {root} = the studio folder, {project} = the reel's folder. Presets (check your CLI's flags):</p>
+          <label>For drafts (replies, titles, ideas, weekly plan), read-only · ${presets('agent_command')}</label>
+          <textarea name="agent_command" rows="3">${esc(s.agent_command_text)}</textarea>
+          <label>For editing Instagram reels, may write only in the reel's folder · ${presets('edit_agent_command')}</label>
+          <textarea name="edit_agent_command" rows="3">${esc(s.edit_agent_command_text)}</textarea>
+          <label>Time limit per run (seconds)</label><input name="agent_timeout" type="number" min="60" value="${esc(s.agent_timeout)}">
+          <div class="mt"><button>Save</button></div></form></details>`;
+  } else if (section === 'youtube') {
+    body = `
+      ${yt.connected ? `<p><span class="pill good">connected</span> ${yt.channel ? esc(yt.channel.title) : ''} · ${num(yt.quota_used)} of ${num(yt.quota_daily)} daily units used
+        <button class="danger" data-act="yt-disconnect">Disconnect</button></p>` : `<p class="muted">Not connected yet. One-time setup, about 10 minutes, free; the key stays on this Mac.</p>${setupGuide(yt)}`}
+      <form data-form="yt-settings">
+        <h3>Comment replies</h3>
+        <label class="inline"><input type="radio" name="comment_replies" value="auto_simple" ${s.comment_replies === 'auto_simple' ? 'checked' : ''}> Post short thank-you replies by themselves (only while Autopilot is on); everything else waits for me</label><br>
+        <label class="inline"><input type="radio" name="comment_replies" value="draft" ${s.comment_replies === 'draft' ? 'checked' : ''}> Every reply waits for my Approve</label>
+        <h3>Ideas</h3>
+        <label>Topics to research (one per line; empty = ideas for you in general)</label>
+        <textarea name="idea_topics" rows="2">${esc((s.idea_topics || []).join('\n'))}</textarea>
+        <h3>Uploads</h3>
+        <div class="row">
+          <label class="inline">visibility <select name="privacy">${['private', 'unlisted', 'public'].map((x) => `<option ${x === s.youtube.privacy ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+          <label class="inline">playlist id <input name="playlist" value="${esc(s.youtube.playlist)}" size="24"></label>
+          <label class="inline">language <input name="language" value="${esc(s.youtube.language)}" size="4"></label>
+          <label class="inline">category <input name="category" value="${esc(s.youtube.category)}" size="4"></label>
+        </div>
+        <div class="mt"><button class="primary">Save</button></div></form>`;
+  } else {
+    body = `
+      <form data-form="ig-settings">
+        <label>Your accounts (one per line)</label><textarea name="instagram_accounts" rows="4">${esc(s.instagram_accounts.join('\n'))}</textarea>
+        <label>Default look for reels</label>
+        <select name="look">${p.looks.map((l) => `<option value="${esc(l.name)}" ${l.name === p.look ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
+        <p class="small muted">${esc((p.looks.find((l) => l.name === p.look) || {}).use_when || '')}</p>
+        <div class="mt"><button class="primary">Save</button></div></form>`;
+  }
+  return `<div class="settings">
+    <nav class="subnav">${Object.entries(SECTIONS).map(([k, l]) => `<a href="#/settings/${k}" class="${k === section ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    <section class="panel"><h2>${SECTIONS[section]}</h2>${body}</section></div>`;
 }
 
 // --- router + polling ------------------------------------------------------------------------------------------------
@@ -414,15 +459,16 @@ function paintTop() {
 }
 
 async function render() {
-  const route = (location.hash.replace(/^#\/?/, '') || 'youtube').split('/')[0];
+  const [route, arg] = (location.hash.replace(/^#\/?/, '') || 'youtube').split('/');
   $$('nav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === route));
   $('.gear').classList.toggle('on', route === 'settings');
-  const views = {youtube: viewYouTube, instagram: viewInstagram, settings: viewSettings};
+  const views = {youtube: viewYouTube, instagram: viewInstagram, settings: () => viewSettings(arg)};
   try {
     S.state = await api('GET', '/api/state');
     if (!S.settings) S.settings = await api('GET', '/api/settings');
     paintTop();
-    const html = await (views[route] || viewYouTube)();
+    document.body.classList.toggle('welcome', !S.state.has_profile);
+    const html = await (S.state.has_profile ? views[route] || viewYouTube : viewWelcome)();
     const y = window.scrollY;
     $('#main').innerHTML = html;
     window.scrollTo(0, y);
@@ -476,8 +522,10 @@ const ACTIONS = {
     const o = await api('GET', '/api/instagram');
     for (const r of o.reels.filter((x) => x.status === 'new')) await api('DELETE', `/api/reels/${r.id}`);
   }),
-  preset: (el) => { $(`[name="${el.dataset.field}"]`).value = JSON.stringify(PRESETS[el.dataset.field][el.dataset.preset]); S.dirty = true; },
+  preset: (el) => { $(`[name="${el.dataset.field}"]`).value = PRESETS[el.dataset.field][el.dataset.preset].map(shq).join(' '); S.dirty = true; },
 };
+
+const profileBody = (d) => Object.fromEntries(['name', 'handle', 'spoken', 'language_code', 'captions_in', 'accent', 'look', 'cta', 'jargon'].filter((k) => d.has(k)).map((k) => [k, d.get(k)]));
 
 const FORMS = {
   'yt-client': (f, d) => run(() => api('POST', '/api/youtube/client', {json: d.get('json')}), 'Key saved: now press Connect YouTube'),
@@ -502,17 +550,16 @@ const FORMS = {
   }, 'Started: the canvas shows up here when it is ready'),
   'reel-change': (f, d) => run(async () => { await api('POST', `/api/reels/${f.dataset.id}/change`, {request: d.get('request')}); S.open.delete(`change-${f.dataset.id}`); }, 'Working on your changes…'),
   'reel-posted': (f, d) => run(() => api('POST', `/api/reels/${f.dataset.id}/posted`, {url: d.get('url')}), 'Marked as posted'),
-  settings: (f, d) => {
-    const parse = (k) => { try { return JSON.parse(d.get(k)); } catch { throw new Error(`${k}: must be a JSON list like ["copilot", "-p", "{prompt}"]`); } };
-    return run(async () => {
-      const s = S.settings;
-      const lines = (k) => d.get(k).split('\n').map((x) => x.trim()).filter(Boolean);
-      S.settings = await api('PUT', '/api/settings', {
-        comment_replies: d.get('comment_replies'), instagram_accounts: lines('instagram_accounts'), idea_topics: lines('idea_topics'),
-        agent_command: parse('agent_command'), edit_agent_command: parse('edit_agent_command'), agent_timeout: Number(d.get('agent_timeout')),
-        youtube: {...s.youtube, privacy: d.get('youtube.privacy'), playlist: d.get('youtube.playlist'), language: d.get('youtube.language'), category: d.get('youtube.category')}});
-    }, 'Saved');
-  },
+  welcome: (f, d) => run(() => api('POST', '/api/profile', profileBody(d)), 'Saved. Welcome!'),
+  profile: (f, d) => run(() => api('PUT', '/api/profile', profileBody(d)), 'Saved'),
+  advanced: (f, d) => run(() => api('PUT', '/api/settings', {agent_command: d.get('agent_command'), edit_agent_command: d.get('edit_agent_command'), agent_timeout: Number(d.get('agent_timeout'))}), 'Saved'),
+  'yt-settings': (f, d) => run(() => api('PUT', '/api/settings', {
+    comment_replies: d.get('comment_replies'), idea_topics: d.get('idea_topics').split('\n').map((x) => x.trim()).filter(Boolean),
+    youtube: {...S.settings.youtube, privacy: d.get('privacy'), playlist: d.get('playlist'), language: d.get('language'), category: d.get('category')}}), 'Saved'),
+  'ig-settings': (f, d) => run(async () => {
+    await api('PUT', '/api/settings', {instagram_accounts: d.get('instagram_accounts').split('\n').map((x) => x.trim()).filter(Boolean)});
+    await api('PUT', '/api/profile', {look: d.get('look')});
+  }, 'Saved'),
 };
 
 document.addEventListener('click', (e) => {
@@ -535,6 +582,7 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
+  if (el.name === 'spoken') { const o = el.form.querySelector('[data-other]'); if (o) o.hidden = el.value !== 'other'; }
   if (el.dataset.check) run(() => api('POST', `/api/items/${el.dataset.item}/checklist`, {key: el.dataset.check, value: el.checked}));
   if (el.id === 'files' && el.files.length) uploadFiles([...el.files]);
   if (el.dataset.thumbFile && el.files.length) {

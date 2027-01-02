@@ -143,10 +143,9 @@ def profile_summary(p: Profile) -> str:
     return '\n'.join(lines + [f'note: {n}' for n in p.get('notes') or []])
 
 
-def init_profile(*, name='', handle='', language='', vocabulary='', captions='', style='', cta='', accent='', voice='',
-                 hooks=None, force=False) -> dict:
-    if PROFILE_FILE.exists() and not force:
-        raise ReelError('studio.json already exists - edit it, or pass --force to replace it')
+def profile_answers(*, name='', handle='', language='', vocabulary='', captions='', style='', cta='', accent='', voice='',
+                    hooks=None) -> dict:
+    """The `reel init` answers as a studio.json fragment; empty answers are left out."""
     answers = {'creator.name': name, 'creator.handle': handle if not handle or handle.startswith('@') else f'@{handle}',
                'creator.language': language, 'creator.vocabulary': vocabulary, 'captions.script': captions,
                'style.default': style, 'style.cta': cta, 'brand.accent': accent, 'clone.voice': voice, 'after_render': hooks}
@@ -159,8 +158,25 @@ def init_profile(*, name='', handle='', language='', vocabulary='', captions='',
         for k in parents:
             node = node.setdefault(k, {})
         node[leaf] = value
+    return data
+
+
+def init_profile(*, force=False, quiet=False, **answers) -> dict:
+    if PROFILE_FILE.exists() and not force:
+        raise ReelError('studio.json already exists - edit it, or pass --force to replace it')
+    data = profile_answers(**answers)
     save_json(PROFILE_FILE, data)
-    print(f'wrote {rel(PROFILE_FILE)}\n{profile_summary(load_profile())}')
+    if not quiet:
+        print(f'wrote {rel(PROFILE_FILE)}\n{profile_summary(load_profile())}')
+    return data
+
+
+def update_profile(**answers) -> dict:
+    """Change some `reel init` answers in an existing studio.json, keeping everything else in it."""
+    if not PROFILE_FILE.exists():
+        raise ReelError('no studio.json yet - run reel init first')
+    data = merge(load_json(PROFILE_FILE), profile_answers(**answers))
+    save_json(PROFILE_FILE, data)
     return data
 
 

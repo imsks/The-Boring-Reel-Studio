@@ -345,10 +345,13 @@ def ideas_prompt(summary: dict, outliers: list[dict] | None = None, topic: str =
                 + json.dumps(rows, ensure_ascii=False))
     return '\n'.join([
         f'You are the Researcher. Use skills/viral-research/SKILL.md. {PROTOCOL}',
-        f'Topic: {topic or "what this channel should make next"}',
+        f'Topic: {topic or "what this creator should make next"}. Know the creator first: run `./reel profile`.',
+        '' if outliers else 'No YouTube API data here: research on the web (YouTube search/trending pages, articles, '
+        'Reddit, competitors) as the skill says, and only cite videos and numbers you actually opened.',
         f'The channel so far:\n{_clip(json.dumps(summary, ensure_ascii=False, default=str), 20_000)}{data}',
         'Suggest 5 videos to make next. Each: a title (<= 60 chars), why it can work for THIS channel (one or two lines, '
-        'plain words), and proof = real videos from the data above (never invent links or numbers; empty if none). '
+        'plain words), and proof = real videos from the data above or that you opened (never invent links or numbers; '
+        'empty if none). '
         'Reply with ONE ```json block: {"ideas": [{"title", "why", "format": "long|short", "proof": [{"title", "url", '
         '"views", "outlier"}]}]}',
     ])

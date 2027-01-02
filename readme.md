@@ -69,12 +69,14 @@ your computer unless you export it.
 ## Growth Studio dashboard
 
 One page on your Mac for your channels: `./reel dashboard` (or it is already running at http://127.0.0.1:4750 if you
-ran `./reel dashboard --install`). Only your computer can open it. Two tabs and one switch:
+ran `./reel dashboard --install`). Only your computer can open it. The first time, a Welcome screen asks who you are
+(name, language, captions, brand colour, look); after that, two tabs and one switch:
 
-- **YouTube**: connect your channel once (the tab walks you through it, ~10 minutes, free). Then: **this week**
+- **YouTube**: **ideas** for your next videos work right away. Connect your channel once (⚙ → YouTube walks you
+  through it, ~10 minutes, free) for the rest: **this week**
   (views, watch hours, subscribers, click rate vs last week + 3 things to do), your **videos** (where people stop
   watching, new title/description/thumbnail → Approve → changed on YouTube, upload a finished video), **comments**
-  (a drafted reply for each → Approve & post, Edit or Skip) and **ideas** for your next videos with proof.
+  (a drafted reply for each → Approve & post, Edit or Skip).
 - **Instagram**: drop your raw video(s), optionally paste a reel you like and say what you want, pick the account →
   it edits by itself and shows a **canvas** (the frames, what appears when, the captions) → **Approve** or
   **Change…** → **Ready**: download it, post it from your phone, **Mark as posted**. A YouTube Short version is

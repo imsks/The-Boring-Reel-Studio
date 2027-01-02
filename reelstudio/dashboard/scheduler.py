@@ -140,7 +140,8 @@ class Scheduler:
         wk = week_key(now)
         if time.localtime(now).tm_wday == 6 and self.db.state('last_weekly') != wk:
             self.db.set_state('last_weekly', wk)
-            self._do(self.actions.weekly_review)
+            if self.connected():
+                self._do(self.actions.weekly_review)
             self._do(self.actions.refresh_ideas)
             ran.append('weekly')
         for r in self.db.q("SELECT id, created_at FROM reels WHERE status = 'new'"):

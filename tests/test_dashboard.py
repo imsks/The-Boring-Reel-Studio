@@ -8,10 +8,11 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from reelstudio import studio as studio_mod
 from reelstudio.cli import main
 from reelstudio.dashboard import agent, checks, comments, reels, scheduler, server, service, thumbnails, youtube
 from reelstudio.dashboard import db as dbm
-from reelstudio.studio import ReelError
+from reelstudio.studio import ReelError, load_profile
 
 GOOD_DESC = 'I recorded my real interview and graded every answer, so you can skip my mistakes in yours.\nMore below.'
 GOOD_CHAPTERS = '0:00 Cold open\n0:45 The question\n3:10 My answer, graded'
@@ -303,7 +304,8 @@ def test_agent_job_lifecycle_with_a_fake_cli(db):
     job = runner.submit('package', 'PROMPT', item_id=iid, target_id=tid, start=False)
     assert db.job(job)['status'] == 'queued'
     j = runner.run(job)
-    assert seen['cmd'][:5] == ['env', 'REEL_AGENT=1', 'copilot', '-p', 'PROMPT'] and j['status'] == 'draft' and '[stderr] some warning' in j['log']
+    assert seen['cmd'][:5] == ['env', 'REEL_AGENT=1', 'copilot', '-p', 'PROMPT']
+    assert j['status'] == 'draft' and '[stderr] some warning' in j['log']
     assert db.package(tid)['title'] == ''  # nothing applied before approval
     agent.approve(db, job)
     p = db.package(tid)
@@ -587,3 +589,85 @@ def test_upload_endpoint_creates_a_reel(live, db, studio):
     assert (studio / reel['raw']).stat().st_size == 5000
     c.request('POST', '/api/instagram/upload?name=notes.txt', body=b'x', headers={'X-Reel': '1'})
     assert c.getresponse().status == 400 and len(db.reels()) == 1
+
+
+# --- round 3: welcome screen, YouTube without a connection, settings sections -------------------------------------------
+
+@pytest.fixture
+def profile_file(tmp_path, monkeypatch):
+    path = tmp_path / 'studio.json'
+    monkeypatch.setattr(studio_mod, 'PROFILE_FILE', path)
+    return path
+
+
+@pytest.fixture
+def quiet_live(db, studio):
+    """A server whose agent runner is a fake (the Ideas button must never start the real CLI in tests)."""
+    prompts = []
+
+    def fake(cmd, cwd, on_output, timeout):
+        prompts.append(cmd[cmd.index('-p') + 1])
+        on_output('```json\n{"ideas": [{"title": "Idea", "why": "w", "proof": []}]}\n```\n', 'out')
+        return 0
+
+    httpd = server.make_server(db, port=0, agent=agent.AgentRunner(db, runner=fake))
+    httpd.prompts = prompts
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield httpd
+    httpd.shutdown()
+    httpd.server_close()
+
+
+def test_welcome_writes_the_profile_once(quiet_live, profile_file):
+    h = {'X-Reel': '1'}
+    assert b'data-welcome="1"' in req(quiet_live, 'GET', '/')[2]
+    form = {'name': 'Sachin', 'handle': 'theboringfounder', 'spoken': 'hinglish', 'captions_in': 'hinglish',
+            'accent': '#c8f73e', 'look': 'tech-talking-head', 'cta': '', 'jargon': 'LLM, PM, Razorpay'}
+    assert req(quiet_live, 'POST', '/api/profile', {**form, 'accent': 'lime'}, h)[0] == 400 and not profile_file.exists()
+    status, _, body = req(quiet_live, 'POST', '/api/profile', form, h)
+    assert status == 200 and json.loads(body)['spoken'] == 'hinglish'
+    p = load_profile(profile_file)
+    assert (p.get('creator.name'), p.get('creator.handle'), p.language) == ('Sachin', '@theboringfounder', 'hi')
+    assert 'romanized Hinglish' in p.get('captions.script') and p.vocabulary.endswith('LLM, PM, Razorpay')
+    assert p.brand == ('default', {'accent': '#C8F73E'}) and p.default_style == 'tech-talking-head'
+    assert p.get('style.cta') == 'Follow for more'  # an empty answer keeps the default
+    assert b'data-welcome' not in req(quiet_live, 'GET', '/')[2]
+    assert req(quiet_live, 'POST', '/api/profile', form, h)[0] == 400  # never twice
+    profile_file.write_text(json.dumps({**json.loads(profile_file.read_text()), 'after_render': ['token-log', 'git-commit']}))
+    status, _, body = req(quiet_live, 'PUT', '/api/profile', {'look': 'faceless'}, h)
+    p = load_profile(profile_file)
+    assert status == 200 and p.default_style == 'faceless' and p.get('creator.name') == 'Sachin'
+    assert p.after_render == ['token-log', 'git-commit']  # everything else in studio.json is kept
+
+
+def test_ideas_work_without_youtube_and_youtube_actions_are_guarded(quiet_live, db):
+    h = {'X-Reel': '1'}
+    o = json.loads(req(quiet_live, 'GET', '/api/youtube/overview')[2])
+    assert set(o) == {'youtube', 'ideas', 'my_ideas', 'busy'} and not o['youtube']['connected']
+    status, _, body = req(quiet_live, 'POST', '/api/ideas/refresh', {}, h)
+    assert status == 200
+    quiet_live.app.agent.wait()
+    assert 'research on the web' in quiet_live.prompts[0] and db.job(json.loads(body)['job'])['status'] == 'applied'
+    for method, path, body in (('POST', '/api/youtube/sync', {}), ('POST', '/api/comments/draft', {}),
+                               ('POST', '/api/weekly/run', {}), ('POST', '/api/videos/abcdefgh/generate', {}),
+                               ('PUT', '/api/videos/abcdefgh', {'approve': True, 'title': 'x'}),
+                               ('POST', '/api/videos/abcdefgh/make-thumbnail', {'text': 'a'}),
+                               ('POST', '/api/uploads', {'file': 'output/x.mp4'}), ('POST', '/api/comments/c1/post', {'text': 'hi'})):
+        status, _, out = req(quiet_live, method, path, body, h)
+        assert status == 400 and 'Connect YouTube' in json.loads(out)['error'], path
+    assert len(quiet_live.prompts) == 1  # no agent run was started by the guarded calls
+
+
+def test_settings_save_per_section(quiet_live, db):
+    h = {'X-Reel': '1'}
+    before = db.settings()
+    status, _, body = req(quiet_live, 'PUT', '/api/settings', {'comment_replies': 'draft', 'idea_topics': ['pm interviews']}, h)
+    s = json.loads(body)
+    assert status == 200 and s['comment_replies'] == 'draft' and s['instagram_accounts'] == before['instagram_accounts']
+    assert "'{prompt}'" in s['agent_command_text']  # shown as readable text
+    cmd = "claude -p '{prompt}' --allowedTools 'Read,Bash(./reel:*)'"
+    status, _, body = req(quiet_live, 'PUT', '/api/settings', {'agent_command': cmd}, h)
+    assert status == 200 and db.settings()['agent_command'] == ['claude', '-p', '{prompt}', '--allowedTools', 'Read,Bash(./reel:*)']
+    assert req(quiet_live, 'PUT', '/api/settings', {'edit_agent_command': 'copilot -s'}, h)[0] == 400  # no {prompt}
+    assert req(quiet_live, 'PUT', '/api/settings', {'instagram_accounts': ['@a']}, h)[0] == 200
+    assert db.settings()['comment_replies'] == 'draft' and db.settings()['instagram_accounts'] == ['@a']

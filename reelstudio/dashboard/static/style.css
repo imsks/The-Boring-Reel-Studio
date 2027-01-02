@@ -106,3 +106,9 @@ details summary { cursor: pointer; color: var(--muted); margin: 6px 0; }
 .w80 { width: 80px; } .w60 { width: 60px; }
 section.panel h2 + .stats, .panel h2.sp { margin-top: 0; }
 form.panel h2 { margin-top: 18px; } form.panel h2:first-child { margin-top: 0; }
+body.welcome nav, body.welcome .right { display: none; }
+.settings { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 800px) { .settings { grid-template-columns: 1fr; } }
+.subnav { flex-direction: column; position: sticky; top: 80px; }
+.subnav a { border-radius: 8px; }
+input[type=color] { width: 64px; height: 38px; padding: 2px; }

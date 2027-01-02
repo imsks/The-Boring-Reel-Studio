@@ -278,7 +278,15 @@ model's attempt, the approved edit it is scored against.
 ## 16. Growth Studio dashboard
 
 `reelstudio/dashboard/`: a local web app + daemon (stdlib `http.server`, `sqlite3`, `urllib`; the UI is `static/`,
-plain JS, no build). Two tabs (YouTube, Instagram), an Autopilot switch, a gear for Settings.
+plain JS, no build). Two tabs (YouTube, Instagram), an Autopilot switch, a gear for Settings (Profile · YouTube ·
+Instagram; the agent commands sit under Profile → Advanced, shown as shell text and split back with `shlex`).
+No `studio.json` yet → `/` carries `data-welcome` and the UI shows only the Welcome screen: `POST /api/profile`
+(`profile.py`) maps its answers (spoken English/Hindi/Hinglish/other → whisper code; Hindi/Hinglish get a Devanagari
+vocabulary hint + your jargon; captions English or romanized Hinglish; brand accent; default look from
+`styles/*.json` labels; CTA) onto `studio.init_profile` — the same code as `reel init`; `PUT /api/profile` edits
+them later through `studio.update_profile` (keeps every other key). Without a YouTube connection the YouTube tab
+shows Ideas only (the agent researches the web per `skills/viral-research`) and every endpoint that needs the API
+answers 400 "Connect YouTube first".
 
 ```bash
 ./reel dashboard [--port 4750] [--no-open] [--no-scheduler]   # 127.0.0.1 only (4747/4748 belong to another app)
@@ -364,9 +372,9 @@ Installed-app flow: loopback `http://127.0.0.1:<port>/oauth/callback`, PKCE S256
 Scopes: `youtube.upload`, `youtube.force-ssl`, `yt-analytics.readonly`.
 
 **API** (JSON; every POST/PUT/PATCH/DELETE needs `X-Reel: 1` and a same-origin `Origin`; `Host` must be
-127.0.0.1/localhost). `GET /api/state · /api/settings · /api/youtube · /api/youtube/overview · /api/instagram ·
-/api/items/<id> · /api/jobs/<id> · /api/thumbnails/<id>/image`; `PUT /api/autopilot {on} · /api/settings ·
-/api/videos/<id> {approve: true, title, description, tags} · /api/targets/<id>/package`; `POST /api/youtube/client
+127.0.0.1/localhost). `GET /api/state · /api/profile · /api/settings · /api/youtube · /api/youtube/overview · /api/instagram ·
+/api/items/<id> · /api/jobs/<id> · /api/thumbnails/<id>/image`; `PUT /api/autopilot {on} · /api/profile (partial) · /api/settings (partial) ·
+/api/videos/<id> {approve: true, title, description, tags} · /api/targets/<id>/package`; `POST /api/profile (Welcome, once) · /api/youtube/client
 {json} · /connect · /disconnect · /sync · /api/weekly/run · /api/videos/<id>/generate · /make-thumbnail {at, text,
 stamp} · /use-thumbnail {id} · /thumbnail (image body) · /api/comments/draft {ids?} · /api/comments/<id>/post {text}
 · /skip · /undo · /api/ideas/refresh {topic} · /api/ideas/make {title, why, proof, format} · /api/uploads {file,
