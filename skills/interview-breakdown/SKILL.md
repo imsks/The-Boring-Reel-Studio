@@ -1,30 +1,46 @@
 ---
 name: interview-breakdown
-description: Turns a recorded job interview (or mock interview, podcast Q&A, pitch) into a graded, teach-as-you-watch episode: finds each question, grades each answer with a fixed rubric, writes the stronger answer with a reusable framework, picks pause-and-answer moments, the "goldmine" section and the cold open, and produces blueprint.md for the long-form edit. Use when the user wants an interview reviewed, graded, critiqued, turned into a learning video, or asks "how did I do / what should I improve".
+description: Turns a recorded job interview (or mock interview) into a teach-as-you-watch episode, like a mentor streaming the interview to a class - pauses after each question to explain what is really being asked and how to think about it, scores each answer 1-10 with what went well, what could be better and a pro tip, and builds a pro answer on screen (DSA, coding, system design, product, behavioural) marked as AI-generated; produces blueprint.md for the long-form edit. Use when the user wants an interview reviewed, scored, critiqued, turned into a learning video, or asks "how did I do / what should I improve".
 ---
 
 # Interview breakdown
 
 Follow `agents/PROTOCOL.md`. Output = `work/<p>/blueprint.md` (the design the user approves), then hand over to
-`skills/edit-longform`. Rubric: `references/rubric.md` · frameworks: `references/frameworks.md` · example:
-`work/yt_growth_2027/interview-breakdown-01-blueprint.md` (local) and `work/interview_replay_01/build_plan.py`.
+`skills/edit-longform`. Score: `references/rubric.md` (1–10) · how to think + what to draw: `references/frameworks.md`.
+Example of the edit mechanics: `work/interview_replay_01/build_plan.py`.
 
 ## Required inputs (ask if missing)
 - Transcript with timings (`./reel start …` → `words.txt`) and who is who (speaker names, who is on camera).
-- The role/level interviewed for and the round type (intro, product, system design, coding, HR).
+- The role/level interviewed for and the round type (intro, DSA, coding, system design, product, HR).
 - Consent for the other side (default: anonymous — no name, company, unit or identifying details; cut them from audio).
-- Tone: honest and kind; grades visible? (default yes) — grades judge answers, never the person.
+
+## The interview only
+Keep **only the interview itself**: from the interviewer's first real question to the last answer. Cut everything
+where the creator talks to the audience before or after the call (intros to camera, "join me", after-call chat),
+greetings, small talk and audio problems.
+
+## The feel: a mentor streaming this interview to a class
+- **Pause after every question**: what the interviewer is really asking, the trap, how to think about it, and a short
+  "your turn" countdown so viewers try it first.
+- **During the answer**: live notes on the exact words (✓ did well · ⚠ could do better).
+- **After the answer**: the pro answer **built on screen step by step** (code typed, array/graph drawn, system
+  boxes and arrows added, funnel or metric tree), marked **"AI-generated illustration · not what <name> wrote in the
+  interview"**; then the **score x/10**, did well / could do better, and one **pro tip**.
+- The whole episode should feel like the goldmine (no separate "goldmine" section): every question teaches a way to
+  think that works beyond this interview. Honest, kind, specific; the score judges the answer, never the person.
 
 ## Steps
-1. Read the whole transcript once. List every question (asker, time, exact words) and answer span.
-2. For each answer: what was asked (the *intent*, incl. hidden traps like "did it work?"), what was said (3 bullets),
-   ✓ strengths / ⚠ gaps with the exact moment (phrase) they happen, the grade (rubric), the stronger answer
-   (pick a framework), one lesson line.
-3. Pick 3 **pause moments** (the hardest questions), the **goldmine** (most valuable section for viewers), the
-   **cold open** (2–3 strongest lines + one graded moment), the **report card** and **3 fixes**.
+1. Read the whole transcript once. Mark the interview start/end; list every question (asker, time, exact words) and
+   its answer span.
+2. For each question: type (see frameworks) · what is really being asked + the trap · how to think (2–3 must-haves) ·
+   what was said (3 bullets) · ✓ did well / ⚠ could do better with the exact phrase · score (rubric) · the pro answer
+   (framework + what to draw) · one pro tip.
+3. Pick the **cold open** (the strongest moment + one scored moment, ≤ 45 s), the pause length per question (longer
+   for the hardest), the **report card** (all scores + average) and the **3 things to improve**.
 4. Flag every claim you can't verify (numbers, prices, names) and every identifying detail of other people.
-5. Write `blueprint.md` (chapters, notes with phrases, breakdown text, packaging ideas, the check-before-publishing
-   list). **Share it and wait for approval**, then run `skills/edit-longform`.
+5. Write `blueprint.md` (per question: the 4 beats, on-screen notes with phrases, the drawing steps, score, pro tip;
+   packaging ideas; the check-before-publishing list). **Share it and wait for approval**, then `skills/edit-longform`.
 
 ## Never
-Grade the person · invent what was said · show a non-consenting person's identity · hide a low grade to flatter.
+Include the creator's talk to the audience before/after the interview · score the person · invent what was said ·
+present an AI drawing as the candidate's work · show a non-consenting person's identity · inflate a score to flatter.

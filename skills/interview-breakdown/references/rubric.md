@@ -1,16 +1,18 @@
-# Answer rubric
+# Score: 1–10 per answer
 
-Score each answer on five criteria (0–2 each), then map the total to a letter. Grade the *answer*, not the person.
+Score the *answer*, never the person. Five questions, 2 points each; the score is the total (lowest score is 1).
 
-| Criterion | 0 | 1 | 2 |
-|---|---|---|---|
-| **Intent** — answered what was actually asked (incl. the hidden part, e.g. "did it work?") | missed it | partly | fully, first |
-| **Structure** — a clear order the listener can follow | rambling | some order | framework-level (e.g. goal → shipped → metric) |
-| **Evidence** — a number, result, example or decision with a reason | none | vague | specific and owned |
-| **Clarity** — plain words, no list dumps, right length | hard to follow | ok | crisp |
-| **Range** — clarifies assumptions, trade-offs, what they'd do differently | none | one | several |
+| # | Ask yourself | 0 | 1 | 2 |
+|---|---|---|---|---|
+| 1 | **Did it answer what was asked?** (incl. the hidden part, e.g. "did it work?") | no | partly | fully, first |
+| 2 | **Was it easy to follow?** (a clear order) | rambling | some order | clear steps |
+| 3 | **Was there proof?** (a number, result, example, a reason for a decision) | none | vague | specific |
+| 4 | **Was it clear and the right length?** | hard to follow | ok | crisp |
+| 5 | **Did it show depth?** (assumptions, trade-offs, what they'd do differently) | none | some | strong |
 
-Total → grade: 10 = A+, 9 = A, 8 = A-, 7 = B+, 6 = B, 5 = B-, 4 = C+, 3 = C, 2 = D, 0–1 = F.
+Show it as **7/10**. Colours: 8–10 green · 6–7 lime · 4–5 amber · 1–3 red.
 
-For each grade, write: the moment that decided it (quote + time), one ✓ and one ⚠ at least, and the lesson line
-(≤ 10 words, imperative: "Answer the question they asked first.").
+For every score write:
+- **Did well** — at least one, quoting the moment.
+- **Could do better** — at least one, quoting the moment.
+- **Pro tip** — one line a mentor would say (imperative, ≤ 12 words): "Say the goal and the result before the tech."

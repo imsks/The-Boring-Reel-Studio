@@ -16,7 +16,12 @@ type Obj = Record<string, unknown>;
 const A = (v: unknown) => (Array.isArray(v) ? (v as Obj[]) : []);
 
 export const GRADE_COLORS: Record<string, string> = {A: '#2BD576', B: '#C8F73E', C: '#FFB547', D: '#FF7A45', F: '#FF4D4F'};
-const gradeColor = (g: string) => GRADE_COLORS[g.trim().charAt(0).toUpperCase()] ?? '#FFFFFF';
+// letters (A-F) or 1-10 scores ("7/10", "7"): 8-10 green · 6-7 lime · 4-5 amber · 1-3 red
+const gradeColor = (g: string) => {
+  const n = parseFloat(g);
+  if (!Number.isNaN(n)) return n >= 8 ? GRADE_COLORS.A : n >= 6 ? GRADE_COLORS.B : n >= 4 ? GRADE_COLORS.C : GRADE_COLORS.F;
+  return GRADE_COLORS[g.trim().charAt(0).toUpperCase()] ?? '#FFFFFF';
+};
 
 const Kick: React.FC<{theme: Theme; text: string; color?: string; size?: number}> = ({theme, text, color, size = 22}) => (
   <div style={{display: 'flex', alignItems: 'center', gap: 12, fontFamily: theme.mono, fontWeight: 700, fontSize: size,

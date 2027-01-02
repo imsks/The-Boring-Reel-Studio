@@ -1,16 +1,38 @@
-# Frameworks for "stronger answer" cards
+# Frameworks: think it through, then build it on screen
 
-Pick the one that fits the question; show it as steps, a formula, a funnel or a tree.
+Goal: the viewer feels *in the room*. Pause right after the question, explain what the interviewer is really
+asking and how to think about it, let them try, then build a strong answer on screen step by step, the way a mentor
+streaming the interview to a class would.
 
-| Question type | Framework | On screen |
+## Every question, in the same 4 beats
+
+1. **The question** (card, the interviewer's words) → **pause**: "What is he really asking?" + "How would you start?"
+   (3–5 s countdown).
+2. **How to think about it** (mentor): the question type, the 2–3 things a strong answer must cover, the trap.
+3. **The answer** (the real one plays) with live notes: ✓ did well · ⚠ could do better, on the exact words.
+4. **The pro version**: the framework below, **built on screen step by step**, then the score (x/10) and a pro tip.
+
+## Question types → how to think → what gets drawn
+
+| Type | How to think (the framework) | Built on screen |
 |---|---|---|
-| Tell me about yourself | **Who → scope → one proof → what's next** (≤ 30 s) | steps |
-| Walk me through a project | **Goal → what we shipped → metric before/after → what I learned** | steps |
-| Behavioural ("a time when…") | **STAR**: situation, task, action, result (+ learning) | steps |
-| Prove value / ROI | **Formula out loud**: value = volume × unit value − cost; say which inputs you had | formula |
-| Grow a metric (conversion, retention) | **Clarify → funnel → segment → hypotheses → prioritise (ICE) → experiment** | funnel |
-| Which metrics | **Metric tree**: north star → primary (the goal) → inputs → guardrails (what a win could hurt) | tree |
-| How do you work / process | **Pipeline with gates**: stages + who reviews + one speed/quality number | steps |
-| System design | **Requirements → scale numbers → API → data model → components → bottlenecks → trade-offs** | steps |
-| What do you want next | **Want + bring**: what you're looking for, and what you'll bring to them | two blocks |
-| Reverse questions (you ask) | Outcomes, how success is measured, team/AI practices, what great looks like in 90 days | list |
+| **DSA / algorithms** | restate + examples → brute force + its cost → the pattern (two pointers, sliding window, hashing, BFS/DFS, DP, heap, binary search) → optimise → edge cases → time/space | the array/string/tree/graph drawn cell by cell, pointers moving, a DP table filling, then the Big-O |
+| **Coding / implementation** | clarify inputs/outputs → signature → happy path → edge cases → tests → complexity | code typed line by line (`terminal`), the key line highlighted, a test case run |
+| **System design** | requirements (functional + non-functional) → scale numbers → API → data model → high-level boxes → deep dive on the bottleneck → trade-offs | boxes and arrows added one at a time (client → LB → services → cache → DB → queue), numbers on the arrows, the bottleneck in red |
+| **Debugging / incident** | reproduce → narrow down → hypothesis → fix → prevent | a timeline with the hypothesis steps |
+| **Project deep-dive** | goal → what we shipped → metric before/after → what I learned | steps (`flow`) + a before→after number |
+| **Product / metrics** | clarify the metric → funnel → segment → hypotheses → prioritise → experiment; metric tree for "which metric" | `funnel`, `tree`, `formula` |
+| **Behavioural** | STAR: situation, task, action, result (+ learning) | four steps, the result as a number |
+| **Intro / what's next** | who → scope → one proof → what I want + what I bring | steps |
+
+## The disclaimer (always)
+
+Anything drawn or written on screen that is not from the recording carries a small fixed label:
+**"AI-generated illustration · not what Sachin wrote in the interview"** (use the creator's name from `studio.json`).
+We cannot see the screen in the interview; never present a drawing as the candidate's own work.
+
+## Components
+
+Existing: `qcard`, `pause`, `notes`, `breakdown` (steps), `terminal` (code), `flow`, `funnel`, `tree`, `formula`,
+`grade`, `report`. A `board` component for DSA/system-design drawings (cells, pointers, boxes, arrows, built step by
+step, with the disclaimer) is planned; until it exists, use `terminal` + `flow` + `breakdown` steps.
