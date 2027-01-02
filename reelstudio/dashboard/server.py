@@ -27,7 +27,7 @@ from pathlib import Path
 from .. import studio
 from ..studio import OUTPUT, ROOT, WORK, ReelError
 from . import agent as agents
-from . import checks, comments, designer, profile, reels, scheduler, thumbnails, youtube
+from . import checks, comments, designer, profile, reels, scheduler, thumbnails, views, youtube
 from .db import CHECKLIST, DB, PLATFORMS, home
 
 DEFAULT_PORT = 4750
@@ -188,6 +188,7 @@ class App:
         out['leave'] = youtube.leave_point(v)
         out['watch_hours'] = round(((v.get('analytics') or {}).get('estimatedMinutesWatched') or 0) / 60, 1)
         out['project'] = youtube.project_for(db, vid, v.get('title', ''))
+        out['kind'] = views.video_kind(v)
         t = db.one("SELECT * FROM targets WHERE external_id = ?", [vid])
         out['item_id'] = t['item_id'] if t else None
         chosen = db.chosen_thumbnail(t['item_id']) if t else None
@@ -219,14 +220,53 @@ class App:
             'review': {'id': review['id'], 'at': review['finished_at'], 'actions': (review['result'] or {}).get('actions') or [],
                        'text': review['draft']} if review else None,
             'reminders': [t for t in db.tasks() if t['kind'] in ('reminder', 'post-publish') and t['due_at'] <= time.time()][:6],
-            'videos': [self.video_view(v) for v in vids],
-            'comments': {'waiting': db.comments(['new', 'draft']),
-                         'auto': [c for c in db.comments(['posted']) if c['auto']][:20],
-                         'replied': len(db.comments(['posted']))},
+            'needs': {'comments': len(db.comments(['new', 'draft'], limit=100000)),
+                      'dropoff': [self.video_view(v) for v in sorted((v for v in vids if views.dropoff(v)), key=views.dropoff,
+                                                                     reverse=True)[:3]],
+                      'videos': len(vids)},
             'uploads': uploads,
             'files': [f for f in files if f not in used],
             **ideas_view,
         }
+
+    def videos_page(self, query: dict) -> dict:
+        self.require_youtube()
+        one = lambda k, d='': (query.get(k) or [d])[0]  # noqa: E731
+        try:
+            page = int(one('page', '1'))
+        except ValueError:
+            page = 1
+        res = views.filter_videos(self.db.videos(), kind=one('kind', 'all'), q=one('q'), sort=one('sort', 'newest'), page=page)
+        res['videos'] = [self.video_view(v) for v in res['videos']]
+        return res
+
+    def comments_page(self, query: dict) -> dict:
+        self.require_youtube()
+        one = lambda k, d='': (query.get(k) or [d])[0]  # noqa: E731
+        res = views.comment_inbox(self.db.comments(limit=100000), tab=one('tab', 'needs'), video=one('video'))
+        for c in res['comments']:
+            c['simple'] = comments.classify(c.get('text') or '')[0] == 'simple'
+        return res
+
+    def bulk_post(self, body: dict) -> dict:
+        """Approve several drafted replies at once (the UI confirms first)."""
+        if body.get('confirm') is not True:
+            raise ReelError('posting several replies needs your confirmation')
+        ids = [str(i) for i in body.get('ids') or []][:100]
+        if not ids:
+            raise ReelError('select some comments first')
+        yt = self.youtube()
+        posted, failed = [], []
+        for cid in ids:
+            try:
+                c = self.db.comment(cid)
+                if c['status'] not in ('new', 'draft') or not (c['draft'] or '').strip():
+                    raise ReelError('no draft to post')
+                comments.post_reply(self.db, yt, cid, c['draft'])
+                posted.append(cid)
+            except ReelError as e:
+                failed.append({'id': cid, 'error': str(e)})
+        return {'posted': posted, 'failed': failed}
 
     def item_view(self, item_id: int) -> dict:
         db = self.db
@@ -283,7 +323,8 @@ class App:
             return checks.Check(id_, label, bool(ok), required, detail)
 
         out = [check('title', 'Title ≤ 60 characters', checks.title_check(title)),
-               check('hook', 'A hook in the first 150 characters', checks.hook_check(desc))]
+               check('hook', 'A hook in the first 150 characters', checks.hook_check(desc)),
+               check('notes', 'No notes or placeholders left in the text', checks.notes_check(f'{title}\n{desc}'))]
         if checks.parse_chapters(desc):
             out.append(check('chapters', 'Chapters from 0:00, ≥ 3, each ≥ 10 s', checks.chapters_check(desc)))
         else:
@@ -322,6 +363,9 @@ class App:
         tags = body.get('tags')
         if isinstance(tags, str):
             tags = [t.strip() for t in tags.split(',') if t.strip()]
+        ok, why = checks.notes_check(f'{body.get("title") or ""}\n{body.get("description") or ""}')
+        if not ok:
+            raise ReelError(f'the text still has a note for you, not for viewers - {why}')
         yt = self.youtube()
         yt.update_video(vid, title=body.get('title'), description=body.get('description'), tags=tags)
         data = {k: body[k] for k in ('title', 'description') if body.get(k) is not None}
@@ -658,6 +702,9 @@ ROUTES = [
     ('POST', r'/api/youtube/sync', lambda a, m, b, q: a.sync()),
     ('POST', r'/api/weekly/run', lambda a, m, b, q: a.weekly_review()),
     ('GET', r'/api/pulse', lambda a, m, b, q: a.pulse(q)),
+    ('GET', r'/api/youtube/videos', lambda a, m, b, q: a.videos_page(q)),
+    ('GET', r'/api/youtube/comments', lambda a, m, b, q: a.comments_page(q)),
+    ('POST', r'/api/comments/bulk-post', lambda a, m, b, q: a.bulk_post(b)),
     ('GET', r'/api/videos/([\w-]+)/meta', lambda a, m, b, q: a.video_meta(m.group(1))),
     ('POST', r'/api/videos/([\w-]+)/(?:improve|generate)', lambda a, m, b, q: a.improve_video(m.group(1))),
     ('POST', r'/api/meta-checks', lambda a, m, b, q: a.meta_checks(b)),

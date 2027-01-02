@@ -13,7 +13,8 @@ const mb = (b) => `${(b / 1e6).toFixed(2)} MB`;
 const when = (t) => (t ? new Date(typeof t === 'number' ? t * 1000 : t).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : '');
 const clock = (s) => (s === null || s === undefined ? '' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`);
 const words = (t) => (t || '').replace(/[*_]/g, ' ').split(/\s+/).filter(Boolean).length;
-const S = {state: null, settings: null, yt: null, ig: null, open: new Set(), uploads: {}, zoom: new Set(), watch: new Map(),
+const S = {state: null, settings: null, yt: null, ig: null, page: 'overview', vids: {}, vq: {kind: 'all', q: '', sort: 'newest', page: 1},
+  cm: {tab: 'needs', video: '', list: [], sel: null, checked: new Set(), edits: {}}, open: new Set(), uploads: {}, zoom: new Set(), watch: new Map(),
   stamps: {}, busy: '', picked: {}, route: null, built: {}, scroll: {}};
 
 async function api(method, path, body) {
@@ -240,16 +241,21 @@ function weekHTML(o) {
       ${actions}${reminders}`;
 }
 
-function videoRow(v) {
-  const lp = v.leave;
-  const open = S.open.has(`v-${v.id}`);
-  return `<div class="video">
-      <button class="thumbbtn" data-act="yt-watch" data-vid="${esc(v.id)}" title="Open on YouTube"><img src="${esc(v.chosen_thumb || v.thumb)}" alt="" loading="lazy"><span>▶</span></button>
-      <div><div class="t">${esc(v.title)}</div>
-        <div class="small muted">${num(v.views)} views · click rate ${pct(v.ctr)} · ${esc(when(v.published))}${v.privacy && v.privacy !== 'public' ? ` · ${esc(v.privacy)}` : ''}</div>
-        ${lp ? `<div class="small">Where people leave: <b>${clock(lp.t)}</b>${lp.line ? ` — “${esc(lp.line)}”` : ''} <span class="muted">(−${(lp.drop * 100).toFixed(0)}%)</span></div>` : ''}</div>
-      <div class="row"><button data-act="designer" data-vid="${esc(v.id)}">Thumbnail</button>
-        <button data-act="edit-video" data-vid="${esc(v.id)}">${open ? 'Close' : 'Edit'}</button></div></div>`;
+const PAGES = {overview: 'Overview', videos: 'Videos', comments: 'Comments', ideas: 'Ideas', upload: 'Upload'};
+const NEEDS_API = ['videos', 'comments', 'upload'];
+
+function leaveHTML(lp) {
+  return lp ? `Where people leave: <b>${clock(lp.t)}</b>${lp.line ? ` — “${esc(lp.line)}”` : ''} <span class="muted">(−${(lp.drop * 100).toFixed(0)}%)</span>` : '';
+}
+
+function videoCard(v) {
+  return `<div class="vcard" data-act="edit-video" data-vid="${esc(v.id)}" tabindex="0">
+      <div class="vthumb"><img src="${esc(v.chosen_thumb || v.thumb)}" alt="" loading="lazy">
+        <button class="vplay" data-act="yt-watch" data-vid="${esc(v.id)}" title="Play">▶</button>
+        <span class="vkind ${v.kind}">${v.kind === 'short' ? 'Short' : 'Long'}</span></div>
+      <div class="vt">${esc(v.title)}</div>
+      <div class="small muted">${num(v.views)} views · click rate ${pct(v.ctr)} · ${esc(when(v.published))}${v.privacy && v.privacy !== 'public' ? ` · ${esc(v.privacy)}` : ''}</div>
+      <div class="small leave">${leaveHTML(v.leave)}</div></div>`;
 }
 
 function uploadRow(u) {
@@ -261,77 +267,262 @@ function uploadRow(u) {
         <button data-act="toggle-upload" data-target="${u.target_id}" data-item="${u.item_id}">${open ? 'Close' : 'Get it ready'}</button></span></div>`;
 }
 
-function commentRow(x) {
-  return `<div class="comment"><div class="small muted">${esc(x.author)} on <b>${esc(x.video_title || x.video_id)}</b> · ${esc(when(x.published_at))}${x.note ? ` · ${esc(x.note)}` : ''}</div>
-      <q>${esc(x.text)}</q>
-      <form data-form="reply" data-id="${esc(x.id)}"><textarea name="text" rows="2" placeholder="${x.status === 'new' ? 'No draft yet: type a reply or press Draft replies' : ''}">${esc(x.draft)}</textarea>
-        <div class="row"><button class="primary">Approve &amp; post</button><button type="button" data-act="skip" data-id="${esc(x.id)}">Skip</button></div></form></div>`;
+function ideaCards(list) {
+  return list.map((i, n) => `
+    <div class="icard"><div class="t">${esc(i.title)}</div>
+      ${i.format ? `<span class="pill">${i.format === 'short' ? 'Short' : 'Long'}</span>` : ''}
+      <p>${esc(i.why || '')}</p>
+      ${(i.proof || []).length ? `<div class="small muted">Proof: ${(i.proof || []).map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>${p.views ? ` (${Number.isFinite(Number(p.views)) ? num(p.views) : esc(p.views)} views${p.outlier ? (Number.isFinite(Number(p.outlier)) ? `, ${p.outlier}× their usual` : `, ${esc(p.outlier)}`) : ''})` : ''}`).join(' · ')}</div>` : ''}
+      <div class="row mt"><button data-act="make-idea" data-n="${n}">Make this</button></div></div>`).join('');
 }
 
 function ideasHTML(o) {
-  const ideas = o.ideas.list.map((i, n) => `
-    <div class="idea"><div class="row spread"><span class="t">${esc(i.title)}</span>
-      <button data-act="make-idea" data-n="${n}">Make this</button></div>
-      <p>${esc(i.why || '')}</p>
-      ${(i.proof || []).length ? `<div class="small muted">Proof: ${(i.proof || []).map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>${p.views ? ` (${num(p.views)} views${p.outlier ? `, ${p.outlier}× their usual` : ''})` : ''}`).join(' · ')}</div>` : ''}</div>`).join('');
   const mine = o.my_ideas.map((it) => `<div class="row small"><span>• ${esc(it.title)}</span><button class="link" data-act="drop-idea" data-id="${it.id}">remove</button></div>`).join('');
   const busy = o.busy.includes('ideas') || o.busy.includes('ideas_research');
-  return `${ideas || `<p class="muted">${busy ? 'Looking at what works…' : 'No ideas yet: press Refresh.'}</p>`}
+  return `${o.ideas.list.length ? `<div class="igrid">${ideaCards(o.ideas.list)}</div>` : `<p class="muted">${busy ? 'Looking at what works…' : 'No ideas yet: press Refresh.'}</p>`}
       ${o.ideas.at ? `<p class="small muted">from ${esc(when(o.ideas.at))}</p>` : ''}
       ${mine ? `<h3>Your list</h3>${mine}` : ''}`;
 }
 
+const CONNECT_CARD = `<section class="panel row spread"><span>Connect YouTube to publish, see analytics and reply to comments.</span>
+  <a href="#/settings/youtube"><button>Set up</button></a></section>`;
+
 function buildYouTube() {
-  return `
-    <div data-part="yt-connect"></div>
-    <section class="panel" data-part="yt-week" data-yt></section>
-    <section class="panel" data-yt>
-      <h2>Videos</h2>
-      <h3>Upload</h3>
-      <div data-list="uploads"></div>
-      <div data-part="yt-files"></div>
-      <h3>On your channel</h3>
-      <div data-list="videos"></div>
-    </section>
-    <section class="panel" data-yt>
-      <div class="row spread"><h2>Comments</h2><span data-part="cm-btn"></span></div>
-      <p class="small muted" data-part="cm-mode"></p>
-      <div data-list="comments"></div>
-      <div data-part="cm-auto"></div>
-    </section>
-    <section class="panel">
-      <div class="row spread"><h2>Ideas</h2>
-        <form class="row" data-form="ideas"><input name="topic" placeholder="topic (optional)" size="28"><span data-part="ideas-btn"></span></form></div>
-      <div data-part="ideas"></div>
-    </section>`;
+  return `<div class="ytlayout">
+    <nav class="subnav" data-part="yt-sub"></nav>
+    <div>
+      <div data-page="overview">
+        <div data-part="ov-connect"></div>
+        <section class="panel" data-part="yt-week"></section>
+        <section class="panel"><h2>Needs you</h2><div data-part="ov-needs"></div></section>
+      </div>
+      <div data-page="videos" hidden>
+        <section class="panel">
+          <div class="row spread"><h2>Videos</h2>
+            <div class="row"><input type="search" data-vq="q" placeholder="Search titles" size="24">
+              <select data-vq="sort"><option value="newest">Newest</option><option value="views">Most viewed</option><option value="dropoff">Worst drop-off</option></select></div></div>
+          <div class="row tabs" data-part="v-kinds"></div>
+          <div class="vgrid" data-list="vgrid"></div>
+          <div class="row pager" data-part="v-pager"></div>
+        </section>
+      </div>
+      <div data-page="comments" hidden>
+        <section class="panel">
+          <div class="row spread"><h2>Comments</h2><span class="row"><span data-part="cm-bulk"></span><span data-part="cm-btn"></span></span></div>
+          <p class="small muted" data-part="cm-mode"></p>
+          <div class="row spread"><div class="row tabs" data-part="cm-tabs"></div><select data-cm-video></select></div>
+          <div class="inbox">
+            <div class="inbox-list" data-list="cm-list"></div>
+            <div class="inbox-detail" data-part="cm-detail"></div>
+          </div>
+          <p class="small muted">Keys: <b>j</b>/<b>k</b> next/previous · <b>a</b> approve &amp; post · <b>s</b> skip · <b>e</b> edit the draft</p>
+        </section>
+      </div>
+      <div data-page="ideas" hidden>
+        <section class="panel">
+          <div class="row spread"><h2>Ideas</h2>
+            <form class="row" data-form="ideas"><input name="topic" placeholder="topic (optional)" size="28"><span data-part="ideas-btn"></span></form></div>
+          <div data-part="ideas"></div>
+        </section>
+      </div>
+      <div data-page="upload" hidden>
+        <section class="panel">
+          <h2>Upload</h2>
+          <div data-part="yt-files"></div>
+          <div data-list="uploads" class="mt"></div>
+        </section>
+      </div>
+      <div data-part="yt-connect-page"></div>
+    </div></div>`;
 }
 
+function showPage(page) {
+  S.page = PAGES[page] ? page : 'overview';
+  const on = S.state.youtube.connected;
+  setPart('yt-sub', Object.entries(PAGES).map(([k, l]) => `<a href="#yt/${k}" class="${k === S.page ? 'on' : ''}">${l}${
+    k === 'comments' && S.yt && S.yt.needs && S.yt.needs.comments ? ` <span class="count">${S.yt.needs.comments}</span>` : ''}</a>`).join(''), true);
+  const blocked = !on && NEEDS_API.includes(S.page);
+  for (const p of $$('[data-page]', S.built.youtube)) p.hidden = blocked || p.dataset.page !== S.page;
+  setPart('yt-connect-page', blocked ? CONNECT_CARD : '', true);
+}
+
+// refresh what the current page shows (and the overview data every page uses)
 async function loadYouTube() {
   const o = await api('GET', '/api/youtube/overview');
   S.yt = o;
+  S.state.youtube = o.youtube;
   S.ytStale = false;
   const on = o.youtube.connected;
-  for (const s of $$('[data-yt]', S.built.youtube)) s.hidden = !on;
-  setPart('yt-connect', on ? '' : `<section class="panel row spread"><span>Connect YouTube to publish, see analytics and reply to comments.</span>
-      <a href="#/settings/youtube"><button>Set up</button></a></section>`);
+  showPage(S.page);
   const busyIdeas = o.busy.includes('ideas') || o.busy.includes('ideas_research');
   setPart('ideas-btn', `<button ${busyIdeas ? 'disabled' : ''}>${busyIdeas ? 'Researching…' : 'Refresh'}</button>`);
   setPart('ideas', ideasHTML(o));
-  if (!on) return;
+  setPart('ov-connect', on ? '' : CONNECT_CARD);
+  if (!on) {
+    setPart('yt-week', '<p class="muted">Your numbers show up here once YouTube is connected.</p>');
+    setPart('ov-needs', o.ideas.list.length ? `<h3>Latest ideas</h3>${o.ideas.list.slice(0, 3).map((i) => `<div class="row small">• ${esc(i.title)}</div>`).join('')}<p><a href="#yt/ideas">All ideas →</a></p>` : '<p class="muted">Nothing yet.</p>');
+    return;
+  }
   setPart('yt-week', weekHTML(o));
+  const n = o.needs;
+  for (const v of n.dropoff) S.vids[v.id] = v;
+  setPart('ov-needs', `
+    <div class="needs">
+      <a class="need" href="#yt/comments"><b>${num(n.comments)}</b><span>comment${n.comments === 1 ? '' : 's'} waiting for a reply →</span></a>
+      <div class="need"><b>Where people leave</b>${n.dropoff.map((v) => `<button class="link left" data-act="edit-video" data-vid="${esc(v.id)}">${esc(v.title)}<br><span class="small muted">${leaveHTML(v.leave)}</span></button>`).join('') || '<span class="small muted">No retention data yet.</span>'}</div>
+      <div class="need"><b>Latest ideas</b>${o.ideas.list.slice(0, 3).map((i) => `<a class="small" href="#yt/ideas">• ${esc(i.title)}</a>`).join('') || '<span class="small muted">None yet: <a href="#yt/ideas">get some</a></span>'}</div>
+    </div>`);
   reconcile($('[data-list="uploads"]'), o.uploads.map((u) => ({key: `up-${u.target_id}`, html: uploadRow(u), cls: 'inner'})),
     '<p class="small muted">Nothing waiting to upload. Shorts from finished Instagram reels show up here by themselves.</p>');
   setPart('yt-files', o.files.length ? `<form class="row" data-form="add-upload"><span class="small muted">Add a finished video:</span>
         <select name="file">${o.files.map((f) => `<option>${esc(f)}</option>`).join('')}</select>
-        <select name="platform"><option value="youtube_long">Long video</option><option value="youtube_short">Short</option></select><button>Add</button></form>` : '');
-  reconcile($('[data-list="videos"]'), o.videos.map((v) => ({key: `v-${v.id}`, html: videoRow(v)})), '<p class="muted">No videos synced yet.</p>');
+        <select name="platform"><option value="youtube_long">Long video</option><option value="youtube_short">Short</option></select><button>Add</button></form>` : '<p class="small muted">No new finished videos in output/.</p>');
   const drafting = o.busy.includes('comment_replies');
   const mode = S.settings && S.settings.comment_replies === 'auto_simple' && S.state.autopilot;
-  setPart('cm-btn', `<button data-act="draft-replies" ${drafting || !o.comments.waiting.some((x) => x.status === 'new') ? 'disabled' : ''}>${drafting ? 'Drafting replies…' : 'Draft replies'}</button>`);
-  setPart('cm-mode', mode ? 'Short thank-you comments get their reply posted by themselves (shown below with undo). Everything else waits for you.' : 'Every reply waits for your Approve.');
-  reconcile($('[data-list="comments"]'), o.comments.waiting.map((x) => ({key: `c-${x.id}`, html: commentRow(x)})), '<p class="muted">No comments waiting. 🎉</p>');
-  const auto = o.comments.auto.map((x) => `<div class="row small"><span class="pill good">auto-replied</span> “${esc(x.text)}” → “${esc(x.draft)}” <button class="link" data-act="undo" data-id="${esc(x.id)}">undo</button></div>`).join('');
-  setPart('cm-auto', auto ? `<details data-key="auto" ${S.open.has('auto') ? 'open' : ''}><summary>Auto-replied (${o.comments.auto.length})</summary>${auto}</details>` : '');
+  setPart('cm-btn', `<button data-act="draft-replies" ${drafting || !n.comments ? 'disabled' : ''}>${drafting ? 'Drafting replies…' : 'Draft replies'}</button>`);
+  setPart('cm-mode', mode ? 'Short thank-you comments get their reply posted by themselves (see Auto-replied, with undo). Everything else waits for you.' : 'Every reply waits for your Approve.');
+  if (S.page === 'videos') await loadVideos();
+  if (S.page === 'comments') await loadComments();
+}
+
+// --- Videos page: grid, filters, paging ---
+
+async function loadVideos() {
+  const q = S.vq;
+  const r = await api('GET', `/api/youtube/videos?${new URLSearchParams({kind: q.kind, q: q.q, sort: q.sort, page: q.page})}`);
+  q.page = r.page;
+  for (const v of r.videos) S.vids[v.id] = v;
+  setPart('v-kinds', [['all', 'All'], ['long', 'Long'], ['short', 'Shorts']].map(([k, l]) => `<button class="tab ${q.kind === k ? 'on' : ''}" data-act="v-kind" data-kind="${k}">${l} <span class="count">${r.counts[k]}</span></button>`).join(''), true);
+  reconcile($('[data-list="vgrid"]'), r.videos.map((v) => ({key: `v-${v.id}`, html: videoCard(v), cls: `vcell ${S.drawer === v.id ? 'on' : ''}`})),
+    `<p class="muted">${q.q ? 'No video matches that search.' : 'No videos synced yet.'}</p>`);
+  setPart('v-pager', r.pages > 1 ? `<button data-act="v-page" data-page="${r.page - 1}" ${r.page <= 1 ? 'disabled' : ''}>← Newer</button>
+    <span class="small muted">page ${r.page} of ${r.pages} · ${r.total} videos</span>
+    <button data-act="v-page" data-page="${r.page + 1}" ${r.page >= r.pages ? 'disabled' : ''}>Older →</button>` : `<span class="small muted">${r.total} video${r.total === 1 ? '' : 's'}</span>`, true);
+}
+
+// --- Comments page: an inbox ---
+
+const CM_TABS = [['needs', 'Needs reply'], ['questions', 'Questions'], ['auto', 'Auto-replied'], ['done', 'Done'], ['skipped', 'Skipped']];
+
+function commentRow(c) {
+  const ready = ['new', 'draft'].includes(c.status) && (c.draft || '').trim();
+  const canBulk = ['new', 'draft'].includes(c.status);
+  return `<div class="crow" data-act="cm-select" data-id="${esc(c.id)}">
+      ${canBulk ? `<input type="checkbox" data-cm-check="${esc(c.id)}" ${S.cm.checked.has(c.id) ? 'checked' : ''} title="select">` : '<span class="cbox"></span>'}
+      <div class="cbody"><div class="small">${ready ? '<span class="dot" title="draft ready"></span>' : ''}<b>${esc(c.author || 'someone')}</b> <span class="muted">· ${esc(c.video_title || c.video_id)} · ${esc(when(c.published_at))}</span></div>
+        <div class="clamp2">${esc(c.text)}</div></div></div>`;
+}
+
+function commentDetail(c) {
+  if (!c) return `<p class="muted">${S.cm.list.length ? 'Pick a comment on the left.' : 'Nothing here. 🎉'}</p>`;
+  const open = ['new', 'draft'].includes(c.status);
+  const text = S.cm.edits[c.id] ?? c.draft ?? '';
+  return `<div class="small muted"><b>${esc(c.author || 'someone')}</b> · ${esc(when(c.published_at))}${c.note ? ` · ${esc(c.note)}` : ''}</div>
+    <p class="small">on <button class="link" data-act="yt-watch" data-vid="${esc(c.video_id)}">▶ ${esc(c.video_title || c.video_id)}</button>
+      <a class="small" href="https://www.youtube.com/watch?v=${encodeURIComponent(c.video_id)}&lc=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">open on YouTube ↗</a></p>
+    <blockquote class="cfull">${esc(c.text)}</blockquote>
+    ${open ? `<form data-form="reply" data-id="${esc(c.id)}">
+        <label>Your reply ${c.status === 'new' && !text ? '<span class="muted">(no draft yet: type one, or press Draft replies)</span>' : ''}</label>
+        <textarea name="text" rows="5" data-cm-draft="${esc(c.id)}">${esc(text)}</textarea>
+        <div class="row mt"><button class="primary">Approve &amp; post <span class="kbd">a</span></button>
+          <button type="button" data-act="skip" data-id="${esc(c.id)}">Skip <span class="kbd">s</span></button></div></form>`
+      : `<h3>Reply</h3><blockquote class="cfull mine">${esc(c.draft || '(answered elsewhere)')}</blockquote>
+        ${c.status === 'posted' ? `<button data-act="undo" data-id="${esc(c.id)}">Undo (delete the reply)</button>` : ''}`}`;
+}
+
+async function loadComments(selectAfter) {
+  const cm = S.cm;
+  const r = await api('GET', `/api/youtube/comments?${new URLSearchParams({tab: cm.tab, video: cm.video})}`);
+  cm.list = r.comments;
+  cm.checked = new Set([...cm.checked].filter((id) => r.comments.some((c) => c.id === id)));
+  setPart('cm-tabs', CM_TABS.map(([k, l]) => `<button class="tab ${cm.tab === k ? 'on' : ''}" data-act="cm-tab" data-tab="${k}">${l} <span class="count">${r.counts[k]}</span></button>`).join(''), true);
+  const sel = $('[data-cm-video]');
+  if (sel && document.activeElement !== sel) {
+    sel.innerHTML = `<option value="">All videos</option>${r.videos.map((v) => `<option value="${esc(v.id)}" ${cm.video === v.id ? 'selected' : ''}>${esc(v.title.slice(0, 60))} (${v.count})</option>`).join('')}`
+      + (cm.video && !r.videos.some((v) => v.id === cm.video) ? `<option value="${esc(cm.video)}" selected>(this video)</option>` : '');
+  }
+  if (selectAfter !== undefined) cm.sel = selectAfter;
+  if (!cm.list.some((c) => c.id === cm.sel)) cm.sel = cm.list.length ? cm.list[0].id : null;
+  reconcile($('[data-list="cm-list"]'), cm.list.map((c) => ({key: `c-${c.id}`, html: commentRow(c), cls: c.id === cm.sel ? 'on' : ''})),
+    '<p class="muted small pad">Nothing here.</p>');
+  paintBulk();
+  paintDetail(false);
+}
+
+function paintDetail(force = true) {
+  const c = S.cm.list.find((x) => x.id === S.cm.sel);
+  setPart('cm-detail', commentDetail(c), force);
+  for (const row of $$('[data-list="cm-list"] > [data-key]')) row.classList.toggle('on', row.dataset.key === `c-${S.cm.sel}`);
+}
+
+function selectComment(id, focus = false) {
+  if (!id) return;
+  S.cm.sel = id;
+  paintDetail(true);
+  const row = $(`[data-list="cm-list"] > [data-key="c-${CSS.escape(id)}"]`);
+  if (row) row.scrollIntoView({block: 'nearest'});
+  if (focus) { const t = $('[data-cm-draft]'); if (t) t.focus(); }
+}
+
+// the comment after `id` in the list (or before it, at the end): where to go once it is handled
+function nextAfter(id) {
+  const l = S.cm.list;
+  const i = l.findIndex((c) => c.id === id);
+  return (l[i + 1] || l[i - 1] || {}).id || null;
+}
+
+function moveComment(step) {
+  const l = S.cm.list;
+  const i = l.findIndex((c) => c.id === S.cm.sel);
+  const n = l[Math.min(l.length - 1, Math.max(0, i + step))];
+  if (n) selectComment(n.id);
+}
+
+function paintBulk() {
+  const n = S.cm.checked.size;
+  const canSimple = ['needs'].includes(S.cm.tab);
+  setPart('cm-bulk', n ? `<span class="small">${n} selected</span> <button class="primary" data-act="cm-bulk-post">Approve all</button> <button class="link" data-act="cm-clear">clear</button>`
+    : canSimple ? '<button data-act="cm-simple">Select simple thank-yous</button>' : '', true);
+}
+
+async function postComment(id, text) {
+  const next = nextAfter(id);
+  delete S.cm.edits[id];
+  await api('POST', `/api/comments/${id}/post`, {text});
+  await loadComments(next);
+  toast('Reply posted');
+}
+
+async function skipComment(id) {
+  const next = nextAfter(id);
+  await api('POST', `/api/comments/${id}/skip`);
+  await loadComments(next);
+}
+
+// --- the side drawer (video editor) ---
+
+function openDrawer(html) {
+  let d = $('#drawer');
+  if (!d) {
+    d = document.createElement('aside');
+    d.id = 'drawer';
+    d.className = 'drawer';
+    document.body.appendChild(d);
+  }
+  d.innerHTML = `<button class="modal-x" data-act="close-drawer" aria-label="Close">×</button><div class="drawer-body">${html}</div>`;
+  document.body.classList.add('drawer-open');
+  return d.querySelector('.drawer-body');
+}
+
+function closeDrawer() {
+  const d = $('#drawer');
+  if (!d) return true;
+  if (editing(d) && !confirm('Close the editor? Your unsaved changes are lost.')) return false;
+  d.remove();
+  document.body.classList.remove('drawer-open');
+  S.drawer = null;
+  for (const c of $$('[data-list="vgrid"] > .on')) c.classList.remove('on');
+  return true;
 }
 
 // --- the video editor: current (from YouTube) | suggested (AI), per-field "Use this", checks, Approve ---------------
@@ -353,31 +544,27 @@ function suggestedHTML(vid, j) {
 const checksHTML = (cs) => `<ul class="checks">${cs.map((c) => `<li><span class="pill ${c.level === 'pass' ? 'good' : c.level === 'fail' ? 'bad' : 'busy'}">${c.level === 'pass' ? 'ok' : c.level === 'fail' ? 'fix' : 'tip'}</span> ${esc(c.label)} <span class="small muted">${esc(c.detail)}</span></li>`).join('')}</ul>`;
 
 async function openVideoEditor(vid) {
-  const row = $(`[data-key="v-${CSS.escape(vid)}"]`);
-  if (!row) return;
-  const more = row.querySelector('.more');
-  if (S.open.has(`v-${vid}`)) {
-    if (editing(more) && !confirm('Close the editor? Your unsaved changes are lost.')) return;
-    S.open.delete(`v-${vid}`);
-    more.innerHTML = '';
-    setHTML(row.firstElementChild, videoRow(S.yt.videos.find((v) => v.id === vid)));
-    return;
-  }
-  S.open.add(`v-${vid}`);
-  setHTML(row.firstElementChild, videoRow(S.yt.videos.find((v) => v.id === vid)));
-  more.innerHTML = '<div class="inner"><p class="muted">Loading the current title and description from YouTube…</p></div>';
+  if (S.drawer === vid) return;
+  if (S.drawer && !closeDrawer()) return;
+  S.drawer = vid;
+  for (const c of $$('[data-list="vgrid"] > [data-key]')) c.classList.toggle('on', c.dataset.key === `v-${vid}`);
+  const v = S.vids[vid] || {};
+  const more = openDrawer(`<h2 class="dtitle">${esc(v.title || vid)}</h2><p class="muted">Loading the current title and description from YouTube…</p>`);
   let m;
   try {
     m = await api('GET', `/api/videos/${vid}/meta`);
   } catch (e) {
-    more.innerHTML = `<div class="inner"><p class="bad">${esc(e.message)}</p></div>`;
+    more.innerHTML = `<p class="bad">${esc(e.message)}</p>`;
     return;
   }
+  if (S.drawer !== vid) return;
   const c = m.current;
   S.meta = S.meta || {};
   S.meta[vid] = m;
-  more.innerHTML = `<div class="inner editor">
-    <div class="row"><button data-act="improve" data-vid="${esc(vid)}">✨ Improve with AI</button><span data-part="vjob-${esc(vid)}"></span></div>
+  more.innerHTML = `<div class="editor">
+    ${v.thumb ? `<div class="dhead"><button class="thumbbtn" data-act="yt-watch" data-vid="${esc(vid)}"><img src="${esc(v.chosen_thumb || v.thumb)}" alt=""><span>▶</span></button>
+      <div><div class="small muted">${num(v.views)} views · click rate ${pct(v.ctr)} · ${v.kind === 'short' ? 'Short' : 'Long video'}</div><div class="small">${leaveHTML(v.leave)}</div></div></div>` : ''}
+    <div class="row"><button data-act="improve" data-vid="${esc(vid)}">✨ Improve with AI</button><button data-act="designer" data-vid="${esc(vid)}">Thumbnail…</button><span data-part="vjob-${esc(vid)}"></span></div>
     <div class="cmp">
       <form data-form="video-meta" data-vid="${esc(vid)}">
         <h3>On YouTube now · your version</h3>
@@ -386,8 +573,7 @@ async function openVideoEditor(vid) {
         <label>Tags (comma separated)</label><input class="wide" name="tags" value="${esc(c.tags.join(', '))}">
         <div data-part="vchk-${esc(vid)}">${checksHTML(m.checks)}</div>
         <div data-part="vthumb-${esc(vid)}"></div>
-        <div class="row mt"><button class="primary">Approve → update on YouTube</button>
-          <button type="button" data-act="designer" data-vid="${esc(vid)}">Thumbnail…</button></div>
+        <div class="row mt"><button class="primary">Approve → update on YouTube</button></div>
         <p class="small muted">${esc(m.note)}</p>
       </form>
       <div><h3>Suggested by AI</h3><div data-part="vsug-${esc(vid)}">${suggestedHTML(vid, m.job)}</div></div>
@@ -826,7 +1012,8 @@ function paintAutopilot() {
 }
 
 async function route() {
-  const [name, arg] = (location.hash.replace(/^#\/?/, '') || 'youtube').split('/');
+  let [name, arg] = (location.hash.replace(/^#\/?/, '') || 'yt').split('/');
+  if (name === 'yt') name = 'youtube';
   const r = S.state.has_profile ? (['youtube', 'instagram', 'settings'].includes(name) ? name : 'youtube') : 'welcome';
   if (S.route) S.scroll[S.route] = window.scrollY;
   S.route = r;
@@ -846,7 +1033,15 @@ async function route() {
     if (r === 'instagram') view.innerHTML = buildInstagram();
   }
   try {
-    if (r === 'youtube' && (fresh || S.ytStale)) await loadYouTube();
+    if (r === 'youtube') {
+      const page = PAGES[arg] ? arg : S.page;
+      const changed = page !== S.page;
+      S.page = page;
+      showPage(page);
+      if (fresh || S.ytStale) await loadYouTube();
+      else if (changed && page === 'videos') await loadVideos();
+      else if (changed && page === 'comments') await loadComments();
+    }
     if (r === 'instagram' && (fresh || S.igStale)) { paintUploads(); await loadInstagram(); }
     if (r === 'settings') view.innerHTML = await viewSettings(arg);  // a form page: rebuilt when you open it
     if (r === 'welcome') view.innerHTML = await viewWelcome();
@@ -873,6 +1068,30 @@ const refreshYT = () => loadYouTube();
 const ACTIONS = {
   autopilot: () => run(async () => { const r = await api('PUT', '/api/autopilot', {on: !S.state.autopilot}); S.state.autopilot = r.autopilot; paintAutopilot(); toast(`Autopilot ${r.autopilot ? 'ON' : 'OFF'}`); }),
   'close-modal': () => closeModal(),
+  'close-drawer': () => closeDrawer(),
+  'v-kind': (el) => { S.vq.kind = el.dataset.kind; S.vq.page = 1; loadVideos(); },
+  'v-page': (el) => { S.vq.page = Number(el.dataset.page); loadVideos().then(() => $('[data-page="videos"]').scrollIntoView({block: 'start'})); },
+  'cm-tab': (el) => { S.cm.tab = el.dataset.tab; S.cm.sel = null; S.cm.checked.clear(); loadComments(); },
+  'cm-select': (el, e) => { if (!e.target.closest('input')) selectComment(el.dataset.id); },
+  'cm-simple': () => {
+    for (const c of S.cm.list) if (c.simple && ['new', 'draft'].includes(c.status) && (c.draft || '').trim()) S.cm.checked.add(c.id);
+    if (!S.cm.checked.size) return toast('No simple thank-you with a drafted reply here (press Draft replies first)', true);
+    for (const b of $$('[data-cm-check]')) b.checked = S.cm.checked.has(b.dataset.cmCheck);
+    paintBulk();
+  },
+  'cm-clear': () => { S.cm.checked.clear(); for (const b of $$('[data-cm-check]')) b.checked = false; paintBulk(); },
+  'cm-bulk-post': () => {
+    const ids = [...S.cm.checked];
+    const rows = S.cm.list.filter((c) => S.cm.checked.has(c.id));
+    const missing = rows.filter((c) => !(c.draft || '').trim()).length;
+    if (missing) return toast(`${missing} selected comment(s) have no drafted reply yet`, true);
+    if (!confirm(`Post ${ids.length} replies on YouTube?\n\n${rows.slice(0, 5).map((c) => `“${c.text.slice(0, 50)}” → “${c.draft.slice(0, 50)}”`).join('\n')}${rows.length > 5 ? '\n…' : ''}`)) return;
+    run(() => api('POST', '/api/comments/bulk-post', {ids, confirm: true}), '', async (r) => {
+      toast(`${r.posted.length} posted${r.failed.length ? `, ${r.failed.length} failed: ${r.failed[0].error}` : ''}`, !!r.failed.length);
+      S.cm.checked.clear();
+      await loadComments();
+    });
+  },
   play: (el) => play(el.dataset.src, el.dataset.title),
   'yt-watch': (el) => openModal(`<iframe class="player" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vidOf(el))}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="video"></iframe>`, 'video-modal'),
   sync: () => run(() => api('POST', '/api/youtube/sync'), 'Updating from YouTube…', refreshYT),
@@ -902,8 +1121,8 @@ const ACTIONS = {
       () => paintUpload(Number(el.dataset.item), Number(el.dataset.target), true));
   },
   'draft-replies': () => run(() => api('POST', '/api/comments/draft', {}), 'Drafting replies…', refreshYT),
-  skip: (el) => run(() => api('POST', `/api/comments/${el.dataset.id}/skip`), '', refreshYT),
-  undo: (el) => confirm('Delete this reply from YouTube?') && run(() => api('POST', `/api/comments/${el.dataset.id}/undo`), 'Reply deleted', refreshYT),
+  skip: (el) => run(() => skipComment(el.dataset.id)),
+  undo: (el) => confirm('Delete this reply from YouTube?') && run(async () => { const next = nextAfter(el.dataset.id); await api('POST', `/api/comments/${el.dataset.id}/undo`); await loadComments(next); }, 'Reply deleted'),
   'make-idea': (el) => run(() => api('POST', '/api/ideas/make', S.yt.ideas.list[Number(el.dataset.n)]), 'Added to your list', refreshYT),
   'drop-idea': (el) => run(() => api('DELETE', `/api/items/${el.dataset.id}`), '', refreshYT),
   designer: (el) => openDesigner(el.dataset.vid ? `video=${encodeURIComponent(el.dataset.vid)}` : `item=${el.dataset.item}`),
@@ -1001,7 +1220,7 @@ const FORMS = {
   },
   'add-upload': (f, d) => run(async () => { const it = await api('POST', '/api/uploads', {file: d.get('file'), platform: d.get('platform')}); S.open.add(`up-${it.targets[0].id}`); return it; }, '',
     async (it) => { await refreshYT(); await paintUpload(it.id, it.targets[0].id); }),
-  reply: (f, d) => run(() => api('POST', `/api/comments/${f.dataset.id}/post`, {text: d.get('text')}), 'Reply posted', async () => { clean(f); await refreshYT(); }),
+  reply: (f, d) => run(() => postComment(f.dataset.id, d.get('text'))),
   ideas: (f, d) => run(() => api('POST', '/api/ideas/refresh', {topic: d.get('topic')}), 'Researching ideas…', async () => { clean(f); await refreshYT(); }),
   designer: (f) => designerSubmit(f),
   'reel-details': (f, d) => run(async () => {
@@ -1030,9 +1249,33 @@ const FORMS = {
 document.addEventListener('click', (e) => {
   if (e.target.id === 'modal') return closeModal();  // the backdrop
   const el = e.target.closest('[data-act]');
-  if (el && ACTIONS[el.dataset.act]) { e.preventDefault(); ACTIONS[el.dataset.act](el, e); }
+  if (!el || !ACTIONS[el.dataset.act]) return;
+  if (isField(e.target) && e.target !== el) return;  // a checkbox inside a clickable row keeps its own click
+  e.preventDefault();
+  ACTIONS[el.dataset.act](el, e);
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#modal')) closeModal(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if ($('#modal')) return closeModal();
+    if ($('#drawer')) return closeDrawer();
+    if (isField(document.activeElement)) document.activeElement.blur();
+    return;
+  }
+  // inbox keys: only on the Comments page, never while typing or with a modal open
+  if (S.route !== 'youtube' || S.page !== 'comments' || $('#modal') || isField(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey) return;
+  const id = S.cm.sel;
+  const c = S.cm.list.find((x) => x.id === id);
+  if (e.key === 'j') moveComment(1);
+  else if (e.key === 'k') moveComment(-1);
+  else if (e.key === 'e' && c) { e.preventDefault(); selectComment(id, true); }
+  else if (e.key === 's' && c && ['new', 'draft'].includes(c.status)) run(() => skipComment(id));
+  else if (e.key === 'a' && c && ['new', 'draft'].includes(c.status)) {
+    const text = (S.cm.edits[id] ?? c.draft ?? '').trim();
+    if (!text) return toast('No reply yet: press e and type one', true);
+    run(() => postComment(id, text));
+  } else return;
+  e.preventDefault();
+});
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('[data-form]');
   if (!f || !FORMS[f.dataset.form]) return;
@@ -1048,6 +1291,8 @@ document.addEventListener('input', (e) => {
     el.nextElementSibling.classList.toggle('over', el.value.length > Number(el.dataset.count));
   }
   if (el.form && el.form.dataset.form === 'video-meta') recheck(el.form);
+  if (el.dataset.cmDraft) S.cm.edits[el.dataset.cmDraft] = el.value;  // kept when you move around the inbox
+  if (el.dataset.vq === 'q') { clearTimeout(S.vqTimer); S.vqTimer = setTimeout(() => { S.vq.q = el.value; S.vq.page = 1; loadVideos(); }, 300); }
   if (el.dataset.words !== undefined) { const n = words(el.value); setPart('d-wc', `${n}/4 words${n > 4 ? ' – too many' : ''}`, true); }
   if (el.dataset.scrub !== undefined && S.designer) {
     S.designer.at = Number(el.value);
@@ -1066,6 +1311,9 @@ document.addEventListener('change', (e) => {
     });
   }
   if (el.id === 'files' && el.files.length) uploadFiles([...el.files]);
+  if (el.dataset.vq === 'sort') { S.vq.sort = el.value; S.vq.page = 1; loadVideos(); }
+  if (el.dataset.cmVideo !== undefined) { S.cm.video = el.value; S.cm.sel = null; loadComments(); }
+  if (el.dataset.cmCheck) { el.checked ? S.cm.checked.add(el.dataset.cmCheck) : S.cm.checked.delete(el.dataset.cmCheck); paintBulk(); }
   if (el.dataset.actChange === 'd-source') { S.designer.source = S.designer.ctx.sources[Number(el.value)]; S.designer.at = Math.min(S.designer.at, S.designer.source.duration || 1e9); paintFrame(); }
   if (el.dataset.actChange === 'd-cutout') { S.designer.cutout = el.checked; paintPhotos(); paintCut(); }
   if (el.dataset.photoUpload !== undefined && el.files.length) {

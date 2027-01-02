@@ -379,6 +379,14 @@ colour; ✨ Suggest = agent job with 5 options + stamps), stamp ≤ 10 chars. La
 (`renderer/scripts/thumbs.mjs`, ~6 s for 4) to `~/.config/reelstudio/thumbnails/designs/`, each checked 1280×720 and
 < 2 MB. Pick → chosen; for a YouTube video Approve → `thumbnails.set`.
 
+**YouTube pages** (`#yt/overview|videos|comments|ideas|upload`, `views.py`). Overview: this week + "Needs you"
+(comments waiting, the 3 worst drop-offs, the latest ideas). Videos: `GET /api/youtube/videos?kind=all|long|short&q=
+&sort=newest|views|dropoff&page=` (12 per page; Short = ≤ 3 min or tagged #shorts); a card opens the editor in a right
+drawer. Comments: an inbox, `GET /api/youtube/comments?tab=needs|questions|auto|done|skipped&video=` (counts per tab,
+the videos of the tab for the filter); j/k/a/s/e keys; "Select simple thank-yous" → `POST /api/comments/bulk-post
+{ids, confirm: true}` posts their drafts. Ideas and Upload are their own pages. The editor refuses to publish text
+that still holds an AI note (`[UNVERIFIED …]`, TODO, "none were kept") and the improve prompt forbids them.
+
 **UI updates.** Each tab is built once and kept; refreshes patch only parts/keyed rows whose HTML changed and never a
 node with focus or a form with unsaved typing. `GET /api/pulse?jobs=…` returns change stamps per section + the
 watched jobs; badges update in place. Videos play in a modal (Esc / backdrop closes and pauses; YouTube videos via

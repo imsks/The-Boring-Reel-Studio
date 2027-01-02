@@ -370,6 +370,9 @@ def improve_prompt(video: dict, transcript: str = '', source: str = '') -> str:
            'the transcript only), ' if have else '')
         + 'keep the existing links/credits from the current description, then 3 relevant hashtags on the last line. '
         'Tags: 8-15, most specific first. Never invent facts or numbers.',
+        'The title and description are published exactly as written: NO notes to the creator, no placeholders, no '
+        '"[UNVERIFIED ...]" / "[TODO]" / "add X here", no remarks about what you kept or left out. Put every question, '
+        'doubt or missing fact in "why" instead, and simply leave out what you cannot verify.',
         'Reply with one line of why, then ONE ```json block: {"title", "description", "tags": [...], "why"}',
     ])
 

@@ -108,6 +108,16 @@ def hook_check(description: str) -> tuple[bool, str]:
     return letters >= 40, f'hook: "{first[:70]}"' if letters >= 40 else 'the first 150 chars need a real sentence (40+ chars)'
 
 
+NOTE_RE = re.compile(r'\[(?:unverified|todo|tbd|placeholder|add|insert|note|fill)[^\]]*\]|\b(?:TODO|TBD|lorem ipsum)\b|'
+                     r'\b(?:none|nothing) (?:were|was) (?:kept|added)\b', re.I)
+
+
+def notes_check(text: str) -> tuple[bool, str]:
+    """AI drafts sometimes leave notes to the creator in the text; those must never be published."""
+    m = NOTE_RE.search(text or '')
+    return (not m, f'remove the note: "{m.group(0)[:60]}"' if m else 'no placeholders or notes')
+
+
 def chapters_check(text: str, duration: float | None = None) -> tuple[bool, str]:
     ch = parse_chapters(text)
     if len(ch) < CHAPTERS_MIN:

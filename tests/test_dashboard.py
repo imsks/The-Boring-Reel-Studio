@@ -10,7 +10,7 @@ from PIL import Image
 
 from reelstudio import studio as studio_mod
 from reelstudio.cli import main
-from reelstudio.dashboard import agent, checks, comments, designer, reels, scheduler, server, service, thumbnails, youtube
+from reelstudio.dashboard import agent, checks, comments, designer, reels, scheduler, server, service, thumbnails, views, youtube
 from reelstudio.dashboard import db as dbm
 from reelstudio.studio import ReelError, load_profile
 
@@ -831,6 +831,8 @@ def test_improve_draft_then_approve_keeps_category_id(db, studio):
     assert 'no transcript' in j['log']
     with pytest.raises(ReelError, match='Approve'):
         app.update_meta('vid12345', {'title': 'x'})
+    with pytest.raises(ReelError, match='note'):
+        app.update_meta('vid12345', {'approve': True, 'title': 'T', 'description': 'Hook. [UNVERIFIED: the role]'})
     # "Use this" for the title only: the description stays as it is on YouTube
     app.update_meta('vid12345', {'approve': True, 'title': j['result']['title'], 'description': None, 'tags': 'pm, interview'})
     put = [c for c in fake.calls if c['method'] == 'PUT'][-1]
@@ -868,3 +870,86 @@ def test_the_ui_script_parses():
     src = js.read_text()
     assert 'innerHTML = html' not in src.split('function setHTML')[0]  # only setHTML writes parts
     assert "addEventListener('keydown'" in src and 'Escape' in src  # Esc closes the modals
+
+
+# --- round 5: YouTube pages (video grid filters, comment inbox) ----------------------------------------------------
+
+def test_video_grid_filter_search_sort_and_pages():
+    vids = [{'id': f'v{i}', 'title': f'Interview {i}' if i % 2 else f'Short clip {i}', 'duration': 45 if i % 2 == 0 else 900,
+             'published': f'2026-12-{i + 1:02d}', 'views': (i * 37) % 100, 'drops': [{'drop': i / 100}]} for i in range(30)]
+    vids.append({'id': 'tagged', 'title': 'Hiring tips #shorts', 'duration': 400, 'published': '2025-01-01'})
+    r = views.filter_videos(vids)
+    assert r['counts'] == {'all': 31, 'long': 15, 'short': 16} and (r['page'], r['pages'], len(r['videos'])) == (1, 3, 12)
+    assert r['videos'][0]['id'] == 'v29'  # newest first
+    assert views.video_kind(vids[-1]) == 'short' and views.video_kind({'duration': 0}) == 'long'
+    assert views.video_kind({'duration': 95}) == 'short' and views.video_kind({'duration': 181}) == 'long'
+    shorts = views.filter_videos(vids, kind='short', page=2)
+    assert all(views.video_kind(v) == 'short' for v in shorts['videos']) and shorts['page'] == 2 and len(shorts['videos']) == 4
+    assert views.filter_videos(vids, page=99)['page'] == 3 and views.filter_videos(vids, page=-1)['page'] == 1
+    found = views.filter_videos(vids, q='INTERVIEW 2')  # every word, any case
+    assert [v['id'] for v in found['videos']] == ['v29', 'v27', 'v25', 'v23', 'v21'] and found['counts']['all'] == 5
+    assert views.filter_videos(vids, sort='views')['videos'][0]['views'] == max(v.get('views', 0) for v in vids)
+    assert views.filter_videos(vids, sort='dropoff')['videos'][0]['id'] == 'v29'
+    assert views.filter_videos(vids, kind='bogus', sort='bogus')['kind'] == 'all'
+
+
+def test_comment_inbox_tabs_counts_and_video_filter():
+    rows = [
+        {'id': 'a', 'video_id': 'v1', 'video_title': 'One', 'text': 'How did you prep?', 'status': 'new', 'published_at': '2027-01-01T03'},
+        {'id': 'b', 'video_id': 'v1', 'video_title': 'One', 'text': 'Thanks!', 'status': 'draft', 'published_at': '2027-01-01T02'},
+        {'id': 'c', 'video_id': 'v2', 'video_title': 'Two', 'text': 'Great', 'status': 'posted', 'auto': 1,
+         'published_at': '2027-01-01T01'},
+        {'id': 'd', 'video_id': 'v2', 'video_title': 'Two', 'text': 'Why?', 'status': 'posted', 'auto': 0, 'published_at': '2027-01-01T04'},
+        {'id': 'e', 'video_id': 'v2', 'video_title': 'Two', 'text': 'spam', 'status': 'skipped', 'published_at': '2027-01-01T05'},
+        {'id': 'f', 'video_id': 'v3', 'video_title': 'Three', 'text': 'done elsewhere', 'status': 'answered',
+         'published_at': '2027-01-01T06'},
+    ]
+    r = views.comment_inbox(rows)
+    assert r['counts'] == {'needs': 2, 'questions': 1, 'auto': 1, 'done': 2, 'skipped': 1}
+    assert [c['id'] for c in r['comments']] == ['a', 'b'] and r['videos'] == [{'id': 'v1', 'title': 'One', 'count': 2}]
+    assert [c['id'] for c in views.comment_inbox(rows, tab='questions')['comments']] == ['a']
+    assert [c['id'] for c in views.comment_inbox(rows, tab='done')['comments']] == ['f', 'd']  # newest first
+    only_v2 = views.comment_inbox(rows, tab='done', video='v2')
+    assert [c['id'] for c in only_v2['comments']] == ['d']
+    assert only_v2['counts'] == {'needs': 0, 'questions': 0, 'auto': 1, 'done': 1, 'skipped': 1}
+    assert {v['id'] for v in only_v2['videos']} == {'v2', 'v3'}  # the dropdown still lists every video of the tab
+    assert views.comment_inbox(rows, tab='nope')['tab'] == 'needs'
+
+
+def test_youtube_page_endpoints_and_bulk_post(quiet_live, db):
+    h = {'X-Reel': '1'}
+    assert req(quiet_live, 'GET', '/api/youtube/videos?kind=short')[0] == 400  # not connected
+    youtube.save_client(json.dumps({'installed': {'client_id': 'c', 'client_secret': 's'}}))
+    youtube.write_private(youtube.token_path(), {'refresh_token': 'r', 'access_token': 'a', 'expires_at': time.time() + 3600})
+    for i in range(14):
+        db.upsert_video(f'vid{i:05d}', {'title': f'Video {i}', 'duration': 30 if i < 4 else 600, 'published': f'2026-12-{i + 1:02d}'})
+    status, _, body = req(quiet_live, 'GET', '/api/youtube/videos?kind=long&sort=newest&page=2&q=video')
+    r = json.loads(body)
+    assert status == 200 and (r['total'], r['page'], r['pages'], len(r['videos'])) == (10, 1, 1, 10)  # page clamped
+    assert r['videos'][0]['kind'] == 'long' and r['counts'] == {'all': 14, 'long': 10, 'short': 4}
+    assert json.loads(req(quiet_live, 'GET', '/api/youtube/videos?page=abc')[2])['page'] == 1
+    for cid, text, draft in (('c1', 'Thank you!', 'Thanks a lot!'), ('c2', 'What mic?', ''), ('c3', 'Great video', 'Thanks!')):
+        db.upsert_comment({'id': cid, 'video_id': 'vid00001', 'text': text, 'published_at': '2027-01-01T00:00:00Z'})
+        if draft:
+            db.update_comment(cid, status='draft', draft=draft)
+    r = json.loads(req(quiet_live, 'GET', '/api/youtube/comments?tab=needs')[2])
+    assert [c['id'] for c in r['comments']] == ['c1', 'c2', 'c3'] and [c['simple'] for c in r['comments']] == [True, False, True]
+    assert r['counts']['questions'] == 1
+    assert req(quiet_live, 'POST', '/api/comments/bulk-post', {'ids': ['c1']}, h)[0] == 400  # needs the confirm
+    posted = []
+    quiet_live.app.transport = type('T', (), {'request': lambda self, m, url, headers=None, body=None, timeout=0: (
+        posted.append(json.loads(body)), youtube.Response(200, {}, json.dumps({'id': f'r{len(posted)}'}).encode()))[1]})()
+    status, _, body = req(quiet_live, 'POST', '/api/comments/bulk-post', {'ids': ['c1', 'c2', 'c3'], 'confirm': True}, h)
+    r = json.loads(body)
+    assert status == 200 and r['posted'] == ['c1', 'c3'] and r['failed'] == [{'id': 'c2', 'error': 'no draft to post'}]
+    assert [p['snippet']['textOriginal'] for p in posted] == ['Thanks a lot!', 'Thanks!']
+    assert json.loads(req(quiet_live, 'GET', '/api/youtube/comments?tab=done')[2])['counts']['done'] == 2
+
+
+def test_meta_checks_flag_leftover_ai_notes():
+    bad = ('Round 1 is cleared, and now it is time for Round 2 of the process.\n[UNVERIFIED: the company is not known. '
+           'Add it here before publishing.]\nNo chapters or links exist, so none were kept or added.')
+    cs = {c['id']: c for c in server.App.meta_checks({'title': 'Round 2', 'description': bad})}
+    assert cs['notes']['level'] == 'fail' and 'UNVERIFIED' in cs['notes']['detail']
+    assert checks.notes_check('none were kept or added')[0] is False and checks.notes_check('TODO: hook')[0] is False
+    assert checks.notes_check('I added 3 chapters [0:00] and a note on pricing')[0] is True
