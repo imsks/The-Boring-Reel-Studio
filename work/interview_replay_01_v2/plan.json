@@ -1,0 +1,672 @@
+{
+ "meta": {
+  "title": "Interview Replay #01 v2 pilot: mentor style",
+  "handle": "@theboringfounder",
+  "notes": "reel longform (cut.json, captions.json) + build_plan.py. Interview only, 1-10 scores, mentor pauses, board with AI disclaimer."
+ },
+ "theme": "tech",
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "tail": 0,
+ "source": {
+  "video": "work/interview_replay_01_v2/video.mp4",
+  "size": [
+   1080,
+   1920
+  ],
+  "panel": "radial-gradient(110% 80% at 70% 10%, #1a1c21 0%, #0b0c0e 65%)",
+  "anchorY": 0.28,
+  "frame": {
+   "border": 0,
+   "radius": 28,
+   "tape": false,
+   "eye": 0.3,
+   "keys": [
+    {
+     "t": 0,
+     "x": 0.19,
+     "y": 0.5,
+     "w": 640,
+     "h": 1000,
+     "rot": 0,
+     "zoom": 1
+    }
+   ]
+  }
+ },
+ "voice": "work/interview_replay_01_v2/voice.wav",
+ "zooms": [],
+ "progressBar": false,
+ "music": {
+  "name": "lofi_sweet_september",
+  "gain_db": -24
+ },
+ "captions": {
+  "file": "captions.txt",
+  "style": "minimal",
+  "upper": false,
+  "size": 36,
+  "weight": 600,
+  "active": "none",
+  "x": 0.672,
+  "w": 1140,
+  "y": 0.905,
+  "align": "left",
+  "speakers": {
+   "I": {
+    "label": "Interviewer",
+    "color": "#8FB4FF"
+   },
+   "S": {
+    "label": "Sachin",
+    "color": "#FFFFFF"
+   }
+  }
+ },
+ "overlays": [
+  {
+   "type": "qcard",
+   "s": 0.0,
+   "e": 20.941,
+   "text": "Conversion is *stuck at 20% for two quarters*. What do you do?",
+   "y": 0.3,
+   "label": "The product case",
+   "markAt": "@3"
+  },
+  {
+   "type": "notes",
+   "s": 8.54,
+   "e": 20.941,
+   "y": 0.66,
+   "items": [
+    {
+     "text": "Straight to solutions. *No diagnosis yet.*",
+     "kind": "bad",
+     "at": "@52"
+    }
+   ],
+   "h": 200
+  },
+  {
+   "type": "dim",
+   "s": 20.941,
+   "e": 24.441,
+   "w": 1920,
+   "strength": 0.7
+  },
+  {
+   "type": "grade",
+   "s": 20.941,
+   "e": 24.441,
+   "grade": "4/10",
+   "size": 170,
+   "label": "The product case",
+   "note": "Let's pause it and see *how a pro would think.*"
+  },
+  {
+   "type": "dim",
+   "s": 24.441,
+   "e": 30.941,
+   "w": 1920,
+   "strength": 0.93
+  },
+  {
+   "type": "chapter",
+   "s": 24.441,
+   "e": 30.941,
+   "x": 0.5,
+   "y": 0.46,
+   "w": 1560,
+   "size": 84,
+   "kicker": "Real interview · 6.5 years full-stack · round 1",
+   "title": "My real interview,\n*paused after every question.*",
+   "sub": "Try each question before I answer. Then see how a pro would think."
+  },
+  {
+   "type": "qcard",
+   "s": 30.941,
+   "e": 95.374,
+   "text": "Let's start with a short *30-second introduction*.",
+   "label": "Question 1 · Intro"
+  },
+  {
+   "type": "dim",
+   "s": 37.341,
+   "e": 44.341,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 37.341,
+   "e": 44.341,
+   "y": 0.55,
+   "kicker": "Mentor · pause",
+   "title": "What is he really asking?",
+   "blocks": [
+    {
+     "kicker": "The real question",
+     "tone": "info",
+     "at": 37.74,
+     "text": "Who are you, *in 30 seconds*, and why should I keep listening?"
+    },
+    {
+     "kicker": "How to think",
+     "tone": "better",
+     "at": 40.54,
+     "steps": [
+      {
+       "text": "Who"
+      },
+      {
+       "text": "Scope"
+      },
+      {
+       "text": "One proof"
+      },
+      {
+       "text": "What's next"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "notes",
+   "s": 44.341,
+   "e": 95.374,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Years, role and team size in *15 seconds*",
+     "kind": "good",
+     "at": "@108e"
+    },
+    {
+     "text": "Clear domain: signals for *US Nasdaq traders*",
+     "kind": "good",
+     "at": "@140e"
+    },
+    {
+     "text": "No proof yet: *what did any of it change?*",
+     "kind": "bad",
+     "at": "@199e"
+    }
+   ]
+  },
+  {
+   "type": "dim",
+   "s": 95.374,
+   "e": 110.374,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 95.374,
+   "e": 110.374,
+   "y": 0.55,
+   "kicker": "Mentor · pause",
+   "title": "Score and pro tip",
+   "grade": {
+    "value": "6/10",
+    "at": 105.87
+   },
+   "lesson": {
+    "text": "End your intro with one result.",
+    "at": 107.37
+   },
+   "blocks": [
+    {
+     "kicker": "Did well",
+     "tone": "good",
+     "at": 95.77,
+     "text": "Clear and fast: *years, team, domain* in 15 seconds."
+    },
+    {
+     "kicker": "Could do better",
+     "tone": "bad",
+     "at": 98.77,
+     "text": "No result. Nothing says *\"and it worked\"*."
+    },
+    {
+     "kicker": "Pro version",
+     "tone": "better",
+     "at": 101.97,
+     "text": "\"…I lead a 3-person platform team; *we got alerts under 0.5 s for enterprise traders.* Next, I want more product ownership.\""
+    }
+   ]
+  },
+  {
+   "type": "qcard",
+   "s": 110.374,
+   "e": 117.374,
+   "text": "Mostly backend, frontend, *or both*?",
+   "label": "Question 2 · Stack & role"
+  },
+  {
+   "type": "qcard",
+   "s": 117.374,
+   "e": 135.341,
+   "text": "What's your *tech stack*?",
+   "label": "Question 2 · Stack & role"
+  },
+  {
+   "type": "notes",
+   "s": 119.374,
+   "e": 135.941,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "9 tools in 18 seconds. *A list doesn't stick.*",
+     "kind": "bad",
+     "at": "@255"
+    }
+   ]
+  },
+  {
+   "type": "qcard",
+   "s": 135.341,
+   "e": 182.341,
+   "text": "Which part of the system do *you own*?",
+   "label": "Question 2 · Stack & role"
+  },
+  {
+   "type": "notes",
+   "s": 142.808,
+   "e": 182.341,
+   "y": 0.67,
+   "items": [
+    {
+     "text": "Owns the core product: *dashboard UI + backend*",
+     "kind": "good",
+     "at": "@303e"
+    },
+    {
+     "text": "*Frontend + backend + DevOps*: no DevOps hire, so he runs deploys",
+     "kind": "good",
+     "at": "@376e"
+    }
+   ]
+  },
+  {
+   "type": "dim",
+   "s": 182.341,
+   "e": 191.341,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 182.341,
+   "e": 191.341,
+   "y": 0.55,
+   "kicker": "Mentor · pause",
+   "title": "Score and pro tip",
+   "grade": {
+    "value": "5/10",
+    "at": 187.34
+   },
+   "lesson": {
+    "text": "Say what each tool was for.",
+    "at": 188.54
+   },
+   "blocks": [
+    {
+     "kicker": "Did well",
+     "tone": "good",
+     "at": 182.74,
+     "text": "Strong ownership: *he runs DevOps too*."
+    },
+    {
+     "kicker": "Could do better",
+     "tone": "bad",
+     "at": 184.94,
+     "text": "Tie each tool to a job: *Next for the dashboard, Lambdas for the signals*."
+    }
+   ]
+  },
+  {
+   "type": "qcard",
+   "s": 191.341,
+   "e": 213.897,
+   "text": "Whenever you ship a feature there's a *target goal*. You track whether it's *achieving that goal*. Walk us through a project.",
+   "size": 38,
+   "markAt": "@436",
+   "tag": "THE REAL QUESTION: DID IT WORK?",
+   "label": "Question 3 · A project"
+  },
+  {
+   "type": "dim",
+   "s": 213.897,
+   "e": 223.897,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "breakdown",
+   "s": 213.897,
+   "e": 223.897,
+   "y": 0.55,
+   "kicker": "Mentor · pause",
+   "title": "What is he really asking?",
+   "blocks": [
+    {
+     "kicker": "The real question",
+     "tone": "info",
+     "at": 214.3,
+     "text": "Pick a project *and prove it hit its goal*. He wants impact, not just architecture."
+    },
+    {
+     "kicker": "The trap",
+     "tone": "bad",
+     "at": 217.1,
+     "text": "Spending all your time on *how it was built*."
+    },
+    {
+     "kicker": "How to think",
+     "tone": "better",
+     "at": 219.7,
+     "steps": [
+      {
+       "text": "Goal"
+      },
+      {
+       "text": "What we shipped"
+      },
+      {
+       "text": "Metric before → after"
+      },
+      {
+       "text": "What I learned"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "dim",
+   "s": 223.897,
+   "e": 228.897,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "pause",
+   "s": 223.897,
+   "e": 228.897,
+   "y": 0.69,
+   "secs": 4,
+   "text": "Your turn: *which project*, and how did you measure it?",
+   "sub": "Answer out loud first. Then watch mine."
+  },
+  {
+   "type": "qcard",
+   "s": 228.897,
+   "e": 365.497,
+   "text": "Walk us through a project, *and whether it hit its goal.*",
+   "label": "Question 3 · A project",
+   "y": 0.2,
+   "size": 34
+  },
+  {
+   "type": "notes",
+   "s": 228.897,
+   "e": 365.497,
+   "y": 0.6,
+   "items": [
+    {
+     "text": "Problem: traders *research stocks by hand*",
+     "kind": "info",
+     "at": "@514"
+    },
+    {
+     "text": "Piloted with *enterprise customers* first",
+     "kind": "good",
+     "at": "@630e"
+    },
+    {
+     "text": "A real latency budget: *under 0.5 s*",
+     "kind": "good",
+     "at": "@720e"
+    },
+    {
+     "text": "*Redis* caching for pushes every 15 min",
+     "kind": "good",
+     "at": "@820e"
+    },
+    {
+     "text": "2 minutes in: *how it was built*, never *whether it worked*",
+     "kind": "bad",
+     "at": "@834e"
+    }
+   ],
+   "size": 32
+  },
+  {
+   "type": "dim",
+   "s": 365.497,
+   "e": 395.497,
+   "w": 700,
+   "strength": 0.6
+  },
+  {
+   "type": "board",
+   "s": 365.497,
+   "e": 383.0,
+   "y": 0.52,
+   "kicker": "Pro answer · drawn for you",
+   "title": "The system, then the impact",
+   "disclaimer": "AI-generated illustration · not what Sachin wrote in the interview",
+   "h": 600,
+   "items": [
+    {
+     "kind": "box",
+     "id": "ui",
+     "x": 40,
+     "y": 70,
+     "label": "Traders' dashboard",
+     "sub": "React + Next",
+     "at": 366.1
+    },
+    {
+     "kind": "box",
+     "id": "api",
+     "x": 440,
+     "y": 70,
+     "label": "Alert rules",
+     "sub": "Python Lambdas",
+     "at": 367.1
+    },
+    {
+     "kind": "box",
+     "id": "es",
+     "x": 850,
+     "y": 20,
+     "w": 250,
+     "label": "Elasticsearch",
+     "sub": "signals",
+     "tone": "info",
+     "at": 368.1
+    },
+    {
+     "kind": "box",
+     "id": "rd",
+     "x": 850,
+     "y": 170,
+     "w": 250,
+     "label": "Redis cache",
+     "sub": "loads < 0.5 s",
+     "tone": "ok",
+     "at": 368.9
+    },
+    {
+     "kind": "box",
+     "id": "push",
+     "x": 440,
+     "y": 250,
+     "label": "Push alerts",
+     "sub": "every 15 min",
+     "at": 369.9
+    },
+    {
+     "kind": "arrow",
+     "from": "ui",
+     "to": "api",
+     "at": 367.5
+    },
+    {
+     "kind": "arrow",
+     "from": "api",
+     "to": "es",
+     "at": 368.5,
+     "tone": "info"
+    },
+    {
+     "kind": "arrow",
+     "from": "api",
+     "to": "rd",
+     "at": 369.3,
+     "tone": "ok",
+     "dashed": true
+    },
+    {
+     "kind": "arrow",
+     "from": "push",
+     "to": "ui",
+     "at": 370.3
+    },
+    {
+     "kind": "text",
+     "x": 40,
+     "y": 400,
+     "text": "Goal: traders *stop researching by hand.*",
+     "at": 372.5,
+     "size": 30
+    },
+    {
+     "kind": "text",
+     "x": 40,
+     "y": 450,
+     "text": "Metric: *alert open rate · time to signal · renewals*, before → after",
+     "at": 375.0,
+     "size": 30
+    },
+    {
+     "kind": "text",
+     "x": 40,
+     "y": 500,
+     "text": "Learned: *what I would change next time*",
+     "at": 377.5,
+     "size": 30
+    }
+   ]
+  },
+  {
+   "type": "breakdown",
+   "s": 383.0,
+   "e": 395.497,
+   "y": 0.55,
+   "kicker": "Mentor · score",
+   "title": "Question 3",
+   "blocks": [
+    {
+     "kicker": "Did well",
+     "tone": "good",
+     "at": 383.4,
+     "text": "Real engineering: *pilots, a 0.5 s budget, caching*."
+    },
+    {
+     "kicker": "Could do better",
+     "tone": "bad",
+     "at": 385.9,
+     "text": "He asked *\"did it work?\"*. The goal and the result never came up."
+    }
+   ],
+   "grade": {
+    "value": "6/10",
+    "at": 389.0
+   },
+   "lesson": {
+    "text": "Answer the question they asked. Then the one you wanted.",
+    "at": 391.0
+   }
+  },
+  {
+   "type": "hud",
+   "s": 30.941,
+   "e": 110.374,
+   "chapter": "Q1 · Intro",
+   "title": "The 30-second intro",
+   "slots": 3,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "6/10",
+     "at": 105.87
+    },
+    {
+     "label": "Stack",
+     "g": "5/10",
+     "at": 187.34
+    },
+    {
+     "label": "Project",
+     "g": "6/10",
+     "at": 389.0
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 110.374,
+   "e": 191.341,
+   "chapter": "Q2 · Stack & role",
+   "title": "What do you own?",
+   "slots": 3,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "6/10",
+     "at": 105.87
+    },
+    {
+     "label": "Stack",
+     "g": "5/10",
+     "at": 187.34
+    },
+    {
+     "label": "Project",
+     "g": "6/10",
+     "at": 389.0
+    }
+   ]
+  },
+  {
+   "type": "hud",
+   "s": 191.341,
+   "e": 395.497,
+   "chapter": "Q3 · A project",
+   "title": "Did it work?",
+   "slots": 3,
+   "grades": [
+    {
+     "label": "Intro",
+     "g": "6/10",
+     "at": 105.87
+    },
+    {
+     "label": "Stack",
+     "g": "5/10",
+     "at": 187.34
+    },
+    {
+     "label": "Project",
+     "g": "6/10",
+     "at": 389.0
+    }
+   ]
+  }
+ ]
+}

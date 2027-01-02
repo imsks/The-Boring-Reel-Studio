@@ -63,7 +63,7 @@ export const Hud: React.FC<OverlayProps> = ({o, T, theme}) => {
               <div style={{width: 58, height: 58, borderRadius: 14, border: `2px ${shown ? 'solid' : 'dashed'} ${c}`,
                 background: shown ? `${c}22` : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontFamily: theme.display, fontWeight: 900, fontSize: 26, color: c, transform: `scale(${shown ? lerp(0.4, 1, k) : 1})`}}>
-                {shown ? S(g.g) : ''}
+                {shown ? S(g.g).replace(/\s*\/\s*10$/, '') : ''}
               </div>
               <div style={{fontFamily: theme.mono, fontSize: 12, letterSpacing: 1.5, color: theme.muted, textTransform: 'uppercase'}}>
                 {g ? S(g.label) : `Q${i + 1}`}
@@ -147,7 +147,7 @@ export const Grade: React.FC<OverlayProps> = ({o, t, theme}) => {
       <div style={{width: size * 1.25, height: size * 1.25, borderRadius: 40, border: `8px solid ${c}`, background: `${c}1F`,
         display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `rotate(${lerp(-24, -6, k)}deg) scale(${lerp(1.8, 1, k)})`,
         opacity: clamp(k * 2), boxShadow: `0 0 80px ${c}55`}}>
-        <div style={{fontFamily: theme.display, fontWeight: 900, fontSize: size, color: c, lineHeight: 1}}>{g}</div>
+        <div style={{fontFamily: theme.display, fontWeight: 900, fontSize: g.includes('/') ? size * 0.62 : size, color: c, lineHeight: 1}}><Score g={g} size={g.includes('/') ? size * 0.62 : size} /></div>
       </div>
       {o.label || o.note ? (
         <div style={{maxWidth: N(o.w, 620), opacity: clamp(prog(t, 0.35, 0.35))}}>
@@ -213,7 +213,7 @@ export const Breakdown: React.FC<OverlayProps> = ({o, T, theme}) => {
           <div style={{width: 130, height: 130, borderRadius: 26, border: `6px solid ${gc}`, background: `${gc}1F`, display: 'flex',
             alignItems: 'center', justifyContent: 'center', fontFamily: theme.display, fontWeight: 900, fontSize: 76, color: gc,
             transform: `rotate(${lerp(-20, -6, gk)}deg) scale(${lerp(1.7, 1, gk)})`, opacity: clamp(gk * 2)}}>
-            {S(grade.value)}
+            <span style={{fontSize: S(grade.value).includes('/') ? 50 : 76}}><Score g={S(grade.value)} size={S(grade.value).includes('/') ? 50 : 76} /></span>
           </div>
         ) : null}
       </div>
@@ -398,7 +398,7 @@ export const Report: React.FC<OverlayProps> = ({o, T, theme}) => {
           return (
             <div key={i} style={{flex: 1, borderRadius: 20, border: `3px solid ${c}`, background: `${c}14`, padding: '18px 8px', display: 'flex',
               flexDirection: 'column', alignItems: 'center', gap: 10, opacity: clamp(k * 2), transform: `scale(${lerp(0.6, 1, k)})`}}>
-              <div style={{fontFamily: theme.display, fontWeight: 900, fontSize: 58, color: c, lineHeight: 1}}>{S(g.g)}</div>
+              <div style={{fontFamily: theme.display, fontWeight: 900, fontSize: 58, color: c, lineHeight: 1}}><Score g={S(g.g)} size={58} /></div>
               <div style={{fontFamily: theme.mono, fontSize: 16, letterSpacing: 1.5, color: theme.muted, textTransform: 'uppercase', textAlign: 'center'}}>{S(g.label)}</div>
             </div>
           );
@@ -409,7 +409,7 @@ export const Report: React.FC<OverlayProps> = ({o, T, theme}) => {
           return (
             <div style={{flex: 1.6, borderRadius: 20, border: `5px solid ${c}`, background: `${c}26`, display: 'flex', flexDirection: 'column', alignItems: 'center',
               justifyContent: 'center', opacity: clamp(k * 2), transform: `scale(${lerp(0.5, 1, k)}) rotate(${lerp(-10, -3, k)}deg)`}}>
-              <div style={{fontFamily: theme.display, fontWeight: 900, fontSize: 86, color: c, lineHeight: 1}}>{S(overall.g)}</div>
+              <div style={{fontFamily: theme.display, fontWeight: 900, fontSize: 86, color: c, lineHeight: 1}}><Score g={S(overall.g)} size={86} /></div>
               <div style={{fontFamily: theme.mono, fontSize: 18, letterSpacing: 2, color: theme.text}}>OVERALL</div>
             </div>
           );
@@ -453,4 +453,194 @@ export const Endscreen: React.FC<OverlayProps> = ({o, t, theme}) => {
   );
 };
 
-export const replayOverlays = {hud: Hud, qcard: QCard, notes: Notes, grade: Grade, pause: Pause, breakdown: Breakdown, chapter: Chapter, dim: Dim, funnel: Funnel, formula: Formula, tree: Tree, report: Report, endscreen: Endscreen};
+// "7/10" -> big 7 + small /10; letters stay as they are
+const Score: React.FC<{g: string; size: number}> = ({g, size}) => {
+  const m = /^(\d+(?:\.\d)?)\s*\/\s*10$/.exec(g.trim());
+  return m ? (
+    <span style={{display: 'inline-flex', alignItems: 'baseline'}}>
+      {m[1]}
+      <span style={{fontSize: size * 0.34, opacity: 0.8}}>/10</span>
+    </span>
+  ) : (
+    <>{g}</>
+  );
+};
+
+// Drawing board for pro answers (DSA, coding, system design), built step by step and always labelled as an AI
+// illustration. items (board px coords, each with `at`):
+//   cells   {id, x, y, values[] | rows[][], size 64, stagger 0.06, hl[{i, r, at, color}]}   arrays, strings, DP tables
+//   pointer {cells, label, color, row, steps[{i, at}]}                                      slides under a cells item
+//   box     {id, x, y, w 240, h 96, label, sub, tone: accent|ok|danger|info|muted}          system-design boxes
+//   node    {id, x, y, r 34, label, tone}                                                   trees and graphs
+//   arrow   {from, to, label, tone, dashed}                                                 draws itself from -> to
+//   text    {x, y, text (*accent*), size 28, w}
+export const Board: React.FC<OverlayProps> = ({o, T, theme}) => {
+  const w = N(o.w, 1140);
+  const h = N(o.h, 560);
+  const items = A(o.items);
+  const tones: Record<string, string> = {accent: theme.accent, ok: theme.ok, danger: theme.danger, info: '#8FB4FF', muted: theme.muted};
+  const tone = (it: Obj) => tones[S(it.tone, 'accent')] ?? S(it.tone, theme.accent);
+  const k = (at: number, d = 0.35) => easeOut(prog(T, at, d));
+  const byId: Record<string, Obj> = {};
+  items.forEach((it) => {
+    if (it.id) byId[S(it.id)] = it;
+  });
+  const geom = (id: string) => {
+    const it = byId[id];
+    if (!it) return null;
+    if (S(it.kind) === 'node') return {cx: N(it.x, 0), cy: N(it.y, 0), hw: N(it.r, 34), hh: N(it.r, 34), round: true};
+    if (S(it.kind) === 'cells') {
+      const sz = N(it.size, 64);
+      const rows = A(it.rows).length ? (it.rows as unknown[][]) : [A(it.values)];
+      const cols = Math.max(...rows.map((r) => r.length));
+      return {cx: N(it.x, 0) + (cols * sz) / 2, cy: N(it.y, 0) + (rows.length * sz) / 2, hw: (cols * sz) / 2, hh: (rows.length * sz) / 2, round: false};
+    }
+    const bw = N(it.w, 240);
+    const bh = N(it.h, 96);
+    return {cx: N(it.x, 0) + bw / 2, cy: N(it.y, 0) + bh / 2, hw: bw / 2, hh: bh / 2, round: false};
+  };
+  const edge = (g: {cx: number; cy: number; hw: number; hh: number; round: boolean}, dx: number, dy: number) => {
+    const len = Math.hypot(dx, dy) || 1;
+    if (g.round) return {x: g.cx + (dx / len) * (g.hw + 6), y: g.cy + (dy / len) * (g.hh + 6)};
+    const s = Math.min(g.hw / Math.max(Math.abs(dx), 1e-6), g.hh / Math.max(Math.abs(dy), 1e-6));
+    return {x: g.cx + dx * s + (dx / len) * 8, y: g.cy + dy * s + (dy / len) * 8};
+  };
+  const cellAt = (it: Obj, i: number, r = 0) => ({x: N(it.x, 0) + i * N(it.size, 64), y: N(it.y, 0) + r * N(it.size, 64)});
+  const mono = {fontFamily: theme.mono, fontWeight: 700} as const;
+  return (
+    <div style={{width: w}}>
+      {o.kicker ? <Kick theme={theme} text={S(o.kicker)} size={20} /> : null}
+      {o.title ? <div style={{marginTop: 8, marginBottom: 14, fontFamily: theme.display, fontWeight: 900, fontSize: 44, textTransform: 'uppercase', color: theme.text}}>{S(o.title)}</div> : null}
+      <div style={{position: 'relative', width: w, height: h, borderRadius: 22, border: `1.5px solid ${theme.line}`,
+        background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 40px), repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 40px), rgba(16,17,20,0.92)'}}>
+        <svg width={w} height={h} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+          <defs>
+            {Object.entries(tones).map(([name, c]) => (
+              <marker key={name} id={`bh-${name}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill={c} />
+              </marker>
+            ))}
+          </defs>
+          {items.filter((it) => S(it.kind) === 'arrow').map((it, i) => {
+            const a = geom(S(it.from));
+            const b = geom(S(it.to));
+            if (!a || !b) return null;
+            const p = edge(a, b.cx - a.cx, b.cy - a.cy);
+            const q = edge(b, a.cx - b.cx, a.cy - b.cy);
+            const kk = k(N(it.at, 0), 0.5);
+            if (kk <= 0) return null;
+            const x2 = lerp(p.x, q.x, kk);
+            const y2 = lerp(p.y, q.y, kk);
+            const c = tone(it);
+            return (
+              <g key={i}>
+                <line x1={p.x} y1={p.y} x2={x2} y2={y2} stroke={c} strokeWidth={3} strokeDasharray={it.dashed ? '10 8' : undefined}
+                  markerEnd={kk > 0.9 ? `url(#bh-${S(it.tone, 'accent')})` : undefined} />
+                {it.label && kk > 0.9 ? (
+                  <text x={(p.x + q.x) / 2} y={(p.y + q.y) / 2 - 12} fill={c} fontFamily={theme.mono} fontSize={18} fontWeight={700} textAnchor="middle">{S(it.label)}</text>
+                ) : null}
+              </g>
+            );
+          })}
+        </svg>
+        {items.map((it, i) => {
+          const kind = S(it.kind);
+          const at = N(it.at, 0);
+          if (kind === 'box') {
+            const kk = k(at);
+            if (kk <= 0) return null;
+            const c = tone(it);
+            return (
+              <div key={i} style={{position: 'absolute', left: N(it.x, 0), top: N(it.y, 0), width: N(it.w, 240), height: N(it.h, 96), boxSizing: 'border-box',
+                borderRadius: 16, border: `2.5px solid ${c}`, background: `${c}1A`, display: 'flex', flexDirection: 'column', alignItems: 'center',
+                justifyContent: 'center', opacity: kk, transform: `scale(${lerp(0.7, 1, kk)})`, textAlign: 'center', padding: 8}}>
+                <div style={{fontFamily: theme.body, fontWeight: 800, fontSize: 26, color: theme.text, lineHeight: 1.1}}>{S(it.label)}</div>
+                {it.sub ? <div style={{marginTop: 6, ...mono, fontSize: 17, color: theme.muted}}>{S(it.sub)}</div> : null}
+              </div>
+            );
+          }
+          if (kind === 'node') {
+            const kk = backOut(prog(T, at, 0.4));
+            if (T < at) return null;
+            const r = N(it.r, 34);
+            const c = tone(it);
+            return (
+              <div key={i} style={{position: 'absolute', left: N(it.x, 0) - r, top: N(it.y, 0) - r, width: 2 * r, height: 2 * r, borderRadius: 999,
+                border: `3px solid ${c}`, background: `${c}22`, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                transform: `scale(${lerp(0.3, 1, kk)})`, fontFamily: theme.body, fontWeight: 800, fontSize: r * 0.75, color: theme.text}}>
+                {S(it.label)}
+              </div>
+            );
+          }
+          if (kind === 'cells') {
+            const sz = N(it.size, 64);
+            const rows = A(it.rows).length ? (it.rows as unknown[][]) : [A(it.values) as unknown[]];
+            const stagger = N(it.stagger, 0.06);
+            const hls = A(it.hl);
+            let n = 0;
+            return (
+              <React.Fragment key={i}>
+                {rows.map((row, r) =>
+                  row.map((v, c) => {
+                    const ck = k(at + stagger * n++, 0.25);
+                    if (ck <= 0) return null;
+                    const hl = hls.filter((x) => N(x.i, -1) === c && N(x.r, 0) === r && T >= N(x.at, 0)).pop();
+                    const col = hl ? tones[S(hl.color, 'accent')] ?? S(hl.color) : theme.line;
+                    const pos = cellAt(it, c, r);
+                    return (
+                      <div key={`${r}-${c}`} style={{position: 'absolute', left: pos.x, top: pos.y, width: sz - 6, height: sz - 6, borderRadius: 10,
+                        border: `2px solid ${hl ? col : 'rgba(255,255,255,0.28)'}`, background: hl ? `${col}33` : 'rgba(255,255,255,0.04)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: ck, ...mono, fontSize: sz * 0.42, color: theme.text}}>
+                        {String(v ?? '')}
+                      </div>
+                    );
+                  }),
+                )}
+              </React.Fragment>
+            );
+          }
+          if (kind === 'pointer') {
+            const cells = byId[S(it.cells)];
+            const steps = A(it.steps);
+            if (!cells || !steps.length || T < N(steps[0].at, 0)) return null;
+            const sz = N(cells.size, 64);
+            const nrows = A(cells.rows).length || 1;
+            let idx = 0;
+            steps.forEach((st, j) => {
+              if (T >= N(st.at, 0)) idx = j;
+            });
+            const prev = steps[Math.max(0, idx - 1)];
+            const cur = steps[idx];
+            const mk = easeOut(prog(T, N(cur.at, 0), 0.35));
+            const ci = idx ? lerp(N(prev.i, 0), N(cur.i, 0), mk) : N(cur.i, 0);
+            const c = tone(it);
+            const row = N(it.row, nrows);
+            return (
+              <div key={i} style={{position: 'absolute', left: N(cells.x, 0) + ci * sz + (sz - 6) / 2 - 30, top: N(cells.y, 0) + row * sz + 4, width: 60,
+                textAlign: 'center', color: c, ...mono, fontSize: 22}}>
+                ▲<div>{S(it.label)}</div>
+              </div>
+            );
+          }
+          if (kind === 'text') {
+            const kk = k(at, 0.4);
+            if (kk <= 0) return null;
+            return (
+              <div key={i} style={{position: 'absolute', left: N(it.x, 0), top: N(it.y, 0), width: N(it.w, w - N(it.x, 0) - 30), opacity: kk,
+                fontFamily: theme.body, fontWeight: 700, fontSize: N(it.size, 28), lineHeight: 1.3, color: theme.text}}>
+                <Rich text={S(it.text)} accent={theme.accent} />
+              </div>
+            );
+          }
+          return null;
+        })}
+        <div style={{position: 'absolute', right: 14, bottom: 10, ...mono, fontSize: 15, letterSpacing: 1, color: 'rgba(255,255,255,0.55)',
+          background: 'rgba(0,0,0,0.45)', padding: '4px 10px', borderRadius: 8}}>
+          {S(o.disclaimer, 'AI-generated illustration · not from the interview')}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const replayOverlays = {hud: Hud, qcard: QCard, notes: Notes, grade: Grade, pause: Pause, breakdown: Breakdown, chapter: Chapter, dim: Dim, funnel: Funnel, formula: Formula, tree: Tree, report: Report, endscreen: Endscreen, board: Board};

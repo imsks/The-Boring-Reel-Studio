@@ -109,6 +109,7 @@ theme works): `docs/refs/component_gallery_cinema.jpg`.
 | `formula` | equation of chips: `kicker`, `title`, `terms[{text, op (= × + −), tone: accent|ok|danger|muted, at}]`, `sub` + `subAt`, `size` 32 | .50 / fade / swoosh_soft + pop per term |
 | `report` | final report card: `kicker`, `title`, `grades[{label, g}]` revealed from `at` every `stagger` s, `overall{g, at}`, `fixes[{text, at}]`, `w` 1700 | .50 / fade / whoosh |
 | `endscreen` | YouTube end screen: `kicker`, `title` (*accent*), `sub`, dashed slots for YouTube's video + subscribe elements (`videoLabel`, `subLabel`) | full screen / none / whoosh |
+| `board` | drawing board for pro answers, built step by step, with an AI-illustration disclaimer: `kicker`, `title`, `w` 1140, `h` 560, `disclaimer`, `items[]` (board px, each with `at`): `cells{id, x, y, values[] | rows[][], size, stagger, hl[{i, r, at, color}]}` · `pointer{cells, label, steps[{i, at}]}` · `box{id, x, y, w, h, label, sub, tone}` · `node{id, x, y, r, label, tone}` · `arrow{from, to, label, tone, dashed}` · `text{x, y, text, size}` | .50 / fade / swoosh_soft + pop per item |
 <!-- catalog:end -->
 
 Assets: names for `sticker`/`emoji`, `sfx`, `music` are listed in `assets/manifest.json`; Lucide icon names at

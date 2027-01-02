@@ -156,6 +156,24 @@
       "sfx": "whoosh",
       "gain": 0.35,
       "props": "YouTube end screen: `kicker`, `title` (*accent*), `sub`, dashed slots for YouTube's video + subscribe elements (`videoLabel`, `subLabel`)"
+    },
+    "board": {
+      "group": "custom",
+      "kind": "card",
+      "x": 0.672,
+      "y": 0.5,
+      "enter": "fade",
+      "sfx": "swoosh_soft",
+      "gain": 0.3,
+      "cues": [
+        {
+          "each": "items",
+          "sfx": "pop",
+          "gain": 0.2
+        }
+      ],
+      "props": "drawing board for pro answers, built step by step, with an AI-illustration disclaimer: `kicker`, `title`, `w` 1140, `h` 560, `disclaimer`, `items[]` (board px, each with `at`): `cells{id, x, y, values[] | rows[][], size, stagger, hl[{i, r, at, color}]}` · `pointer{cells, label, steps[{i, at}]}` · `box{id, x, y, w, h, label, sub, tone}` · `node{id, x, y, r, label, tone}` · `arrow{from, to, label, tone, dashed}` · `text{x, y, text, size}`",
+      "sounds": "pop per item"
     }
   }
 }
